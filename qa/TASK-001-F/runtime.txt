@@ -1,0 +1,44 @@
+PASS BUILD-02 WAR structure and dependency scopes
+Running bootstrap
+Removing default user
+Creating my.ini file
+Creation of the database was successful
+PASS DB-00 Fresh isolated schema imported; seed rerun succeeded
+PASS F03-01 Fresh and migrated FK restrict deletion; existing room links and revisions preserved
+Runtime logs <temporary-qa-run>
+PASS TEST-GUARD Loopback test port and context
+PASS DB-01 JDBC connects to isolated TroFinder
+PASS DB-02 Seven InnoDB utf8mb4 tables and primary keys
+PASS DB-03 Seed and database visibility predicate
+PASS F03-02 Referenced amenity deletion is rejected; unused deletion leaves links and revisions intact
+PASS DB-04 Unique, FK/cascade/restrict and CHECK constraints
+PASS F05-01 Shared catalog reads both ordered lists and maps IDs from MariaDB
+PASS RT-01 WAR root renders UTF-8 JSP/JSTL without creating a guest session
+PASS RT-02 JSP is protected
+PASS RT-03 Friendly 404
+PASS AZ-01 Guest blocked at /user/account
+PASS AZ-01 Guest blocked at /admin/dashboard
+PASS SEC-01 Session cookie is HttpOnly
+PASS SEC-02 CSRF rejects missing, wrong and query tokens
+PASS F02-01 Duplicate body token and multipart on a Foundation route are rejected
+PASS AU-01 Invalid email and password, escaped form values
+PASS AU-02 Registration uses PRG
+PASS AU-03 Registration flash appears once
+PASS AU-04 Case-insensitive duplicate email
+PASS DB-05 UTF-8 round trip, bound values, USER default, PBKDF2 persisted
+PASS AU-05 Incorrect password and malformed email rejected
+PASS AU-06 Login replaces session and old session cannot enter
+PASS SEC-03 Stored value escaped, session bean has no password/hash, CSRF rotated
+PASS AZ-02 User cannot gain Admin with client parameters
+PASS AU-07 GET logout cannot change the session
+PASS AU-08 Logout requires current token and invalidates session
+PASS AZ-03 Admin allowed in Admin area with distinct roles
+PASS F01-01 Admin dashboard route serves the Admin account contract
+PASS F07-01 POST form actions, named controls and unique hidden tokens are stable
+PASS AU-09 Seeded Users work and locked User cannot login
+PASS AU-10 New session before account lock
+PASS AZ-04 Lock revokes active session
+PASS AZ-05 Locked session stays invalid after unlock
+PASS F04-01 A session survives lock/unlock when no request observes LOCKED
+PASS SEC-04 Configuration failure returns friendly 500 without credentials or trace
+PASS RT-04 Tomcat deployed without unexpected errors; expected database diagnostic was sanitized

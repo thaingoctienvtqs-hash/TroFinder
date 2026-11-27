@@ -1,0 +1,8 @@
+PASS LD-DB JDBC to trofinder on port 3306 as dedicated app user; demo roles verified
+PASS LD-01 home HTTP 200
+PASS LD-02 registration persisted in MariaDB and verified through JDBC
+PASS LD-03 User login and Admin denial HTTP 403
+PASS LD-04 Admin login and dashboard HTTP 200
+PASS LD-05 LOCKED account rejected
+PASS LD-06 logout and invalidated User/Admin sessions
+PASS LD-07 UTF-8 Vietnamese rendered and persisted

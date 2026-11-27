@@ -1,0 +1,70 @@
+# Kế hoạch và bằng chứng kiểm thử
+
+Chủ trì Foundation là A. Chạy Maven và harness theo [README.md](../README.md). Harness dùng MariaDB và Tomcat mới trên loopback. Kiểm tra SQL trong một transaction rồi rollback. Tài khoản đăng ký kiểm thử thuộc riêng instance đó.
+
+| ID | Chức năng / điều kiện | Các bước và kết quả mong đợi | Trạng thái | Bằng chứng | Owner |
+|---|---|---|---|---|---|
+| BUILD-01 | JDK 17, Maven | `clean verify`: resolve dependency, compile, chạy 4 unit test và tạo WAR | PASS | [build.txt](../qa/TASK-001/build.txt) | A |
+| BUILD-02 | WAR đã build | `jar tf` xác nhận Servlet, JSP, JDBC/JSTL và scope dependencies | PASS | [runtime.txt](../qa/TASK-001/runtime.txt) | A |
+| DB-00, DB-01 | MariaDB cô lập | Xác nhận schema mới, import schema và seed hai lần, mở JDBC vào đúng instance | PASS | [runtime.txt](../qa/TASK-001/runtime.txt) | A |
+| DB-02, DB-03 | Schema và seed | Kiểm tra bảy bảng InnoDB utf8mb4, PK, số lượng seed và điều kiện SQL công khai | PASS | [runtime.txt](../qa/TASK-001/runtime.txt) | A |
+| DB-04, DB-05 | Ràng buộc và UTF-8 | Thử bản ghi trùng, FK lỗi, cascade, RESTRICT, giá/diện tích/lý do lỗi. Đăng ký Unicode rồi đọc lại bằng JDBC | PASS | [runtime.txt](../qa/TASK-001/runtime.txt) | A |
+| AU-01–04 | Đăng ký từ Guest | Gửi form lỗi, gửi form hợp lệ, theo PRG, thử email trùng khác hoa thường | PASS | [runtime.txt](../qa/TASK-001/runtime.txt) | A |
+| AU-05–06 | Đăng nhập | Sai mật khẩu/email sai định dạng bị từ chối. Đúng mật khẩu đổi session, cookie cũ mất quyền | PASS | [runtime.txt](../qa/TASK-001/runtime.txt) | A |
+| AU-07–08 | Đăng xuất | GET trả 405, token cũ trả 403, POST hợp lệ hủy session | PASS | [runtime.txt](../qa/TASK-001/runtime.txt) | A |
+| AU-09–10 | Tài khoản seed và session | Hai User seed đăng nhập được. User khóa bị từ chối. Tạo phiên trước khi đổi trạng thái bằng JDBC | PASS | [runtime.txt](../qa/TASK-001/runtime.txt) | A |
+| AZ-01–03 | Guest, User, Admin | Guest chuyển login, User gửi role/userId vẫn nhận 403, Admin vào Admin | PASS | [runtime.txt](../qa/TASK-001/runtime.txt) | A |
+| AZ-04–05 | Khóa khi vẫn có phiên | Khóa qua JDBC, request tiếp theo mất quyền, cookie cũ tiếp tục vô hiệu sau mở khóa | PASS | [runtime.txt](../qa/TASK-001/runtime.txt) | A |
+| SEC-01–02 | Cookie/CSRF | Kiểm tra HttpOnly và từ chối token thiếu/sai/đến từ query | PASS | [runtime.txt](../qa/TASK-001/runtime.txt) | A |
+| SEC-03 | Escape, PreparedStatement, dữ liệu session | Kiểm tra ký tự quote và Unicode qua JDBC, dấu ngoặc hiển thị dưới dạng text. Kiểm tra UserBean và HTML không có trường hash hay mật khẩu | PASS | [runtime.txt](../qa/TASK-001/runtime.txt), [AuthDAO.java](../src/main/java/vn/trofinder/model/dao/auth/AuthDAO.java) | A |
+| SEC-04 | Lỗi kết nối/cấu hình | Tạm đổi tên config test, nhận 500 thân thiện, kiểm tra log đã lọc | PASS | [runtime.txt](../qa/TASK-001/runtime.txt) | A |
+| SEC-05 | Secret Git | Liệt kê tracked và candidate, kiểm tra các pattern cấu hình/secret, xác nhận local config và runtime bị ignore | PASS | [git.txt](../qa/TASK-001/git.txt) | A |
+| RT-01–04 | Deploy Tomcat 10.1 | GET context, kiểm tra JSTL/UTF-8, JSP dưới WEB-INF, trang 404 và log Tomcat | PASS | [runtime.txt](../qa/TASK-001/runtime.txt) | A |
+| FUT-01 | Search và hiển thị công khai | Thử giá/lọc/sort/page, tin chưa duyệt/tài khoản khóa bị ẩn | NOT TESTED · PLANNED | [Contract](MODULE_CONTRACTS.md) | A |
+| FUT-02 | Ownership, upload/media, yêu thích | Sửa/xóa tin người khác bị chặn. Tệp loại sai/quá hạn mức bị từ chối. Kiểm tra quyền media và dọn tệp | NOT TESTED · PLANNED | [Contract](MODULE_CONTRACTS.md) | B |
+| FUT-03 | Kiểm duyệt, khóa và catalog | Thử revision cũ, từ chối có lý do, khóa User, chặn xóa area đang dùng | NOT TESTED · PLANNED | [Contract](MODULE_CONTRACTS.md) | C |
+| FUT-04 | Responsive và máy thứ hai | Kiểm tra 360/768/1280 và lặp build/deploy trên máy thành viên | NOT TESTED | [Thiết kế](../PROJECT_DESIGN.md) | A/B/C |
+
+PASS nghĩa là đã chạy và đạt, FAIL là đã chạy và chưa đạt, NOT TESTED là chưa chạy, BLOCKED là thiếu điều kiện cụ thể.
+
+## Regression TASK-001-F
+
+Log mới dùng [Maven clean verify](../qa/TASK-001-F/build.txt) và [Verify-Foundation](../qa/TASK-001-F/runtime.txt). Bộ baseline gồm 4 unit test và 30 mã harness trong TASK-001. BUILD-01 là phiên Maven và SEC-05 là quét package/Git riêng, ngoài 30 mã harness.
+
+| Mã | Kiểm tra bổ sung | Kết quả | Bằng chứng |
+|---|---|---|---|
+| F01-01 | Tomcat deploy và route Admin riêng đúng role. Script kiểm class dashboard trong WAR và log deploy. | PASS | Runtime |
+| F02-01 | Form URL-encoded trùng CSRF và multipart có token trên route Foundation đều trả 403. | PASS | Runtime |
+| F02-FUT | Multipart hợp lệ ở hai route upload, token sai/trùng/query, giới hạn parse và dọn file tạm. | NOT TESTED · PLANNED | [Acceptance criteria](MODULE_CONTRACTS.md#csrf-multipart--planned-f02) |
+| F03-01 | FK schema mới và migration đều RESTRICT. Link, trạng thái duyệt và revision giữ nguyên sau migration. | PASS | Runtime |
+| F03-02 | Tiện nghi đã gán bị chặn xóa. Xóa fixture chưa dùng thành công và rollback, giữ link/revision. | PASS | Runtime |
+| F04-01 | Session vẫn hợp lệ khi khóa rồi mở trước lần đọc trạng thái tiếp theo. AZ-04/05 kiểm riêng phiên đã thấy LOCKED. | PASS | Runtime |
+| F05-01 | CatalogBO đọc hai danh mục đúng thứ tự, dùng ID thật của MariaDB. | PASS | Runtime |
+| F05-U1/F05-U2 | JavaBean properties, default filter, phân trang và danh sách chỉ đọc. | PASS | Maven Surefire |
+| F06-01 | Build và chạy từ đường dẫn thứ hai, với công cụ ngoài project. | PASS | [Portability](../qa/TASK-001-F/portability.txt) |
+| F06-GUI | Eclipse WTP import/publish và XAMPP Control Panel trên máy thành viên. | NOT TESTED | [Quy trình bàn giao](TEAM_HANDOVER.md) |
+| F07-01 | Kiểm tra action POST, tên field và token hidden ở form login/register/logout. Các ca baseline giữ kiểm tra status, redirect, marker và escaping. | PASS | Runtime |
+| F07-02 | Bản sao thay nội dung hiển thị và thứ tự thuộc tính form, chạy lại toàn bộ bộ HTTP/SQL. | PASS | [UI compatibility](../qa/TASK-001-F/ui-compatibility.txt) |
+
+Xem [tóm tắt regression và giới hạn](../qa/TASK-001-F/README.md).
+
+## Smoke test TASK-002
+
+**ACCEPTED — LOCAL SMOKE TEST.** Kiểm thử trên Tomcat do Eclipse/WTP khởi chạy và MariaDB của XAMPP. [Bằng chứng môi trường và kết quả](../qa/TASK-002/README.md).
+
+| Mã | Kiểm tra | Trạng thái |
+|---|---|---|
+| LD-DB | Kết nối JDBC bằng tài khoản TroFinder trên XAMPP và đối chiếu role/trạng thái demo | PASS |
+| LD-01 | Eclipse publish `/trofinder` và trang chủ trả HTTP 200 | PASS |
+| LD-02 | Đăng ký và đọc lại bản ghi bằng JDBC | PASS |
+| LD-03 | User vào khu riêng và nhận HTTP 403 ở dashboard Admin | PASS |
+| LD-04 | Admin đăng nhập và mở được dashboard | PASS |
+| LD-05 | Tài khoản LOCKED bị từ chối | PASS |
+| LD-06 | Phiên User/Admin sau logout bị chuyển về login khi mở lại trang riêng | PASS |
+| LD-07 | Tiếng Việt hiển thị và round-trip đúng | PASS |
+
+Lần deploy đầu thất bại ở form đăng ký vì JSP tắt session ngầm và token từ session scope bị rỗng. Servlet hiện đưa token vào request scope, sau đó harness chạy lại toàn bộ. Cảnh báo JDBC 1062, 1451, 1452 và 4025 trong output của ca DB-04 là phản hồi mong đợi khi thử vi phạm ràng buộc.
+
+## Clean Delivery Test
+
+**Bắt buộc trước khi nộp bài · NOT TESTED.** A lấy đúng gói dự kiến nộp hoặc checkout commit sẽ nộp vào thư mục mới trên môi trường sạch, ưu tiên máy của thành viên khác. Cài JDK 17, Maven, MariaDB và Tomcat từ nguồn riêng. Tạo DB local mới, nạp schema và seed, tạo tài khoản ứng dụng và config từ mẫu. Chạy `mvn -B -ntp clean verify`, deploy WAR và kiểm tra trang chủ, đăng ký, User/Admin, 403, LOCKED, logout, JDBC và tiếng Việt. Ghi commit hoặc SHA-256 gói, môi trường, lệnh thực thi và log đã lọc dữ liệu nhạy cảm. Chỉ ghi PASS khi chạy thành công toàn bộ trên bản sạch.

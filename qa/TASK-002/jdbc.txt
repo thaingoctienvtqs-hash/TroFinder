@@ -1,0 +1,1 @@
+PASS LD-DB JDBC to trofinder on port 3306 as dedicated app user; demo roles verified

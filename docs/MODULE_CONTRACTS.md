@@ -1,0 +1,110 @@
+# Contract tích hợp A/B/C
+
+**Trạng thái** · Trưởng nhóm đã chấp nhận các quyết định V02 về revision, RESTRICT, phân quyền media, Favorite, BO xóa tin dùng chung, semantics phiên và ownership. IMPLEMENTED áp dụng cho phần đã có mã. Các nghiệp vụ tương lai, kể cả multipart upload, vẫn là PLANNED.
+
+## Database · schema IMPLEMENTED
+
+Bản chuẩn có đủ nullability, defaults, khóa và chỉ mục tại [schema.sql](../database/schema.sql). Mọi bảng dùng InnoDB và utf8mb4. ID là `INT`, các PK đơn tự tăng. Mọi timestamp là `DATETIME(6)`; lưu theo timezone đã thống nhất của instance. Dấu `?` trong bảng dưới biểu thị cột nullable.
+
+| Bảng | Cột và kiểu | Khóa, ràng buộc |
+|---|---|---|
+| `users` | `id INT`, `full_name VARCHAR(100)`, `email VARCHAR(254)`, `password_hash VARCHAR(255)` ASCII, `phone VARCHAR(16)?`, `role ENUM(USER,ADMIN)`, `status ENUM(ACTIVE,LOCKED)`, `created_at DATETIME(6)` | PK id, UNIQUE email (case-insensitive), mặc định USER và ACTIVE |
+| `areas` | `id INT`, `name VARCHAR(100)` | PK id, UNIQUE name |
+| `amenities` | `id INT`, `name VARCHAR(100)` | PK id, UNIQUE name |
+| `rooms` | `id INT`, `owner_id INT`, `area_id INT`, `title VARCHAR(150)`, `description TEXT`, `price INT` VND/tháng, `area_m2 DECIMAL(5,1)`, `address VARCHAR(255)`, `contact_phone VARCHAR(16)`, `approval_status ENUM(PENDING,APPROVED,REJECTED)`, `reject_reason VARCHAR(500)?`, `availability ENUM(AVAILABLE,RENTED)`, `content_revision INT`, `created_at DATETIME(6)`, `updated_at DATETIME(6)` | PK id; FK owner → users, area → areas, cả hai RESTRICT. Giá, diện tích, revision dương. REJECTED có lý do, PENDING/APPROVED có lý do NULL. Mặc định PENDING, AVAILABLE, revision 1. |
+| `room_images` | `id INT`, `room_id INT`, `file_name VARCHAR(64)` ASCII, `is_cover BOOLEAN`, `sort_order INT` | PK id, UNIQUE file_name, FK room → rooms CASCADE. Cover mặc định false. Thứ tự không âm. |
+| `favorites` | `user_id INT`, `room_id INT`, `created_at DATETIME(6)` | PK (user_id,room_id), hai FK CASCADE |
+| `room_amenities` | `room_id INT`, `amenity_id INT` | PK (room_id,amenity_id), FK room CASCADE, FK amenity RESTRICT |
+
+### Trạng thái, ownership và công khai · nghiệp vụ phòng PLANNED
+
+- **B → C → A.** User ACTIVE tạo tin với owner lấy từ `loggedUser.id` và trạng thái PENDING. Admin ACTIVE duyệt revision đã xem. A chỉ trả nội dung công khai khi tin APPROVED và owner ACTIVE. Danh sách mặc định thêm AVAILABLE. Chi tiết công khai cho phép tin RENTED. Media công khai theo điều kiện của chi tiết.
+- B chỉnh sửa nội dung, liên hệ, khu vực, giá, tiện nghi, ảnh, ảnh bìa hoặc thứ tự ảnh phải cùng transaction đặt PENDING, xóa lý do cũ, tăng revision. Sửa từ REJECTED hoặc sửa tin PENDING cũng tăng revision. Thay availability độc lập với duyệt. Khi thay nội dung, kiểm tra revision hiện tại để từ chối form cũ với 409.
+- C duyệt/từ chối chỉ từ PENDING, theo `id` và `content_revision` đã hiển thị. Từ chối bắt buộc lý do đã trim. UPDATE tác động 0 dòng do revision hoặc trạng thái đổi thì trả 409. Khóa hàng phòng theo cùng thứ tự trước khi sửa dữ liệu liên quan.
+- Các thao tác của B luôn xác thực User ACTIVE và ownership. Cập nhật/xóa dùng `WHERE id=? AND owner_id=?` hoặc SELECT FOR UPDATE cùng điều kiện trước khi ghi. ID phòng do client chọn. ID tác nhân và role lấy từ phiên đã được filter xác minh. Phòng không tồn tại trả 404. Tin thuộc người khác ở khu User trả 403.
+- Filter đọc role và trạng thái hiện tại ở mỗi request khi có phiên, trừ `/logout` để vẫn thoát được khi DB lỗi. Khi thấy LOCKED, filter hủy phiên. Phiên đã bị hủy không khôi phục khi mở khóa. Nếu khóa và mở khóa giữa hai lần đọc DB, phiên cũ vẫn dùng được. Nghiệp vụ admin khóa/mở User là PLANNED, C chặn admin tự khóa và review riêng thao tác trên tài khoản Admin.
+- Xóa khu vực hoặc tiện nghi đang sử dụng trả 409. FK RESTRICT ngăn xóa tiện nghi làm đổi ngầm nội dung đã duyệt. Muốn bỏ gán tiện nghi, B sửa tin theo quy tắc PENDING và tăng revision. Schema mới đã có RESTRICT. DB v0.1 cần chạy migration riêng sau khi đối chiếu FK.
+- Danh sách Favorite chỉ hiển thị tin APPROVED có owner ACTIVE, gồm cả RENTED. Khi tin mất điều kiện công khai, giữ liên kết và ẩn dữ liệu tin. Toggle xóa được liên kết đã tồn tại của chính User ngay cả khi tin bị ẩn. Toggle thêm mới chỉ khi tin công khai, trả 404 khi tin không tồn tại hoặc không công khai.
+
+### Ảnh · PLANNED, phụ thuộc review AR-03 đến AR-06
+
+- B sở hữu `MediaServlet` và xử lý file. URL `GET /media?id=<room_images.id>` tra metadata và quyền qua DB. Ảnh ngoài điều kiện công khai chỉ cho owner User ACTIVE hoặc Admin ACTIVE. Thiếu quyền, DB row không có hoặc file không có thì 404. Dùng chính sách cache `private, no-store` để việc ẩn/khóa cập nhật ở request tiếp theo.
+- Kho ảnh ngoài WAR/webroot, cấu hình riêng theo máy. Tên tệp UUID với phần mở rộng suy ra từ loại đã xác minh. Giới hạn tối đa 5 ảnh/tin, 5 MiB/ảnh, kích cỡ ảnh và tổng request. Kiểm tra nội dung thật, decode có giới hạn. Chỉ hỗ trợ loại có bộ giải mã đã kiểm chứng, ưu tiên JPEG/PNG. WebP PLANNED nếu chọn được bộ giải mã phù hợp. Phản hồi ảnh có Content-Type rõ ràng và `X-Content-Type-Options: nosniff`.
+- Multipart theo mục riêng bên dưới. Kho ảnh chính chỉ nhận file sau khi request vượt qua kiểm tra quyền, CSRF và validation file.
+- Khi thêm/đổi ảnh, validate và stage bên ngoài kho phục vụ. Trong transaction lấy khóa phòng, ghi metadata và chuyển file mới sang tên cuối cùng trước commit. Rollback đã xác nhận thì dọn file mới. Khi kết quả commit chưa rõ, đối chiếu DB trước khi xóa. Media chỉ truy cập ảnh qua metadata đã commit.
+- Xóa tin B/C dùng cùng BO do B sở hữu. Khóa phòng, xác thực vai trò/ownership, lấy danh sách file, xóa row phòng và commit. Chỉ dọn file sau commit. Xóa hoặc thay ảnh cũng dọn file cũ sau commit. Dọn file phải idempotent, sai sót được ghi nhận và xử lý bằng bước đối chiếu kho ảnh với DB, có khoảng chờ để tránh file đang ghi. Trước lúc triển khai, nhóm chọn cơ chế dọn lại và kiểm tra kịch bản dừng giữa chừng.
+- B khóa row phòng khi thêm/xóa/đổi cover để giữ tối đa một cover. Nếu chưa chọn ảnh bìa thì dùng thứ tự `sort_order,id`.
+
+### CSRF multipart · PLANNED (F02)
+
+1. Chỉ allowlist hai mapping POST chính xác `/user/rooms/create` và `/user/rooms/edit` khi B tạo Servlet thật và A review filter. Auth chạy trước. Filter từ chối multipart ngoài allowlist và request có query string. Form gửi một part text `csrfToken` trong body. Header token không tham gia xác thực.
+2. Servlet upload khai báo `@MultipartConfig` với tối đa 5 MiB mỗi part file, 26 MiB toàn request và vùng tạm ngoài webroot/kho chính. A/B xác nhận giới hạn số part và header trên Connector; B kiểm tối đa 5 ảnh khi parse thành công. Với giới hạn parser, xem [Tomcat Connector](https://tomcat.apache.org/tomcat-10.1-doc/config/http.html).
+3. Filter dùng `getParts()` một lần để parse có giới hạn. Đếm part tên `csrfToken`, yêu cầu đúng một part text không có `filename`, kích thước đúng 43 byte ASCII và kiểm bằng `CsrfUtil.isValid` với session hiện có. Token thiếu, trùng, sai, dạng file, chỉ có trên query/header hoặc session thiếu trả 403. Multipart hỏng trả 400, quá size trả 413. Filter chuyển các part đã parse qua request attribute và sở hữu dọn part tạm trong `finally`, kể cả khi từ chối sau parse. Servlet chỉ đọc các part đã xác thực, validate nội dung rồi mới gọi BO/ghi file.
+
+**Acceptance criteria.** Hai route đã đăng nhập và có một token đúng trên body đi tới Servlet. Thiếu/trùng/sai token, token từ query/header hay part dạng file đều không đi tới Servlet và không ghi kho chính. Request sai định dạng hoặc quá hạn mức trả mã đã quy định, dọn dữ liệu tạm khi kết thúc. Các route khác tiếp tục trả 403 khi nhận multipart. Hãy chứng minh số part/kích thước và dọn file tạm bằng test trên Tomcat trước khi bật route. Foundation hiện chỉ kiểm thử quy tắc từ chối multipart và token trùng của form URL-encoded.
+
+## Java contract
+
+Base package `vn.trofinder`. A đón nhận thay đổi contract qua review. Các class trong module dùng nhánh package `controller.*`, `model.bo.*`, `model.dao.*` với `auth`, `publicroom`, `user` và `admin`.
+
+| Trạng thái | API | Quy ước |
+|---|---|---|
+| IMPLEMENTED | `DBUtil.getConnection(): Connection throws SQLException` | DAO chịu trách nhiệm đóng connection. Dùng PreparedStatement và try-with-resources. DAO/BO phối hợp truyền một Connection khi có transaction nhiều bảng. |
+| IMPLEMENTED | `UserBean` constructor với `int id, String fullName, String email, String phone, Role role, Status status, LocalDateTime createdAt` | Bất biến, getter `getId/getFullName/getEmail/getPhone/getRole/getStatus/getCreatedAt`. `Role` và `Status` là enum lồng. Cập nhật hồ sơ đọc lại từ DB. Session chỉ lưu đối tượng này. |
+| IMPLEMENTED | `AuthBO.login(String email, String password): Optional<UserBean>`, `findActiveUser(int id): Optional<UserBean>`, `register(String fullName, String email, String password, String confirmation, String phone): Map<String,String>` | Các hàm có thể ném SQLException. Map đăng ký rỗng biểu thị thành công. `AuthDAO.Credentials` chỉ dùng trong flow auth. |
+| IMPLEMENTED | `PasswordUtil.hash(char[]): String`, `verify(char[],String): boolean`; `CsrfUtil.ensureToken(HttpSession): String`, `isValid(HttpSession,String): boolean` | Định dạng `pbkdf2-sha256$iterations$salt-base64$hash-base64`, 600.000 vòng, salt 16 byte, kết quả 32 byte. |
+| IMPLEMENTED | `vn.trofinder.model.bo.catalog.CatalogBO.findAllAreas(): List<AreaBean>`, `findAllAmenities(): List<AmenityBean>` | Hai hàm ném SQLException, trả danh mục theo name rồi id. A/B/C gọi BO. A giữ API và DAO đọc chung trong package catalog. C sở hữu nghiệp vụ ghi trong module admin, tái sử dụng API đọc khi hiển thị form và danh sách. |
+| PLANNED | `PublicRoomBO.search(RoomFilterBean): PageResult<RoomBean>`, `findPublicById(int): Optional<RoomBean>`, `latest(int): List<RoomBean>` | A dùng một bộ điều kiện cho count và list. Order by theo whitelist hằng số: newest→created_at DESC, price_asc→price ASC, price_desc→price DESC, area_desc→area_m2 DESC. Thêm id DESC để ổn định thứ tự. |
+| PLANNED | `MyRoomBO.create(UserBean actor, RoomBean room, int[] amenityIds, List<RoomUpload> images): int`, `MyRoomBO.delete(UserBean actor, int roomId): void` | B sở hữu xóa tin dùng chung. Actor do controller lấy từ session, Admin dùng cùng `delete`. `RoomUpload` đề xuất clientFileName, size, InputStream; quyền đóng stream thuộc Servlet. |
+| PLANNED | `AdminRoomBO.approve(int roomId, int revision)`, `reject(int roomId, int revision, String reason)` | C kiểm tra role trước khi gọi. Dùng điều kiện revision đã xem. Đề xuất lỗi nghiệp vụ có status 400/403/404/409 cùng thông báo an toàn khi có caller thật. |
+
+Các Bean sau đã có implementation trong `vn.trofinder.model.bean`. Getter/setter theo tên trường camelCase, boolean dùng `isX/setX`. `PageResult(List<T>, int pageNo, int pageSize, long total)` dùng getter, sao chép danh sách và trả danh sách chỉ đọc. Service tìm kiếm và các caller tương lai vẫn là PLANNED.
+
+| Bean | Trường và kiểu |
+|---|---|
+| `AreaBean`, `AmenityBean` | `int id`, `String name` |
+| `RoomBean` | `int id, ownerId, areaId, price, contentRevision`; `String title, description, address, contactPhone, rejectReason`; `BigDecimal areaM2`; enum `ApprovalStatus approvalStatus`, `Availability availability`; `LocalDateTime createdAt, updatedAt` |
+| `RoomImageBean` | `int id, roomId, sortOrder`, `String fileName`, `boolean cover` |
+| `RoomFilterBean` | `String keyword, sort`; `Integer areaId, minPrice, maxPrice`; `BigDecimal minArea, maxArea`; `int[] amenityIds`; `int page`; `boolean includeRented`. Mặc định sort newest, page 1, không tiện nghi và không gồm RENTED. |
+| `PageResult<T>` | `List<T> items`, `int pageNo, pageSize`, `long total` |
+
+## Web contract
+
+Mọi path tương đối với context. Filter chạy **Encoding → Auth → CSRF** trên REQUEST. JSP trong `WEB-INF/views`. `loggedUser` là UserBean trong session. AuthFilter đưa nó qua request scope cho View. Token `csrfToken` lưu trong session và được Servlet đưa qua request scope khi render form. Trình duyệt gửi token đúng một lần trong body form URL-encoded. POST Foundation dùng URL không query. PRG dùng 303. Login tạo session và token mới. Logout hủy session. Guest vào khu riêng chuyển 302 đến login, sai role nhận 403. Lỗi 500 hiển thị thông báo chung.
+
+| Trạng thái / owner | Method và route | Tham số hợp đồng | Attribute và kết quả |
+|---|---|---|---|
+| IMPLEMENTED A | GET `/`, `/home` | — | Home JSP kỹ thuật |
+| IMPLEMENTED A | GET/POST `/login` | POST `email,password,csrfToken` | GET forward login JSP; lỗi form 400 với `email,error`. POST hợp lệ 303 tới `/user/account` hay `/admin/dashboard`. Đọc/xóa `flashSuccess` nếu có. |
+| IMPLEMENTED A | GET/POST `/register` | POST `fullName,email,phone,password,confirmation,csrfToken` | Lỗi form 400 với `fullName,email,phone,fieldErrors`; thành công 303 login và `flashSuccess`. GET login/register khi đã đăng nhập chuyển về khu vực tương ứng. |
+| IMPLEMENTED A | POST `/logout` | `csrfToken` | 303 tới home. GET khi có phiên hợp lệ trả 405. |
+| IMPLEMENTED A | GET `/user/account` | — | `AccountCheckServlet` mở trang User. Chỉ USER ở `/user/*`. |
+| IMPLEMENTED C · placeholder | GET `/admin/dashboard` | — | Mapping duy nhất ở `controller.admin.DashboardServlet`, chỉ ADMIN. C phát triển ngay tại Servlet này, giữ mapping và HTML contract. JSP thử role dùng chung do A giữ. |
+| PLANNED A | GET `/rooms` | `keyword,areaId,minPrice,maxPrice,minArea,maxArea,amenityId` lặp, `sort,page,includeRented` | Forward với `rooms,page,filter,areas,amenities`. Mặc định newest, page 1, page size 9. Lọc tất cả tiện nghi đã chọn. LIKE trên title/address; bind giá trị và escape wildcard nếu tìm theo chuỗi literal. |
+| PLANNED A | GET `/room` | `id` | `room,images,amenities`, tin không công khai trả 404. |
+| PLANNED B | GET `/media` | `id` ảnh | Stream hoặc 404 theo quy tắc ảnh. |
+| PLANNED B | GET/POST `/user/profile` | POST `fullName,phone,currentPassword,newPassword,confirmation` và token | `profile,fieldErrors`, POST hợp lệ 303 về profile. Đổi mật khẩu cần mật khẩu hiện tại. |
+| PLANNED B | GET `/user/rooms`; GET/POST `/user/rooms/create`, `/user/rooms/edit` | Edit có `id,contentRevision` trong body POST. Form `title,description,areaId,price,areaM2,address,contactPhone,amenityId` lặp, `images` lặp, token | List có `rooms`; form có `room,fieldErrors,areas,amenities`; thành công 303 về danh sách. |
+| PLANNED B | POST `/user/rooms/delete`, `/user/rooms/availability`, `/user/rooms/images/delete`, `/user/rooms/images/cover` | `id` phòng, `availability` hoặc `imageId` tùy route, token | 303 về list hoặc form. |
+| PLANNED B | GET `/user/favorites`; POST `/user/favorites/toggle` | POST `roomId,csrfToken` | GET `rooms`, POST 303 về favorites. |
+| PLANNED C | Nghiệp vụ GET `/admin/dashboard`, GET `/admin/users`; POST `/admin/users/lock`, `/admin/users/unlock` | GET users `keyword,status,page`; POST `id,csrfToken` | C thêm dữ liệu `stats` vào `DashboardServlet` hiện có. Danh sách `users,page`; đổi khóa 303 về list. |
+| PLANNED C | GET `/admin/rooms`; POST `/admin/rooms/approve`, `/admin/rooms/reject`, `/admin/rooms/delete` | GET `status,page`; POST `id,csrfToken`, thêm `contentRevision` khi duyệt/từ chối và `reason` khi từ chối | `rooms,page`, thành công 303 về danh sách. Dữ liệu cũ 409. |
+| PLANNED C | GET `/admin/catalog/areas`, `/admin/catalog/amenities`; POST `/create`, `/update`, `/delete` dưới từng route catalog | POST `name` khi tạo/sửa, `id` khi sửa/xóa, token | `items,fieldErrors`. Thành công 303 về catalog tương ứng. |
+
+Các POST PLANNED dùng `fieldErrors` khi forward lỗi form. Redirect có thể dùng flash `flashSuccess` hoặc `flashError` đọc và xóa đúng một lần. JavaScript validation có thể bổ sung cho UI, validation phía server là bắt buộc.
+
+| HTTP | Quy ước nghiệp vụ |
+|---|---|
+| 400 | ID, dữ liệu form, giá trị enum hoặc multipart không hợp lệ. Forward lỗi field với dữ liệu đã escape khi phù hợp. |
+| 403 | Role không hợp lệ, thao tác User nhắm tin có owner khác hoặc CSRF thất bại. Guest vào khu riêng theo redirect login. |
+| 404 | Resource thiếu hoặc không công khai tại route công khai. Riêng media trả 404 cả khi thiếu quyền đọc. |
+| 409 | Revision cũ, trạng thái duyệt đã đổi hoặc danh mục còn tham chiếu. Giữ nguyên bản ghi và hiển thị yêu cầu tải lại. |
+
+### Contract HTML cho UI Foundation
+
+- Giữ form POST action có context path và một input hidden `csrfToken` nằm trong form. Login có input `email,password`. Register có input `fullName,email,phone,password,confirmation`. Hai trang tài khoản có form POST `/logout`. Giữ href theo vai trò và link về home trên trang lỗi.
+- Giữ các marker `data-tf-page="home"`, `data-tf-page="account"`, `data-tf-role="USER|ADMIN"`, `data-tf-error="<HTTP status>"`, `data-tf-flash="registered"` và `data-tf-field-error="<field>"`. Marker flash và validation chỉ xuất hiện cùng thông báo tương ứng. UI được đổi copy, bố cục, class CSS và thứ tự thuộc tính. Giá trị User hiển thị phải tiếp tục được escape.
+
+## Sở hữu và tích hợp
+
+A sở hữu `pom.xml`, schema/seed/migration, Filter, util, Bean, auth, API đọc catalog và contract. B sở hữu profile, tin của mình, upload, media, favorites và BO xóa tin dùng chung. C sở hữu mapping/Servlet dashboard, moderation, user và nghiệp vụ ghi catalog. Thay đổi schema, shared Bean hoặc route chung đi qua PR `contract-change` để cả nhóm duyệt. Multipart, quyền đọc ảnh, cơ chế dọn file, revision, Favorite ẩn và bảng mã lỗi cần cả nhóm xác nhận khi tích hợp. Chi tiết WBS và review tại [TEAM_ASSIGNMENT.md](TEAM_ASSIGNMENT.md).

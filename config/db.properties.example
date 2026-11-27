@@ -1,0 +1,4 @@
+# Copy to config/db.properties and point TROFINDER_DB_CONFIG at that file.
+db.url=jdbc:mariadb://127.0.0.1:3306/trofinder?connectTimeout=5000&socketTimeout=10000
+db.user=trofinder_app
+db.password=

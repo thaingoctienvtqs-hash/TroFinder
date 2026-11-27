@@ -1,0 +1,23 @@
+# Rà soát thiết kế TroFinder
+
+Bản đề xuất của Claude được giữ tại [PROJECT_DESIGN.md](../PROJECT_DESIGN.md). Bản này ghi kết luận TASK-001 tính đến 27/11/2026. Kiến trúc và contract đang chờ review của nhóm.
+
+Thiết kế đáp ứng cấu trúc JSP–Servlet MVC và phân quyền Guest, User, Admin. Khi hoàn thành MVP, nghiệp vụ xem, thêm, cập nhật, xóa và tìm kiếm được thể hiện qua phòng và tài khoản. TASK-001 kiểm chứng đăng ký, xác thực, phân quyền và triển khai WAR. Maven, Jakarta Tags/JSTL, Filter, PBKDF2, CSRF, JDBC transaction và các annotation Servlet là kỹ thuật bổ sung cần giải trình khi bảo vệ. Đối chiếu môn học dựa trên yêu cầu đã cung cấp. Rubric và các hạn chế dùng thư viện của giảng viên còn chờ xác nhận.
+
+| ID | Mức | Phát hiện | Giải pháp và trạng thái |
+|---|---|---|---|
+| AR-01 | BLOCKER | Servlet API 6.0 cần container Jakarta. Tomcat 8.5.96 đi kèm XAMPP dùng Servlet API cũ. | Xác minh bản Tomcat 10.1.61 đã cài và dùng bản ZIP cùng phiên bản để cô lập QA. Chọn Java 17, Servlet 6.0 `provided`, Tags 3.0 đóng gói WAR, MariaDB Connector/J 3.5.3 theo project tham khảo. Đã xử lý cho Foundation. |
+| AR-02 | HIGH | Sequence đăng nhập dùng `UserBean` để lấy hash nhưng contract session cấm hash. Tin cậy role trong session lâu dài khiến khóa tài khoản hoặc đổi role chậm có hiệu lực. | `AuthDAO.Credentials` trả hash riêng cho AuthBO. `loggedUser` chứa UserBean bất biến. AuthFilter đọc lại trạng thái và role, hủy phiên bị khóa. Đã triển khai phần Foundation. |
+| AR-03 | HIGH | Luồng multipart chưa xác định điểm kiểm tra CSRF, giới hạn parse và xử lý file tạm. `List<Part>` làm BO phụ thuộc Servlet. | Foundation từ chối multipart. Đề xuất giới hạn parser, xác thực CSRF trước khi BO hoặc ghi ảnh và chuyển `Part` thành dữ liệu upload thuần Java. PLANNED, giữ lại triển khai multipart cho review A/B. |
+| AR-04 | HIGH | Route ảnh theo tên tệp có thể bỏ qua quyền của phòng, thuộc chủ bị khóa hoặc trả ảnh cũ từ cache. Magic bytes riêng lẻ thiếu xác thực ảnh. | Tra ảnh theo ID qua DB, áp dụng cùng tiêu chí hiển thị như phòng, có ngoại lệ preview đúng quyền. Kho ngoài webroot, tên do server sinh, kiểm tra định dạng và decode có giới hạn, tải với loại nội dung cố định. PLANNED, chờ review A/B/C. |
+| AR-05 | HIGH | Xóa cascade chỉ xóa metadata. Hai luồng B/C tự xóa ảnh dễ làm mất file trước commit hoặc để file mồ côi. | B sở hữu một BO xóa tin cho cả B/C, khóa phòng, chụp danh sách file, commit DB rồi dọn file. Quy tắc bù trừ và dọn lại được ghi trong contract. PLANNED, chờ review A/B/C. |
+| AR-06 | HIGH | Admin có thể duyệt nội dung khác bản đã đọc nếu User vừa chỉnh sửa hoặc đổi ảnh. Timestamp tự cập nhật cả khi đổi availability. | Schema có `content_revision` độc lập. Đề xuất mọi chỉnh sửa nội dung tăng revision cùng transaction và cập nhật duyệt theo `PENDING + revision`. Luồng chỉnh sửa và kiểm duyệt PLANNED, chờ review A/B/C. |
+| AR-07 | HIGH | Kiểm tra quyền ở JSP hoặc BO đọc ownership trước rồi UPDATE riêng tạo khoảng đua. | AuthFilter chặn route theo role. Trong nghiệp vụ phòng, ràng owner ID từ session trong câu SQL hoặc khóa row trong transaction. Đã triển khai chặn route. Ownership phòng PLANNED. |
+| AR-08 | MEDIUM | SQL động cho sort và count dễ lệch điều kiện với list/detail/media. | Ghép biểu thức `ORDER BY` từ whitelist hằng số, bind giá trị lọc, dùng chung điều kiện công khai và tie-break bằng ID. Cụ thể trong contract. PLANNED. |
+| AR-09 | MEDIUM | Thiết kế chưa thống nhất ai triển khai API catalog và module nào dùng màn hình xác thực. | A giữ schema, Bean, DBUtil và quyền. C sở hữu API catalog đọc được A/B dùng. Route Admin hiện mở trang thử quyền, C sẽ thay điểm vào khi tích hợp. PLANNED cho các module sau. |
+| AR-10 | MEDIUM | Seed 30 tin và ảnh có thể dẫn tới metadata giả hoặc dữ liệu lệch file. | Sáu tin bao phủ các trạng thái, bốn tài khoản demo, tiện nghi và yêu thích. Chưa có fixture ảnh vì upload/media chờ review. Đã triển khai seed Foundation. |
+| AR-11 | LOW | Connection pool, biểu đồ, AJAX, thư viện frontend và nhiều thành phần layout làm tăng phụ thuộc sớm. | Giữ Servlet → BO → DAO, JDBC DriverManager qua DBUtil và JSP kỹ thuật. Đã áp dụng trong Foundation. |
+
+ERD bảy bảng vẫn dùng quan hệ của thiết kế gốc. Schema bổ sung độ chính xác thời gian, revision và ràng buộc lý do từ chối. [Contract A/B/C](MODULE_CONTRACTS.md) định nghĩa kiểu, quyền, trạng thái, API và thứ tự tích hợp.
+
+A cung cấp nền tảng để B và C dùng chung auth và DB. B triển khai đường ghi nội dung và quản lý file. C dùng seed để phát triển danh sách duyệt song song và tích hợp BO xóa tin của B sau khi nhóm review. Nhóm cần cùng xác nhận AR-03 đến AR-07 trước khi triển khai các phần bị ảnh hưởng.

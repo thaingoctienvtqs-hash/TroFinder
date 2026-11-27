@@ -1,0 +1,4 @@
+PASS Eclipse process running and WTP uses an external workspace.
+PASS Eclipse WTP connector 8082 and published /trofinder match.
+PASS Published JSP matches source SHA-256 for 5 files.
+PASS Running 8082 listener is javaw from JDK 17.

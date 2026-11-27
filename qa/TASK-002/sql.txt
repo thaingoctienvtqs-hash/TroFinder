@@ -1,0 +1,7 @@
+base_tables	7
+amenity_delete_rule	RESTRICT
+fixture_role_status	USER	ACTIVE	2
+fixture_role_status	USER	LOCKED	1
+fixture_role_status	ADMIN	ACTIVE	1
+synthetic_smoke_registrations	1
+app_table_grants	7	28
