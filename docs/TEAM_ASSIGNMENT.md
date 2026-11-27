@@ -21,7 +21,7 @@ A là trưởng nhóm, chịu trách nhiệm review thiết kế, quản lý rep
 | B5 | B | Upload, kiểm tra và phục vụ ảnh | 10 |
 | B6 | B | Yêu thích, AJAX nếu đủ thời gian | 5 |
 | B7 | B | Kiểm thử, báo cáo B | 4 |
-| C1 | C | Admin layout và dashboard, Chart.js nếu áp dụng | 8 |
+| C1 | C | Admin layout, dashboard và biểu đồ CSS/SVG thuần | 8 |
 | C2 | C | Tìm, khóa và mở khóa người dùng | 8 |
 | C3 | C | Duyệt, từ chối có lý do, xóa tin | 10 |
 | C4 | C | CRUD khu vực, chặn xóa khi đang dùng | 5 |
@@ -41,4 +41,31 @@ A là trưởng nhóm, chịu trách nhiệm review thiết kế, quản lý rep
 | `feature/user-room` | B |
 | `feature/admin` | C |
 
-PR ghi phạm vi, người review, phần có AI hỗ trợ và cách kiểm thử. C có thể phát triển danh sách quản trị từ seed. Nhóm review quy tắc ảnh, revision và xóa tin trong [MODULE_CONTRACTS.md](MODULE_CONTRACTS.md) trước khi kết nối các nghiệp vụ dùng chung. Tiêu chí bàn giao gồm clone, build, deploy, chạy auth và xác nhận package hoặc route thuộc từng owner.
+Các nhiệm vụ dưới đây dùng [Module Contracts](MODULE_CONTRACTS.md) làm nguồn chuẩn. [Tạo nhánh và mở PR](TEAM_HANDOVER.md#nhánh-và-pull-request) · [Thứ tự tích hợp](TEAM_HANDOVER.md#thứ-tự-tích-hợp)
+
+### Module A
+
+- **Phạm vi và sở hữu.** Hoàn thiện Home, tìm kiếm, lọc, phân trang và chi tiết phòng công khai. Sửa `HomeServlet`, tạo `RoomSearchServlet`, `RoomDetailServlet` trong `controller.publicroom` cùng `model.bo.publicroom`, `model.dao.publicroom`, `model.bean.RoomCardBean` và JSP tương ứng dưới `views/public`. A quản lý auth, filter, Bean chung, catalog đọc, schema, layout và assets dùng chung.
+- **Route và attributes.** GET `/` hoặc `/home` có `areas,latestRooms`. GET `/rooms` có `page,rooms,filter,areas,amenities`. GET `/room?id=…` có `room,areaName,ownerName,images,amenities,contactPhoneDisplay,showFullContactPhone`. Cả ba nhận `loggedUser,favoriteRoomIds` và `csrfToken` khi có form lưu cho User đã xác thực.
+- **API chung.** Gọi `CatalogBO.findAllAreas/findAllAmenities`. Cung cấp `PublicRoomBO.search/latest/findPublicById/findPublicCardsByIds` và RoomCardBean. A lấy ID ảnh từ metadata để dùng `/media?id=…` do B cung cấp và lấy trạng thái lưu từ `FavoriteBO.findSavedRoomIds`.
+- **Phối hợp frontend.** Giao shape Bean, empty state, bộ lọc và link phân trang cho Antigravity trước khi nối view. Dùng layout và tokens V02. Mở form tìm thật khi route đã có, bật ảnh và Favorite theo thứ tự tích hợp.
+- **Nghiệm thu.** Guest và Admin nhận số đã che ở trang công khai, User ACTIVE xem đầy đủ. Kiểm nguồn HTML, URL và dữ liệu nhúng. Tin PENDING/REJECTED hoặc của owner bị khóa bị ẩn, kể cả ở URL chi tiết. Filter và count khớp, sort theo whitelist, phân trang giữ query, ảnh/tiện nghi được nạp theo lô. Có fixture phòng không ảnh và kết quả rỗng.
+- **Nhánh và PR.** Tạo `feature/core-search` từ `develop`. Gửi PR Bean và API đọc card trước phần B dùng ở Favorite, sau đó gửi PR Search/Detail kèm kết quả kiểm thử sang `develop`.
+
+### Module B
+
+- **Phạm vi và sở hữu.** Profile và đổi mật khẩu, quản lý tin của mình, availability, ảnh/upload, media, Favorite và BO xóa tin chung. Sở hữu `controller.user`, `model.bo.user`, `model.dao.user`, `views/user/` và asset riêng của module. `MediaServlet` của B map `/media`. A review mọi thay đổi filter và Bean chung.
+- **Route và attributes.** GET/POST `/user/profile` dùng `profile,fieldErrors`. GET `/user/rooms` dùng `rooms`. Form `/user/rooms/create` và `/user/rooms/edit` dùng `room,areas,amenities,images,selectedAmenityIds,fieldErrors`. Các action `delete`, `availability`, `images/delete` và `images/cover` dưới `/user/rooms` dùng POST. GET `/user/favorites` dùng `rooms,hiddenFavoriteRoomIds`, POST `/user/favorites/toggle` trả 303 về danh sách. Dùng `activeWorkspaceNav` là `profile`, `my-rooms` hoặc `favorites`.
+- **API chung.** Dùng CatalogBO đọc và `PublicRoomBO.findPublicCardsByIds`. Cung cấp `FavoriteBO.findSavedRoomIds` cho A và `MyRoomBO.delete(UserBean,int)` cho C. Dùng cùng `/media?id=…` cho ảnh công khai và preview theo quyền. Đọc actor từ phiên đã xác minh.
+- **Phối hợp frontend.** Nối view User vào khung V02, giữ một token mỗi form và tách form ảnh khỏi form edit. Chỉ bật multipart khi hoàn tất kiểm token, giới hạn và dọn file tạm theo contract. Favorite hoạt động với POST/303 trước khi xem xét AJAX. Dòng tin ẩn chỉ có thông báo chung và nút bỏ lưu.
+- **Nghiệm thu.** User khác bị 403 khi thao tác tin. Sửa nội dung tăng revision và trả về PENDING, đổi availability giữ revision. Media kiểm riêng Guest, owner, Admin và User không phải owner. Xóa tin chỉ dọn file sau commit. Favorite chặn thêm tin ẩn, cho bỏ liên kết đã lưu, từ chối token sai và redirect 303.
+- **Nhánh và PR.** Tạo `feature/user-room` từ `develop`. Gửi MediaServlet và API dùng chung thành PR nhỏ trước khi A/C bật phần phụ thuộc. Gửi PR nghiệp vụ cùng test về `develop`.
+
+### Module C
+
+- **Phạm vi và sở hữu.** Quản lý tài khoản, duyệt/từ chối/xóa tin, ghi danh mục và thống kê. Sở hữu `controller.admin`, `model.bo.admin`, `model.dao.admin`, `views/admin/` và asset riêng của module. Mở rộng `DashboardServlet` hiện có để giữ một mapping.
+- **Route và attributes.** GET `/admin/dashboard` nhận `stats,pendingRooms`. GET `/admin/users` nhận `users,page` và có POST `lock/unlock`. GET `/admin/rooms` nhận `rooms,page` và có POST `approve/reject/delete`. GET `/admin/catalog/areas` hoặc `/admin/catalog/amenities` nhận `items,fieldErrors` và có POST `create/update/delete`. Dùng `activeWorkspaceNav` là `dashboard`, `users`, `rooms` hoặc `catalog`.
+- **API chung.** Dùng CatalogBO đọc ở module A và bổ sung BO ghi ở package Admin. Dùng `MyRoomBO.delete(UserBean,int)` của B cho action xóa, và MediaServlet của B để preview ảnh. Duyệt/từ chối đi qua AdminRoomBO với revision đã hiển thị.
+- **Phối hợp frontend.** Nối sidebar, topbar và marker role V02. Render KPI và biểu đồ CSS/SVG với nhãn và giá trị từ `stats`. Render preview tin đang chờ duyệt trong view Admin. Form duyệt/từ chối gửi `id,contentRevision,csrfToken` và `reason` cho từ chối.
+- **Nghiệm thu.** Guest chuyển login, User bị 403, Admin xem được dashboard. Duyệt chỉ từ PENDING, revision cũ trả 409, từ chối thiếu lý do trả 400, xóa danh mục đang dùng trả 409. Kiểm số liệu biểu đồ đối chiếu DB, và xóa tin qua BO của B sau khi API đã vào nhánh tích hợp.
+- **Nhánh và PR.** Tạo `feature/admin` từ `develop`. Có thể gửi PR dashboard, khóa/mở, duyệt và danh mục dựa trên schema/seed. Gửi phần preview và xóa tin sau khi B đưa API vào `develop`. PR kèm kết quả kiểm thử về `develop`.

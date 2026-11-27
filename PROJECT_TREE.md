@@ -16,10 +16,10 @@ TroFinder/
 │   ├── seed.sql
 │   └── migrations/002_restrict_amenity_delete.sql
 ├── docs/
-│   ├── MODULE_CONTRACTS.md
+│   ├── MODULE_CONTRACTS.md        # Contract A/B/C chốt ở TASK-006
 │   ├── PROJECT_DESIGN.md          # Rà soát TASK-001
-│   ├── TEAM_ASSIGNMENT.md
-│   ├── TEAM_HANDOVER.md           # Bàn giao Eclipse/XAMPP, UI Foundation và GitHub
+│   ├── TEAM_ASSIGNMENT.md         # WBS và hướng dẫn riêng A/B/C
+│   ├── TEAM_HANDOVER.md           # Setup local, bàn giao UI và thứ tự tích hợp
 │   ├── TEST_PLAN.md
 │   └── UI_PRODUCT_DIRECTION.md    # Khảo sát tham khảo và định hướng bố cục Module A/B/C
 ├── qa/TASK-001/
@@ -115,4 +115,14 @@ TroFinder/
 
 `target/` chứa WAR do Maven tạo. `runtime/` và `releases/` chứa công cụ, instance thử nghiệm, bản gốc log và gói review; tất cả đều được Git ignore, cùng với `config/db.properties`, workspace Eclipse, metadata dự án và launch/server config local. Danh sách 68 file baseline nằm tại [baseline-files.txt](qa/TASK-002/baseline-files.txt); trạng thái tích hợp UI Foundation V02 trên `develop` giữ nguyên toàn bộ mã Java/SQL/Maven của baseline và bổ sung lớp View/Assets/QA/UI direction.
 
-A giữ schema, config mẫu, Maven, filter, util, Bean, auth, API đọc `model.*.catalog`, layout/CSS/JS dùng chung và tài liệu tích hợp. B sẽ phát triển trên `feature/user-room`. C sở hữu `controller.admin.DashboardServlet` hiện có và sẽ phát triển trên `feature/admin`.
+## Vị trí theo module
+
+Bảng dưới mô tả nơi triển khai tiếp theo. Các file mới trong bảng này là PLANNED.
+
+| Chủ | Nhánh dự kiến | Vị trí |
+|---|---|---|
+| A | `feature/core-search` | A giữ schema, config mẫu, Maven, filter, util, Bean, auth, catalog đọc, layout và asset chung. Phần Search thêm `RoomCardBean`, Servlet trong `controller.publicroom`, BO/DAO trong `model.bo.publicroom` và `model.dao.publicroom`, View trong `WEB-INF/views/public/`. |
+| B | `feature/user-room` | `controller.user`, `model.bo.user`, `model.dao.user`, `WEB-INF/views/user/` và asset riêng. B sở hữu `MediaServlet` map `/media`, Favorite và BO xóa tin dùng chung. |
+| C | `feature/admin` | Mở rộng `controller.admin.DashboardServlet` hiện có, thêm Servlet cùng package, BO/DAO trong `model.bo.admin` và `model.dao.admin`, View trong `WEB-INF/views/admin/` và asset riêng. |
+
+[Hướng dẫn từng module](docs/TEAM_ASSIGNMENT.md) · [Thứ tự tích hợp](docs/TEAM_HANDOVER.md#thứ-tự-tích-hợp)

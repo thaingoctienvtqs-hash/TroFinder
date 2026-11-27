@@ -1,109 +1,50 @@
-# Bàn giao môi trường TroFinder
+# Bàn giao TroFinder
 
-## Clone và import
+**Baseline tích hợp TASK-006** · `develop` tại `2e35f066c0cf588d7470c6afb478bc7c051ad863`, đã nhận UI Foundation V02. `main` giữ mốc `foundation-v0.2`. [Hợp đồng A/B/C](MODULE_CONTRACTS.md) · [A](TEAM_ASSIGNMENT.md#module-a) · [B](TEAM_ASSIGNMENT.md#module-b) · [C](TEAM_ASSIGNMENT.md#module-c)
 
-1. Cài hoặc chọn JDK 17, Maven, Eclipse IDE for Enterprise Java and Web Developers có m2e/WTP, Tomcat 10.1.61 độc lập và XAMPP có MariaDB. Chọn JDK 17 trong **Window → Preferences → Java → Installed JREs**. Tomcat đi kèm XAMPP không dùng cho dự án này.
-2. Sau khi trưởng nhóm tạo remote và có commit đầu tiên, chạy `git clone <URL_REPO_NHOM>` rồi mở thư mục chứa `pom.xml`. Khi remote chưa có, giải nén gói review vào thư mục local. Tools và workspace của mỗi thành viên có thể đặt ở đường dẫn riêng.
-3. Trong Eclipse chọn **File → Import → Maven → Existing Maven Projects**. Chọn thư mục chứa `pom.xml`, tích project `vn.trofinder:trofinder` và bấm **Finish**. Đợi Maven resolve dependency. Nếu metadata chưa cập nhật, chọn **Maven → Update Project**. [Tài liệu Eclipse m2e](https://eclipse.dev/m2e/).
-4. Mở **Window → Show View → Servers**. Chọn **New → Server → Apache → Tomcat v10.1 Server**, trỏ đến thư mục cài Tomcat 10.1.61 và chọn JDK 17. Đặt server mới trong workspace riêng. Mở **Project Properties → Web Project Settings** để kiểm tra context root `trofinder`. Trong **Servers**, dùng **Add and Remove…** để thêm TroFinder. Nếu cần, kiểm tra lại path `/trofinder` ở tab **Modules**. [Eclipse WTP](https://help.eclipse.org/latest/topic/org.eclipse.wst.server.ui.doc.user/topics/twaddprj.html).
+## Thiết lập local
 
-## MariaDB local của mỗi thành viên
-
-1. Mở XAMPP Control Panel và Start mục **MySQL** của instance local. Kiểm tra cổng liên quan trước khi dùng. Chạy các lệnh SQL từ thư mục chứa `pom.xml`. Dùng client có sẵn trong `mysql/bin` của XAMPP hoặc đường dẫn executable qua biến riêng nếu nó chưa có trên PATH.
-
-   ```powershell
-   $mysql = Read-Host 'Đường dẫn đến mysql.exe của XAMPP trên máy này'
-   $port = 3306
-   & $mysql --protocol=TCP -h 127.0.0.1 -P $port -u root -p --execute="SHOW DATABASES LIKE 'trofinder'"
-   & $mysql --protocol=TCP -h 127.0.0.1 -P $port -u root -p --default-character-set=utf8mb4 --execute='source database/schema.sql'
-   & $mysql --protocol=TCP -h 127.0.0.1 -P $port -u root -p --default-character-set=utf8mb4 --execute='source database/seed.sql'
-   ```
-
-   Chỉ import schema/seed theo trên nếu chưa có database `trofinder`. Instance MariaDB của mỗi máy là riêng, nên mọi máy có thể dùng tên schema `trofinder`. Với bản v0.1 có dữ liệu, xem [hướng dẫn migration](../README.md#nâng-cấp-database-v01-đã-có-dữ-liệu).
-2. Tạo account local riêng `trofinder_app` và cấp `SELECT, INSERT, UPDATE, DELETE` trên `trofinder.*`. Dùng một mật khẩu local do bạn tự đặt. Có thể chạy hai câu SQL trong tab **SQL** của phpMyAdmin bằng account quản trị, thay chuỗi mẫu trước khi thực thi.
+1. Dùng JDK 17, Maven, Tomcat 10.1.61 và MariaDB local. Clone repository nhóm bằng `git clone <URL_REPO_NHOM>` khi trưởng nhóm đã cấp URL. Trong bản clone mở nhánh `develop`. Khi chưa có remote, dùng bản repo có lịch sử Git mà trưởng nhóm chia sẻ và kiểm tra nó có baseline tích hợp nêu trên.
+2. Khởi động MariaDB local và mở client bằng tài khoản quản trị từ thư mục có `pom.xml`. Với database mới, chạy `source database/schema.sql` rồi `source database/seed.sql`. Nếu đã có schema, kiểm tra trước. Chỉ áp dụng migration v0.1 khi FK cũ còn CASCADE. [Hướng dẫn migration](../README.md#nâng-cấp-database-v01-đã-có-dữ-liệu)
+3. Tạo tài khoản local `trofinder_app` có quyền SELECT, INSERT, UPDATE, DELETE trên `trofinder.*`. Sao chép `config/db.properties.example` thành `config/db.properties` và điền URL JDBC, username, mật khẩu local. Đặt `TROFINDER_DB_CONFIG` trỏ tới file riêng này. Git chỉ giữ mẫu cấu hình.
 
    ```sql
    CREATE USER 'trofinder_app'@'127.0.0.1' IDENTIFIED BY '<mật khẩu local tự đặt>';
    GRANT SELECT, INSERT, UPDATE, DELETE ON trofinder.* TO 'trofinder_app'@'127.0.0.1';
    ```
 
-3. Sao chép `config/db.properties.example` thành `config/db.properties`. Điền cổng, database, username và mật khẩu thực tế. File này được Git ignore. Mở **Servers**, double-click server, chọn **Open launch configuration → Environment → New**. Tạo biến `TROFINDER_DB_CONFIG` có giá trị là đường dẫn tuyệt đối tới file riêng. Có thể dùng **Arguments → VM arguments** với `-Dtrofinder.db.config="<đường dẫn file config>"` thay cho biến môi trường.
+### Chạy bằng Eclipse
 
-## Chạy thử và phân module
+Trong **File → Import → Maven → Existing Maven Projects**, chọn thư mục có `pom.xml` và import `vn.trofinder:trofinder`. Đặt JDK 17 cho project. Trong **Servers**, tạo Tomcat v10.1 trỏ đến bản cài Tomcat 10.1.61, chọn cổng HTTP trống và thêm project với context `trofinder`. Mở launch configuration của **server** và thêm `TROFINDER_DB_CONFIG` ở tab **Environment**. Start và mở `http://localhost:<cổng>/trofinder/`.
 
-1. Chọn HTTP port trống trong cấu hình server. TASK-002 dùng 8082. Start riêng server TroFinder và mở `http://localhost:<cổng>/trofinder/`.
-2. Dùng tài khoản demo ở [README](../README.md#tài-khoản-demo). User đăng nhập vào `/user/account`, Admin vào `/admin/dashboard`. Tài khoản LOCKED bị từ chối. Thử logout và mở lại trang riêng để xác nhận phiên bị hủy.
-3. A giữ `model.bean`, `model.*.catalog`, Filter, auth và các file dùng chung. B làm `controller.user`, `model.*.user`, profile/tin/ảnh/Favorite và BO xóa tin chung. C làm `controller.admin.DashboardServlet` hiện có, các API admin khác và ghi danh mục. A/B/C dùng `model.bo.catalog.CatalogBO` để đọc danh mục. Tra route, lỗi và HTML marker trong [Module Contracts](MODULE_CONTRACTS.md).
-4. Tạo nhánh module sau khi có remote và nhánh nền chung từ trưởng nhóm, theo [Team Assignment](TEAM_ASSIGNMENT.md). Mở PR khi cần thay đổi file chung.
+### Chạy WAR
 
-**Bằng chứng.** TASK-002 đã chạy trên Eclipse/WTP và XAMPP tại máy trưởng nhóm. Các máy khác tự cấu hình runtime, workspace và file DB local. Giảng viên có thể dùng luồng Maven WAR để thử mà không cần cấu hình Eclipse. [Kết quả TASK-002](../qa/TASK-002/README.md)
+Chạy `mvn -B -ntp clean verify`. Sao chép `target/trofinder.war` vào `webapps/` của instance Tomcat local. Khởi chạy Tomcat từ tiến trình đã nhận `TROFINDER_DB_CONFIG`, rồi mở `/trofinder/` ở cổng đã cấu hình. [Tài khoản demo](../README.md#tài-khoản-demo)
+
+TASK-002/TASK-005 xác nhận chạy local qua Eclipse/WTP trên máy trưởng nhóm. Các sự cố Aria và XML Catalog của máy đó được giữ như ghi chú môi trường. Mỗi người dùng bộ cài, cổng và workspace riêng. Clean Delivery Test và lần chạy trên máy khác vẫn **NOT TESTED**. [Tiêu chí trước khi nộp](TEST_PLAN.md#clean-delivery-test)
 
 ## Bàn giao UI cho Antigravity
 
-Chờ ChatGPT giao việc. Khi được giao, lấy nhánh làm việc từ `develop` tại baseline `foundation-v0.2`. A review các phần giao diện dùng chung. B/C tiếp tục sở hữu nghiệp vụ của module tương ứng.
+Mỗi người bàn giao route và shape dữ liệu cho Antigravity trước khi nối view. Tái sử dụng layout JSP dưới `WEB-INF/views/layout/`, `tokens.css`, `common.css`, `workspace.css` và `common.js` của V02. A review component dùng chung, B/C sở hữu view và asset riêng của module. Giữ lưu ý QA về chuyển focus khi thu hẹp viewport của sidebar. [QA UI Foundation V02](../qa/TASK-004/README.md)
 
-### Phạm vi
+- Giữ JSP ở đường dẫn Servlet forward, dùng `session="false"`, `requestScope`, `<c:url>` và escape dữ liệu động qua `<c:out>`. Giữ marker, tên input, action, phản hồi HTTP và quy tắc quyền trong [web contract](MODULE_CONTRACTS.md#web-contract).
+- Mỗi form POST có đúng một `csrfToken`. Dùng URL-encoded cho logout, Favorite và thao tác thông thường. Bật multipart theo acceptance criteria của B và filter đã review. Giữ form quản lý ảnh tách khỏi form edit.
+- A nối Search-First và card từ dữ liệu thật. B nối profile, tin, ảnh và Favorite vào khung User. C nối dashboard, duyệt tin và danh mục vào khung Admin, dùng CSS/SVG với nhãn giá trị. Khi từng route sẵn sàng, thay placeholder đúng phạm vi. Dùng `activeNav` hoặc `activeWorkspaceNav` để đặt `aria-current="page"`.
+- Giữ đường dẫn role, flash và lỗi form khi thay bố cục. Kiểm tra bàn phím, mobile, empty state và route/backend contract. [Định hướng UI](UI_PRODUCT_DIRECTION.md) là tài liệu bố cục. Dùng [Module Contracts](MODULE_CONTRACTS.md) cho tên field, quyền và hành vi.
 
-- Làm layout, HTML/JSTL, CSS và JavaScript hỗ trợ tương tác cho trang chủ, đăng nhập, đăng ký, trang User, trang Admin kỹ thuật và trang lỗi. Có thể tách fragment JSP và thêm CSS/JS tĩnh dưới `src/main/webapp/assets/`. Giữ các JSP mà Servlet đang forward trong `WEB-INF/views`.
-- Giữ văn bản tiếng Việt UTF-8, label gắn với input, focus bằng bàn phím và thông báo lỗi đọc được. JavaScript hỗ trợ form HTML hiện có. Validation, quyền, session, CSRF và redirect do backend quyết định.
-- Giữ Servlet, Filter, Bean/BO/DAO, SQL, cấu hình server và hợp đồng dữ liệu của A/B/C. Search, room CRUD, media/upload, Favorite, moderation và dashboard nghiệp vụ vẫn PLANNED. Nội dung giao diện chỉ gọi route đã triển khai trong baseline.
+## Thứ tự tích hợp
 
-### Hợp đồng cần giữ
+1. **A và C có thể bắt đầu cùng B.** A triển khai Bean và API đọc card theo ID trước khi nối Favorite của B. A làm Home/Search/Detail từ schema và seed. C làm dashboard, danh mục và danh sách duyệt từ dữ liệu hiện có. UI dùng ảnh thay thế và giữ thao tác phụ thuộc ở trạng thái chờ.
+2. **B ưu tiên MediaServlet và API chung.** B tích hợp `/media?id=…` kèm test quyền trước khi A hiển thị ảnh thật hoặc C bật preview. B cung cấp `MyRoomBO.delete` trước khi C tích hợp nút xóa. B kiểm thử Favorite bằng POST/303 và đưa `FavoriteBO.findSavedRoomIds` vào nhánh tích hợp trước khi A bật nút lưu. A dùng cùng route ảnh của B.
+3. **Tích hợp cả ba luồng.** B tạo tin PENDING và kiểm tra quyền xem ảnh. C duyệt revision hiện tại. A kiểm tin lên Home/Search/Detail và B kiểm ảnh công khai theo cùng điều kiện. B sửa tin về PENDING, cả ba kiểm dữ liệu công khai bị ẩn, revision cũ bị 409 và xóa tin dọn ảnh sau commit. Đính kèm kết quả kiểm thử vào PR.
 
-Mọi link, asset và form action dùng context-aware URL như `<c:url>`. Giữ form `POST` ở dạng URL-encoded với đúng một input hidden `csrfToken` lấy từ `requestScope.csrfToken`. Giữ nguyên tên field mà Servlet đọc.
+## Nhánh và Pull Request
 
-| View hoặc luồng | Contract |
-|---|---|
-| Home `/`, `/home` | `data-tf-page="home"`. Guest có link `/login` và `/register`, User có link `/user/account`, Admin có link `/admin/dashboard`. |
-| Login `/login` | POST `email`, `password`, `csrfToken`. Render `email`, `error` và `flashSuccess` từ request. Khi có flash đăng ký, giữ `data-tf-flash="registered"`. |
-| Register `/register` | POST `fullName`, `email`, `phone`, `password`, `confirmation`, `csrfToken`. Giữ giá trị nhập lại được phép và lấy lỗi từ `fieldErrors`. Chỉ gắn `data-tf-field-error="<field>"` khi có thông báo tương ứng. |
-| User `/user/account` và Admin `/admin/dashboard` | View chung có `data-tf-page="account"` và `data-tf-role="USER"` hoặc `"ADMIN"` theo `requestScope.loggedUser.role`. Hiển thị an toàn `accountArea`, `loggedUser.fullName` và POST `/logout` với CSRF. |
-| Trang lỗi | Giữ `data-tf-error="<HTTP status>"` từ `jakarta.servlet.error.status_code` và link về `/home`. Giữ phản hồi HTTP thực tế của server. |
+Khi nhận baseline đã chia sẻ, mỗi người tạo nhánh từ `develop`. A dùng `feature/core-search`, B dùng `feature/user-room`, C dùng `feature/admin`. Ví dụ cho A:
 
-Giữ escape bằng `<c:out>` cho giá trị động. Giữ lỗi form 400, redirect 303 sau POST thành công, redirect 302 tới login khi Guest vào khu riêng, 403 khi sai role hoặc CSRF và 405 khi dùng GET để logout với phiên hợp lệ. Chi tiết nằm trong [Module Contracts](MODULE_CONTRACTS.md#web-contract).
+```powershell
+git switch develop
+git switch -c feature/core-search
+```
 
-### Kiểm tra khi trả giao diện
-
-Chạy `mvn -B -ntp clean verify` và regression Foundation theo [Test Plan](TEST_PLAN.md). Trên môi trường local kiểm tra trang chủ, đăng ký và lỗi theo field, flash, đăng nhập User/Admin, 403, LOCKED, logout và UTF-8. Đính kèm log đã lọc secret. Nếu phát hiện cần đổi contract, ghi rõ route/field/marker bị ảnh hưởng và chuyển cho A/B/C review trước khi sửa. Clean Delivery Test là điều kiện nộp bài riêng. [Tiêu chí Clean Delivery Test](TEST_PLAN.md#clean-delivery-test)
-
-### Thành phần UI Foundation dùng chung cho A/B/C
-
-UI Foundation trên nhánh `feature/ui-foundation` cung cấp sẵn hệ thống CSS/JS tĩnh và các JSP fragment dưới `WEB-INF/views/layout/` để ba thành viên phát triển song song mà không cần tạo framework ngoài:
-
-- **Assets tĩnh (`src/main/webapp/assets/`):**
-  - `css/tokens.css`: Biến màu (`--tf-primary: #2563EB`, `--tf-text: #0F172A`, `--tf-bg: #F8FAFC`, `--tf-surface: #FFFFFF`, `--tf-success: #10B981`, `--tf-accent: #F59E0B`), thang chữ, khoảng cách, bo góc và bóng đổ.
-  - `css/common.css`: Reset, typography tiếng Việt, grid `.tf-grid--2|3|4`, button `.tf-btn--primary|secondary|ghost|danger-outline`, input/select/checkbox (`.tf-input`, `.tf-select`, `.tf-checkbox`), card (`.tf-card`, `.tf-room-card`), alert (`.tf-alert--success|danger|warning|info`), badge (`.tf-badge--*`), `.tf-empty-state`, navbar và footer.
-  - `css/workspace.css`: Bố cục auth (`.tf-auth-shell`), workspace User/Admin có sidebar responsive (`.tf-workspace`, `.tf-sidebar--user|admin`, `.tf-topbar`), `.tf-stat-card`, `.tf-table-wrap`/`.tf-table` và trang lỗi `.tf-error-card`.
-  - `js/common.js`: Menu mobile (`[data-tf-nav-toggle]`), drawer sidebar (`[data-tf-sidebar-toggle]`, `[data-tf-sidebar-close]`, `[data-tf-sidebar-backdrop]`), ẩn/hiện mật khẩu (`[data-tf-password-toggle]`) và gợi ý kiểm tra mật khẩu trên form đăng ký.
-- **JSP fragments (`src/main/webapp/WEB-INF/views/layout/`):** `head.jsp`, `brand-logo.jsp`, `header.jsp`, `footer.jsp`, `alert.jsp`, `empty-state.jsp`, `user-sidebar.jsp`, `admin-sidebar.jsp`, `workspace-topbar.jsp`, `user-account-shell.jsp`, `admin-dashboard-shell.jsp`.
-- **Quy ước bắt buộc khi tái sử dụng:** Mọi JSP và fragment dùng `session="false"` (tránh tạo guest session ngoài ý muốn), chỉ đọc dữ liệu từ `requestScope` và escape bằng `<c:out>`. Giữ đúng một input ẩn `csrfToken` trên mỗi trang workspace khi chỉ có form `/logout`. Khi kích hoạt mục điều hướng mới trong `user-sidebar.jsp`, `admin-sidebar.jsp` hoặc `header.jsp`, gắn `aria-current="page"` có điều kiện theo `activeWorkspaceNav` hoặc `activeNav`.
-- **Trạng thái nghiệm thu V02 & điểm lưu ý còn lại:** ChatGPT đã nghiệm thu UI Foundation V02 (`ACCEPTED`, `8.8/10`) và bản publish trên Eclipse WTP cổng `8082` đã được smoke test PASS trong TASK-005. Ghi nhận **1 finding LOW còn lại**: khi người dùng đặt focus trong `#tf-workspace-sidebar` trên desktop (`>= 1024px`) rồi thu hẹp viewport xuống mobile (`< 1024px`), `initSidebarDrawer()` gọi `openBtn.focus()` sau `syncAccessibility()` nhưng do transition ẩn `visibility` (`220ms`) và thời điểm tính lại layout `display: none -> inline-flex` của nút toggle, một số trình duyệt có thể trễ chuyển focus; theo dõi xử lý ở đợt tinh chỉnh UI Module B/C mà không rewrite V02.
-- **Bàn giao Module A (F04) & rà soát `UI_PRODUCT_DIRECTION.md`:** Khi Module A có backend thật (`PublicRoomBO` / `/rooms` / `/room`), thay thế các khung chữ kỹ thuật (`PLANNED`, `Module A`, `GET /rooms`) trên `home.jsp` bằng giao diện tìm kiếm thực tế, danh sách phòng và ảnh phòng thật từ cơ sở dữ liệu theo [UI_PRODUCT_DIRECTION.md](UI_PRODUCT_DIRECTION.md). Trước khi Antigravity code UI từng module, A/B/C và Codex cần chốt thêm trong PR `contract-change`: (1) cách truyền `areaName`, `coverImageId`, `imageCount`, `ownerName`, `favoriteIds` (mở rộng `RoomBean` hay map phụ từ Servlet), (2) quy tắc che SĐT Guest phía server ở `/room`, (3) danh sách attribute cho `GET /home` (`latestRooms`), (4) có nạp tiện nghi trên card `/rooms` hay chỉ trên `/room`, và (5) chọn giữ POST `303` thuần hay bổ sung AJAX cho `favorites/toggle` và Chart.js local hay thanh CSS/SVG cho Dashboard. Chi tiết xem tại [Báo cáo QA TASK-004](../qa/TASK-004/README.md).
-
-## Kế hoạch nhánh A / B / C và đưa lên GitHub
-
-### Danh sách nhánh triển khai song song
-
-| Nhánh | Trạng thái / Owner | Điểm xuất phát | Phạm vi phụ trách |
-|---|---|---|---|
-| `main` | Baseline `607e558` (`foundation-v0.2`) | — | Nhánh ổn định đã review; chỉ cập nhật sau khi nhóm nghiệm thu mốc tích hợp |
-| `develop` | Tích hợp hiện tại (Foundation v0.2 + UI Foundation V02 + `UI_PRODUCT_DIRECTION.md`) | — | Nhánh tích hợp và regression chung cho cả 3 thành viên |
-| `feature/ui-foundation` | Đã tích hợp vào `develop` (Antigravity) | `develop` (`607e558`) | Design system V02, 5 JSP nền, 11 layout fragments, assets tĩnh, QA TASK-004 |
-| `feature/core-search` | Dự kiến · Thành viên A + Codex | `develop` | `PublicRoomBO/DAO`, `HomeServlet` (Search-First + `latest`), `RoomSearchServlet` (`/rooms`), `RoomDetailServlet` (`/room`), hoàn thiện UI Module A |
-| `feature/user-room` | Dự kiến · Thành viên B + Codex | `develop` | `ProfileServlet/BO/DAO`, `MyRoomsServlet/BO/DAO`, `RoomFormServlet`, `RoomImageServlet/BO/DAO`, `MediaServlet`, `FavoriteServlet/BO/DAO`, UI Module B trên `.tf-workspace` |
-| `feature/admin` | Dự kiến · Thành viên C + Codex | `develop` | Mở rộng `DashboardServlet`, `StatsBO/DAO`, `AdminUserServlet/BO/DAO`, `AdminRoomServlet/BO/DAO`, `CatalogServlet/BO/DAO`, UI Module C trên `.tf-workspace` |
-
-### Quy trình đưa repository lên GitHub (thực hiện bởi trưởng nhóm)
-
-1. Kiểm tra trước khi push: chạy `git status --short --ignored`, xác nhận không track `.classpath`, `.project`, `.settings/`, `config/db.properties`, `runtime/`, `releases/`, `target/` và không còn secret/password thật trong lịch sử commit.
-2. Tạo repository trống trên GitHub (không khởi tạo sẵn `README`, `.gitignore` hay license để tránh xung đột lịch sử).
-3. Gắn remote và đẩy baseline + nhánh tích hợp + tag từ máy trưởng nhóm:
-
-   ```powershell
-   git remote add origin <URL_REPO_GITHUB>
-   git push -u origin main develop
-   git push origin foundation-v0.2
-   ```
-
-4. Cấu hình bảo vệ nhánh trên GitHub: khóa push thẳng vào `main` và `develop` (bắt buộc Pull Request có ít nhất 1 thành viên khác review và vượt qua `mvn -B -ntp clean verify`).
-5. Thành viên B và C clone repo, cấu hình môi trường local theo mục trên, tách nhánh `feature/user-room` và `feature/admin` từ `develop`, đồng thời mọi thay đổi `RoomBean`, `schema.sql`, filter hoặc route dùng chung phải đi qua PR gắn nhãn `contract-change` để A/B/C cùng duyệt. Clean Delivery Test cuối trước khi nộp bài hiện vẫn ở trạng thái **NOT TESTED**.
+Khi có remote theo quyết định trưởng nhóm, mở PR từ nhánh tính năng vào `develop`. Ghi phạm vi, route/API thay đổi, dependency đã tích hợp, cách kiểm thử và log đã lọc secret. Có ít nhất một thành viên khác review và chạy `mvn -B -ntp clean verify`. Dùng nhãn `contract-change` và xin review A/B/C khi sửa schema, Bean chung, filter hoặc hợp đồng route. Nhánh `main` chỉ nhận mốc đã nghiệm thu. TASK-006 giữ Git local. [Nhiệm vụ theo module](TEAM_ASSIGNMENT.md)

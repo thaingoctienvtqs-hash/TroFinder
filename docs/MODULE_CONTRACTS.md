@@ -1,6 +1,8 @@
 # Contract tích hợp A/B/C
 
-**Trạng thái** · Trưởng nhóm đã chấp nhận các quyết định V02 về revision, RESTRICT, phân quyền media, Favorite, BO xóa tin dùng chung, semantics phiên và ownership. IMPLEMENTED áp dụng cho phần đã có mã. Các nghiệp vụ tương lai, kể cả multipart upload, vẫn là PLANNED.
+**TASK-006 · Contract A/B/C đã chốt** trên baseline UI Foundation V02 tại `develop` (`2e35f066c0cf588d7470c6afb478bc7c051ad863`). IMPLEMENTED chỉ phần đã có mã. PLANNED là hợp đồng đã thống nhất cho phần sẽ triển khai. Thay đổi hợp đồng đi qua review A/B/C với PR `contract-change`.
+
+**Đối chiếu baseline.** `HomeServlet` hiện chỉ forward tới `home.jsp`, home còn form minh họa và `DashboardServlet` là placeholder. Schema có FK ảnh, liên kết tiện nghi và khóa kép Favorite, nhưng seed chưa có rows ảnh. `RoomBean` hiện có `contactPhone`, chưa có tên khu vực hoặc metadata ảnh cho card. Hợp đồng bên dưới được ưu tiên khi [định hướng UI](UI_PRODUCT_DIRECTION.md) còn liệt kê lựa chọn như Admin xem số đầy đủ ở trang công khai, map dữ liệu card, dòng Favorite ẩn hay Chart.js.
 
 ## Database · schema IMPLEMENTED
 
@@ -24,9 +26,9 @@ Bản chuẩn có đủ nullability, defaults, khóa và chỉ mục tại [sche
 - Các thao tác của B luôn xác thực User ACTIVE và ownership. Cập nhật/xóa dùng `WHERE id=? AND owner_id=?` hoặc SELECT FOR UPDATE cùng điều kiện trước khi ghi. ID phòng do client chọn. ID tác nhân và role lấy từ phiên đã được filter xác minh. Phòng không tồn tại trả 404. Tin thuộc người khác ở khu User trả 403.
 - Filter đọc role và trạng thái hiện tại ở mỗi request khi có phiên, trừ `/logout` để vẫn thoát được khi DB lỗi. Khi thấy LOCKED, filter hủy phiên. Phiên đã bị hủy không khôi phục khi mở khóa. Nếu khóa và mở khóa giữa hai lần đọc DB, phiên cũ vẫn dùng được. Nghiệp vụ admin khóa/mở User là PLANNED, C chặn admin tự khóa và review riêng thao tác trên tài khoản Admin.
 - Xóa khu vực hoặc tiện nghi đang sử dụng trả 409. FK RESTRICT ngăn xóa tiện nghi làm đổi ngầm nội dung đã duyệt. Muốn bỏ gán tiện nghi, B sửa tin theo quy tắc PENDING và tăng revision. Schema mới đã có RESTRICT. DB v0.1 cần chạy migration riêng sau khi đối chiếu FK.
-- Danh sách Favorite chỉ hiển thị tin APPROVED có owner ACTIVE, gồm cả RENTED. Khi tin mất điều kiện công khai, giữ liên kết và ẩn dữ liệu tin. Toggle xóa được liên kết đã tồn tại của chính User ngay cả khi tin bị ẩn. Toggle thêm mới chỉ khi tin công khai, trả 404 khi tin không tồn tại hoặc không công khai.
+- Danh sách Favorite hiển thị thông tin phòng chỉ với tin APPROVED có owner ACTIVE, gồm cả RENTED. Khi tin mất điều kiện công khai, giữ liên kết và hiển thị một dòng trạng thái chung kèm nút bỏ lưu với ID đã lưu. Dòng này không có tiêu đề, ảnh, giá, liên hệ hoặc link chi tiết. Toggle xóa được liên kết đã tồn tại của chính User. Toggle thêm mới chỉ khi tin công khai, trả 404 khi tin không tồn tại hoặc không công khai. Xóa phòng vật lý xóa liên kết Favorite qua FK CASCADE.
 
-### Ảnh · PLANNED, phụ thuộc review AR-03 đến AR-06
+### Ảnh · PLANNED
 
 - B sở hữu `MediaServlet` và xử lý file. URL `GET /media?id=<room_images.id>` tra metadata và quyền qua DB. Ảnh ngoài điều kiện công khai chỉ cho owner User ACTIVE hoặc Admin ACTIVE. Thiếu quyền, DB row không có hoặc file không có thì 404. Dùng chính sách cache `private, no-store` để việc ẩn/khóa cập nhật ở request tiếp theo.
 - Kho ảnh ngoài WAR/webroot, cấu hình riêng theo máy. Tên tệp UUID với phần mở rộng suy ra từ loại đã xác minh. Giới hạn tối đa 5 ảnh/tin, 5 MiB/ảnh, kích cỡ ảnh và tổng request. Kiểm tra nội dung thật, decode có giới hạn. Chỉ hỗ trợ loại có bộ giải mã đã kiểm chứng, ưu tiên JPEG/PNG. WebP PLANNED nếu chọn được bộ giải mã phù hợp. Phản hồi ảnh có Content-Type rõ ràng và `X-Content-Type-Options: nosniff`.
@@ -34,6 +36,7 @@ Bản chuẩn có đủ nullability, defaults, khóa và chỉ mục tại [sche
 - Khi thêm/đổi ảnh, validate và stage bên ngoài kho phục vụ. Trong transaction lấy khóa phòng, ghi metadata và chuyển file mới sang tên cuối cùng trước commit. Rollback đã xác nhận thì dọn file mới. Khi kết quả commit chưa rõ, đối chiếu DB trước khi xóa. Media chỉ truy cập ảnh qua metadata đã commit.
 - Xóa tin B/C dùng cùng BO do B sở hữu. Khóa phòng, xác thực vai trò/ownership, lấy danh sách file, xóa row phòng và commit. Chỉ dọn file sau commit. Xóa hoặc thay ảnh cũng dọn file cũ sau commit. Dọn file phải idempotent, sai sót được ghi nhận và xử lý bằng bước đối chiếu kho ảnh với DB, có khoảng chờ để tránh file đang ghi. Trước lúc triển khai, nhóm chọn cơ chế dọn lại và kiểm tra kịch bản dừng giữa chừng.
 - B khóa row phòng khi thêm/xóa/đổi cover để giữ tối đa một cover. Nếu chưa chọn ảnh bìa thì dùng thứ tự `sort_order,id`.
+- Card dùng `coverImageId` là ID ảnh bìa, hoặc ID ảnh đầu theo `sort_order ASC, id ASC` nếu chưa chọn bìa. `imageCount` là số ảnh của tin. Album trả bìa trước, các ảnh còn lại theo `sort_order ASC, id ASC`. Tin không có ảnh trả cover `null`, count `0`, album rỗng. JSP dùng URL tương đối context `/media?id=<id>` sau khi B đưa route vào tích hợp và hiển thị khung thay thế nếu thiếu ảnh hoặc ảnh trả 404. Không dùng `fileName` để tạo URL.
 
 ### CSRF multipart · PLANNED (F02)
 
@@ -54,7 +57,9 @@ Base package `vn.trofinder`. A đón nhận thay đổi contract qua review. Cá
 | IMPLEMENTED | `AuthBO.login(String email, String password): Optional<UserBean>`, `findActiveUser(int id): Optional<UserBean>`, `register(String fullName, String email, String password, String confirmation, String phone): Map<String,String>` | Các hàm có thể ném SQLException. Map đăng ký rỗng biểu thị thành công. `AuthDAO.Credentials` chỉ dùng trong flow auth. |
 | IMPLEMENTED | `PasswordUtil.hash(char[]): String`, `verify(char[],String): boolean`; `CsrfUtil.ensureToken(HttpSession): String`, `isValid(HttpSession,String): boolean` | Định dạng `pbkdf2-sha256$iterations$salt-base64$hash-base64`, 600.000 vòng, salt 16 byte, kết quả 32 byte. |
 | IMPLEMENTED | `vn.trofinder.model.bo.catalog.CatalogBO.findAllAreas(): List<AreaBean>`, `findAllAmenities(): List<AmenityBean>` | Hai hàm ném SQLException, trả danh mục theo name rồi id. A/B/C gọi BO. A giữ API và DAO đọc chung trong package catalog. C sở hữu nghiệp vụ ghi trong module admin, tái sử dụng API đọc khi hiển thị form và danh sách. |
-| PLANNED | `PublicRoomBO.search(RoomFilterBean): PageResult<RoomBean>`, `findPublicById(int): Optional<RoomBean>`, `latest(int): List<RoomBean>` | A dùng một bộ điều kiện cho count và list. Order by theo whitelist hằng số: newest→created_at DESC, price_asc→price ASC, price_desc→price DESC, area_desc→area_m2 DESC. Thêm id DESC để ổn định thứ tự. |
+| PLANNED | `PublicRoomBO.search(RoomFilterBean): PageResult<RoomCardBean>`, `findPublicById(int): Optional<RoomBean>`, `latest(int): List<RoomCardBean>` | A dùng cùng điều kiện cho count và list. `findPublicById` là API nghiệp vụ. Servlet chỉ đưa bản chiếu đã lọc dữ liệu vào request. Order by dùng hằng số theo whitelist `newest → created_at DESC`, `price_asc → price ASC`, `price_desc → price DESC`, `area_desc → area_m2 DESC`. Thêm `id DESC` làm tie-break. |
+| PLANNED | `PublicRoomBO.findPublicCardsByIds(List<Integer> roomIds): List<RoomCardBean>` | A cung cấp cho B dùng ở Favorite. Nạp theo lô, giữ thứ tự đầu vào và bỏ qua tin thiếu hoặc không công khai. Bao gồm tin RENTED nếu còn công khai. Đầu vào rỗng trả list rỗng. |
+| PLANNED | `FavoriteBO.findSavedRoomIds(int userId, List<Integer> roomIds): Set<Integer>` | B đọc một lượt theo User ACTIVE và các ID đang hiển thị. Caller lấy ID User từ phiên đã xác minh. Kết quả chỉ chứa ID thuộc danh sách đầu vào. Danh sách rỗng trả set rỗng. |
 | PLANNED | `MyRoomBO.create(UserBean actor, RoomBean room, int[] amenityIds, List<RoomUpload> images): int`, `MyRoomBO.delete(UserBean actor, int roomId): void` | B sở hữu xóa tin dùng chung. Actor do controller lấy từ session, Admin dùng cùng `delete`. `RoomUpload` đề xuất clientFileName, size, InputStream; quyền đóng stream thuộc Servlet. |
 | PLANNED | `AdminRoomBO.approve(int roomId, int revision)`, `reject(int roomId, int revision, String reason)` | C kiểm tra role trước khi gọi. Dùng điều kiện revision đã xem. Đề xuất lỗi nghiệp vụ có status 400/403/404/409 cùng thông báo an toàn khi có caller thật. |
 
@@ -68,30 +73,51 @@ Các Bean sau đã có implementation trong `vn.trofinder.model.bean`. Getter/se
 | `RoomFilterBean` | `String keyword, sort`; `Integer areaId, minPrice, maxPrice`; `BigDecimal minArea, maxArea`; `int[] amenityIds`; `int page`; `boolean includeRented`. Mặc định sort newest, page 1, không tiện nghi và không gồm RENTED. |
 | `PageResult<T>` | `List<T> items`, `int pageNo, pageSize`, `long total` |
 
+### Bean card và nạp dữ liệu theo lô · PLANNED
+
+- A cung cấp một `vn.trofinder.model.bean.RoomCardBean` với getter JavaBean cho `int id, price, imageCount`, `BigDecimal areaM2`, `String title, areaName, address, descriptionPreview`, `RoomBean.Availability availability`, `LocalDateTime createdAt, updatedAt`, `Integer coverImageId` có thể null và `List<AmenityBean> amenities`. Tái sử dụng kiểu từ Bean sẵn có và `PageResult<T>`. Card dùng cho Home, Search và Favorite, chỉ có dữ liệu hiển thị. Các view quản lý cần trạng thái duyệt, revision hoặc lý do từ chối dùng `RoomBean` ở route đã xác thực.
+- A lấy danh sách phòng theo trang trước. Nạp ảnh và tiện nghi bằng truy vấn theo tập ID của trang, theo tối đa một lượt cho mỗi tập quan hệ. Ghép theo `roomId` trước khi forward, giữ thứ tự card từ query chính và bỏ qua batch khi trang rỗng. Servlet công khai gọi API đọc Favorite của B sau khi tích hợp. Trang Favorite của B dùng API card theo ID của A. Vì PublicRoomBO chỉ đọc phòng, hai BO không cần gọi vòng qua nhau. Tiêu chí QA là tăng số card trong một trang không làm tăng truy vấn theo từng phòng.
+
 ## Web contract
 
 Mọi path tương đối với context. Filter chạy **Encoding → Auth → CSRF** trên REQUEST. JSP trong `WEB-INF/views`. `loggedUser` là UserBean trong session. AuthFilter đưa nó qua request scope cho View. Token `csrfToken` lưu trong session và được Servlet đưa qua request scope khi render form. Trình duyệt gửi token đúng một lần trong body form URL-encoded. POST Foundation dùng URL không query. PRG dùng 303. Login tạo session và token mới. Logout hủy session. Guest vào khu riêng chuyển 302 đến login, sai role nhận 403. Lỗi 500 hiển thị thông báo chung.
 
 | Trạng thái / owner | Method và route | Tham số hợp đồng | Attribute và kết quả |
 |---|---|---|---|
-| IMPLEMENTED A | GET `/`, `/home` | — | Home JSP kỹ thuật |
+| IMPLEMENTED A | GET `/`, `/home` | — | Home JSP của UI Foundation V02. Các attribute dữ liệu phòng ở mục dưới là PLANNED. |
 | IMPLEMENTED A | GET/POST `/login` | POST `email,password,csrfToken` | GET forward login JSP; lỗi form 400 với `email,error`. POST hợp lệ 303 tới `/user/account` hay `/admin/dashboard`. Đọc/xóa `flashSuccess` nếu có. |
 | IMPLEMENTED A | GET/POST `/register` | POST `fullName,email,phone,password,confirmation,csrfToken` | Lỗi form 400 với `fullName,email,phone,fieldErrors`; thành công 303 login và `flashSuccess`. GET login/register khi đã đăng nhập chuyển về khu vực tương ứng. |
 | IMPLEMENTED A | POST `/logout` | `csrfToken` | 303 tới home. GET khi có phiên hợp lệ trả 405. |
 | IMPLEMENTED A | GET `/user/account` | — | `AccountCheckServlet` mở trang User. Chỉ USER ở `/user/*`. |
 | IMPLEMENTED C · placeholder | GET `/admin/dashboard` | — | Mapping duy nhất ở `controller.admin.DashboardServlet`, chỉ ADMIN. C phát triển ngay tại Servlet này, giữ mapping và HTML contract. JSP thử role dùng chung do A giữ. |
-| PLANNED A | GET `/rooms` | `keyword,areaId,minPrice,maxPrice,minArea,maxArea,amenityId` lặp, `sort,page,includeRented` | Forward với `rooms,page,filter,areas,amenities`. Mặc định newest, page 1, page size 9. Lọc tất cả tiện nghi đã chọn. LIKE trên title/address; bind giá trị và escape wildcard nếu tìm theo chuỗi literal. |
-| PLANNED A | GET `/room` | `id` | `room,images,amenities`, tin không công khai trả 404. |
+| PLANNED A | GET `/rooms` | `keyword,areaId,minPrice,maxPrice,minArea,maxArea,amenityId` lặp, `sort,page,includeRented` | Forward tới `public/rooms.jsp`. Xem attribute ở mục dưới. |
+| PLANNED A | GET `/room` | `id` | Forward tới `public/room-detail.jsp`. ID không hợp lệ trả 400. Tin thiếu hoặc không công khai trả 404. |
 | PLANNED B | GET `/media` | `id` ảnh | Stream hoặc 404 theo quy tắc ảnh. |
 | PLANNED B | GET/POST `/user/profile` | POST `fullName,phone,currentPassword,newPassword,confirmation` và token | `profile,fieldErrors`, POST hợp lệ 303 về profile. Đổi mật khẩu cần mật khẩu hiện tại. |
-| PLANNED B | GET `/user/rooms`; GET/POST `/user/rooms/create`, `/user/rooms/edit` | Edit có `id,contentRevision` trong body POST. Form `title,description,areaId,price,areaM2,address,contactPhone,amenityId` lặp, `images` lặp, token | List có `rooms`; form có `room,fieldErrors,areas,amenities`; thành công 303 về danh sách. |
+| PLANNED B | GET `/user/rooms`; GET/POST `/user/rooms/create`, `/user/rooms/edit` | GET edit có query `id`. POST edit có `id,contentRevision` trong body. Form `title,description,areaId,price,areaM2,address,contactPhone,amenityId` lặp, `images` lặp, token | List có `rooms`; form có `room,fieldErrors,areas,amenities,images,selectedAmenityIds`; thành công 303 về danh sách. |
 | PLANNED B | POST `/user/rooms/delete`, `/user/rooms/availability`, `/user/rooms/images/delete`, `/user/rooms/images/cover` | `id` phòng, `availability` hoặc `imageId` tùy route, token | 303 về list hoặc form. |
-| PLANNED B | GET `/user/favorites`; POST `/user/favorites/toggle` | POST `roomId,csrfToken` | GET `rooms`, POST 303 về favorites. |
+| PLANNED B | GET `/user/favorites`; POST `/user/favorites/toggle` | POST `roomId,csrfToken` trong body URL-encoded, action không có query | GET `rooms: List<RoomCardBean>` và `hiddenFavoriteRoomIds: List<Integer>`. Thành công 303 về `/user/favorites`. AJAX là cải tiến tùy chọn và giữ form POST làm fallback. |
 | PLANNED C | Nghiệp vụ GET `/admin/dashboard`, GET `/admin/users`; POST `/admin/users/lock`, `/admin/users/unlock` | GET users `keyword,status,page`; POST `id,csrfToken` | C thêm dữ liệu `stats` vào `DashboardServlet` hiện có. Danh sách `users,page`; đổi khóa 303 về list. |
 | PLANNED C | GET `/admin/rooms`; POST `/admin/rooms/approve`, `/admin/rooms/reject`, `/admin/rooms/delete` | GET `status,page`; POST `id,csrfToken`, thêm `contentRevision` khi duyệt/từ chối và `reason` khi từ chối | `rooms,page`, thành công 303 về danh sách. Dữ liệu cũ 409. |
 | PLANNED C | GET `/admin/catalog/areas`, `/admin/catalog/amenities`; POST `/create`, `/update`, `/delete` dưới từng route catalog | POST `name` khi tạo/sửa, `id` khi sửa/xóa, token | `items,fieldErrors`. Thành công 303 về catalog tương ứng. |
 
 Các POST PLANNED dùng `fieldErrors` khi forward lỗi form. Redirect có thể dùng flash `flashSuccess` hoặc `flashError` đọc và xóa đúng một lần. JavaScript validation có thể bổ sung cho UI, validation phía server là bắt buộc.
+
+### Request attributes công khai · PLANNED
+
+| Route | Attributes riêng |
+|---|---|
+| GET `/`, `/home` | `areas: List<AreaBean>`, `latestRooms: List<RoomCardBean>` tối đa 6 tin APPROVED, owner ACTIVE, AVAILABLE theo sort newest. Form Home gửi GET tới `/rooms` với `keyword,areaId,minPrice,maxPrice`. |
+| GET `/rooms` | `page: PageResult<RoomCardBean>`, `rooms: List<RoomCardBean>` lấy từ `page.items`, `filter: RoomFilterBean`, `areas: List<AreaBean>`, `amenities: List<AmenityBean>` cho bộ lọc. |
+| GET `/room?id=…` | `room: RoomBean` bản chiếu công khai với `contactPhone` luôn null, `areaName: String`, `ownerName: String` từ `users.full_name`, `images: List<RoomImageBean>` với `fileName` luôn null, `amenities: List<AmenityBean>`, `contactPhoneDisplay: String` có thể null, `showFullContactPhone: boolean`. |
+
+- Cả ba view nhận `requestScope.loggedUser` do AuthFilter cung cấp và `favoriteRoomIds: Set<Integer>`. Dùng set rỗng khi không có User ACTIVE hoặc Favorite chưa tích hợp. Chỉ đưa `csrfToken` lên request khi có form Favorite cho User ACTIVE. Danh sách, album và set rỗng được truyền dưới dạng collection rỗng. JSP render empty state theo dữ liệu thật.
+- Search mặc định `sort=newest`, `page=1`, 9 card mỗi trang, `includeRented=false`. Checkbox dùng `includeRented=true` khi chọn. Lọc đủ tất cả `amenityId` đã chọn, bỏ ID lặp. LIKE trên title/address dùng bind và escape wildcard cho tìm theo chuỗi literal. Query count và list dùng cùng bộ lọc. Giữ filter khi chuyển trang. Tham số số sai định dạng, sort ngoài whitelist và khoảng có min lớn hơn max trả 400.
+- Số liên hệ lấy từ `rooms.contact_phone`. Trên trang công khai chỉ role USER đang ACTIVE có `showFullContactPhone=true` khi số hợp lệ. Guest và Admin ở trang công khai nhận tối đa 3 chữ số đầu và `****`. Số thiếu hoặc sai định dạng trả `contactPhoneDisplay=null` và cờ false. Server che trước khi tạo request attributes và response, kể cả khi nội dung người đăng lặp nguyên số liên hệ. Số đầy đủ chỉ dùng cho hiển thị, `tel:` hoặc sao chép khi cờ là true. Card không mang trường số liên hệ. Với Guest và Admin, không đưa số gốc vào markup, hidden input, URL, script hoặc dữ liệu nhúng.
+
+### Dashboard và dữ liệu quản trị · PLANNED
+
+`DashboardServlet` của C là mapping duy nhất. View `admin/dashboard.jsp` nhận `stats` có getter cho `userCount, activeUserCount, lockedUserCount, pendingRoomCount, approvedRoomCount, areaCount, amenityCount` kiểu `long`, `roomsByArea` và `roomsByMonth` kiểu `Map<String,Long>` có thứ tự. Hai biểu đồ đếm các phòng hiện có. Hiển thị khu vực theo tên và 6 tháng gần nhất tính theo `created_at`, nhãn tháng `YYYY-MM` tăng dần. `pendingRooms: List<RoomBean>` tối đa 5 tin PENDING mới nhất theo `created_at DESC, id DESC`. Dashboard dùng CSS/SVG thuần và hiển thị nhãn cùng số liệu bằng văn bản. Trang Admin dùng `activeWorkspaceNav` tương ứng `dashboard`, `users`, `rooms`, `catalog`. Preview tin chưa công khai nằm ở view Admin với route ảnh được B kiểm quyền, còn route chi tiết công khai vẫn trả 404.
 
 | HTTP | Quy ước nghiệp vụ |
 |---|---|
@@ -107,4 +133,4 @@ Các POST PLANNED dùng `fieldErrors` khi forward lỗi form. Redirect có thể
 
 ## Sở hữu và tích hợp
 
-A sở hữu `pom.xml`, schema/seed/migration, Filter, util, Bean, auth, API đọc catalog và contract. B sở hữu profile, tin của mình, upload, media, favorites và BO xóa tin dùng chung. C sở hữu mapping/Servlet dashboard, moderation, user và nghiệp vụ ghi catalog. Thay đổi schema, shared Bean hoặc route chung đi qua PR `contract-change` để cả nhóm duyệt. Multipart, quyền đọc ảnh, cơ chế dọn file, revision, Favorite ẩn và bảng mã lỗi cần cả nhóm xác nhận khi tích hợp. Chi tiết WBS và review tại [TEAM_ASSIGNMENT.md](TEAM_ASSIGNMENT.md).
+A sở hữu `pom.xml`, schema/seed/migration, Filter, util, Bean, auth, API đọc catalog và contract. B sở hữu profile, tin của mình, upload, MediaServlet, Favorite và BO xóa tin dùng chung. C sở hữu mapping/Servlet dashboard, moderation, user và nghiệp vụ ghi catalog. Thay đổi schema, shared Bean hoặc route chung đi qua PR `contract-change` để cả nhóm duyệt. B đưa MediaServlet lên trước khi A/C bật ảnh thật. C gắn xóa tin sau API xóa của B. A gắn trạng thái lưu sau API đọc Favorite của B. [Thứ tự tích hợp và PR](TEAM_HANDOVER.md#thứ-tự-tích-hợp) · [WBS và nhiệm vụ từng thành viên](TEAM_ASSIGNMENT.md)

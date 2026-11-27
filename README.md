@@ -6,6 +6,8 @@ TroFinder là đồ án Công nghệ Web, đề tài 14 về website tìm kiếm
 
 **TASK-002 & TASK-005 · LOCAL SMOKE TEST ACCEPTED.** Smoke test đã PASS trên Eclipse/WTP với Tomcat 10.1.61, cổng 8082, context `/trofinder` và XAMPP MariaDB 10.4.32 (đã xác nhận UI Foundation V02 chạy live trên cổng 8082 ở TASK-005). Lỗi checksum Aria khi cấp quyền theo schema vẫn còn. Tài khoản ứng dụng đã chạy với quyền cấp trên từng bảng TroFinder. [Bằng chứng TASK-002](qa/TASK-002/README.md) · [Bằng chứng TASK-004](qa/TASK-004/README.md)
 
+**TASK-006 · Contract đã chốt** trên `develop` tại `2e35f066c0cf588d7470c6afb478bc7c051ad863`. Các nghiệp vụ mới vẫn là PLANNED. [Module Contracts](docs/MODULE_CONTRACTS.md) · [A](docs/TEAM_ASSIGNMENT.md#module-a) · [B](docs/TEAM_ASSIGNMENT.md#module-b) · [C](docs/TEAM_ASSIGNMENT.md#module-c)
+
 | Thành phần | Phiên bản dùng trong Foundation |
 |---|---|
 | Java | Temurin JDK 17.0.21 |
@@ -19,10 +21,9 @@ HTTP request qua Filter → Servlet (Controller) → BO (nghiệp vụ) → DAO 
 
 ## Chạy nhanh trên máy khác
 
-1. Mở source ở thư mục bất kỳ có `pom.xml`. Dùng JDK 17 và Maven. Chạy `mvn -B -ntp clean verify` để kiểm thử và tạo `target/trofinder.war`.
-2. Trên MariaDB local của bạn, kiểm tra schema `trofinder`. Với schema mới, nạp `database/schema.sql` và `database/seed.sql` theo hướng dẫn ở dưới. Tạo tài khoản ứng dụng local rồi sao chép `config/db.properties.example` thành `config/db.properties` và điền thông tin trên máy bạn.
-3. Trỏ `TROFINDER_DB_CONFIG` tới file local vừa tạo. Chọn một trong hai cách chạy với Tomcat 10.1.61. Dùng Eclipse/WTP theo [Team Handover](docs/TEAM_HANDOVER.md), hoặc deploy WAR vào Tomcat theo phần PowerShell bên dưới.
-4. Mở `http://localhost:<cổng>/trofinder/` và thử tài khoản demo. Source bàn giao dùng chung mẫu config, SQL và tài liệu. Mỗi máy tự tạo workspace Eclipse, cấu hình server và thông tin kết nối.
+1. Clone bản repo được trưởng nhóm chia sẻ và mở `develop` trong thư mục chứa `pom.xml`. Dùng JDK 17, Maven, MariaDB và Tomcat 10.1.61.
+2. Với schema local mới, nạp `database/schema.sql` rồi `database/seed.sql`. Tạo tài khoản ứng dụng riêng, sao chép mẫu DB config và đặt `TROFINDER_DB_CONFIG` tới file local.
+3. Import **Existing Maven Projects** và thêm Tomcat trong Eclipse, hoặc chạy `mvn -B -ntp clean verify` rồi deploy `target/trofinder.war`. Mở `/trofinder/` tại cổng local. [Cách clone, cấu hình DB và chạy](docs/TEAM_HANDOVER.md#thiết-lập-local)
 
 ## Chạy kiểm thử cô lập trên Windows
 
@@ -39,50 +40,13 @@ Chọn JDK 17 cho `JAVA_HOME` và đặt Maven trên PATH hoặc gọi `mvn.cmd`
 
 Máy mới có thể dùng Maven và Tomcat sẵn có hoặc giải nén hai bản ZIP dưới đây vào `runtime/tools` để dùng nguyên lệnh mẫu. [Maven 3.9.16 ZIP](https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.zip), [Tomcat 10.1.61 ZIP](https://repo.maven.apache.org/maven2/org/apache/tomcat/tomcat/10.1.61/tomcat-10.1.61.zip).
 
-## Cài đặt chạy thử trên instance local của nhóm
-
-Xem từng bước clone, import Maven, cấu hình Eclipse WTP và XAMPP trong [Team Handover](docs/TEAM_HANDOVER.md). Các bước dưới đây triển khai qua PowerShell.
-
-1. Chạy MariaDB local do bạn quản lý. Với XAMPP, dùng module MySQL. Dùng account quản trị chỉ để kiểm tra và import. Nếu đã có schema `trofinder`, kiểm tra cấu trúc trước để xác định cách nâng cấp.
-2. Từ root repository, import schema nếu chưa có. Chỉ import seed demo vào instance local/test của nhóm.
-
-   ```powershell
-   $mysql = Read-Host 'Đường dẫn đến mysql.exe của XAMPP trên máy này'
-   $dbAdmin = 'root'
-   & $mysql --protocol=TCP -h 127.0.0.1 -P 3306 -u $dbAdmin -p --execute="SELECT SCHEMA_NAME FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME='trofinder';"
-   & $mysql --protocol=TCP -h 127.0.0.1 -P 3306 -u $dbAdmin -p --default-character-set=utf8mb4 --execute='source database/schema.sql'
-   & $mysql --protocol=TCP -h 127.0.0.1 -P 3306 -u $dbAdmin -p --default-character-set=utf8mb4 --execute='source database/seed.sql'
-   ```
-
-3. Tạo account MariaDB riêng `trofinder_app` cho host local với mật khẩu riêng và quyền `SELECT, INSERT, UPDATE, DELETE` trên `trofinder.*`. Sao chép cấu hình mẫu, sửa file bằng editor và đặt biến môi trường cho tiến trình Tomcat.
-
-   ```powershell
-   if (!(Test-Path -LiteralPath .\config\db.properties)) {
-       Copy-Item -LiteralPath .\config\db.properties.example -Destination .\config\db.properties
-   }
-   notepad.exe .\config\db.properties
-   $env:TROFINDER_DB_CONFIG = (Resolve-Path -LiteralPath .\config\db.properties).Path
-   ```
-
-   Dùng đường dẫn tuyệt đối đến file local. DBUtil cũng nhận JVM property `trofinder.db.config` với độ ưu tiên cao hơn biến môi trường. Cấu hình được đọc dưới dạng Java Properties UTF-8, nên ghi `\\` nếu mật khẩu chứa một dấu gạch ngược. Mật khẩu ứng dụng chỉ ở file local được Git ignore. Đường dẫn config nằm ngoài WAR.
-4. Build như bước kiểm thử. Tạo một `CATALINA_BASE` riêng cho Tomcat 10.1.61 như dưới đây. Kiểm tra HTTP port mặc định 8080 và shutdown port 8005 trước khi chạy. Nếu trùng, đổi cổng trong `server.xml` của base local.
-
-   ```powershell
-   $env:CATALINA_HOME = (Resolve-Path -LiteralPath (Read-Host 'Thư mục Tomcat 10.1.61 trên máy này')).Path
-   $env:CATALINA_BASE = Join-Path (Get-Location).Path 'runtime\local-tomcat'
-   New-Item -ItemType Directory -Force -Path "$env:CATALINA_BASE\conf","$env:CATALINA_BASE\webapps","$env:CATALINA_BASE\logs","$env:CATALINA_BASE\temp" | Out-Null
-   Copy-Item "$env:CATALINA_HOME\conf\*" "$env:CATALINA_BASE\conf"
-   Copy-Item -LiteralPath .\target\trofinder.war -Destination "$env:CATALINA_BASE\webapps\trofinder.war"
-   & "$env:CATALINA_HOME\bin\catalina.bat" run
-   ```
-
-5. Mở `http://localhost:8080/trofinder/` hoặc chạy `curl.exe -i http://localhost:8080/trofinder/home` trong cửa sổ PowerShell khác. Giữ tên WAR `trofinder.war` để context mặc định là `/trofinder`.
-
 ### Nâng cấp database v0.1 đã có dữ liệu
 
 Với database mới, dùng schema và seed bản hiện tại. Với database `trofinder` đã tạo bằng v0.1, sao lưu trước và chạy `SHOW CREATE TABLE trofinder.room_amenities`. Nếu FK có tên `fk_room_amenities_amenity` và dùng CASCADE, chạy migration một lần bằng account quản trị trên instance TroFinder đã xác nhận. Nếu đã có FK `fk_room_amenities_amenity_restrict`, bước nâng cấp đã áp dụng.
 
 ```powershell
+$mysql = Read-Host 'Đường dẫn client mysql local'
+$dbAdmin = Read-Host 'Tài khoản quản trị MariaDB'
 & $mysql --protocol=TCP -h 127.0.0.1 -P 3306 -u $dbAdmin -p --execute='SHOW CREATE TABLE trofinder.room_amenities'
 & $mysql --protocol=TCP -h 127.0.0.1 -P 3306 -u $dbAdmin -p --execute='source database/migrations/002_restrict_amenity_delete.sql'
 & $mysql --protocol=TCP -h 127.0.0.1 -P 3306 -u $dbAdmin -p --execute='SHOW CREATE TABLE trofinder.room_amenities'
@@ -107,7 +71,7 @@ A phụ trách nền tảng, auth và tìm kiếm (40% dự kiến). B phụ tr�
 - [Thiết kế gốc](PROJECT_DESIGN.md) và [rà soát TASK-001](docs/PROJECT_DESIGN.md)
 - [Contract A/B/C](docs/MODULE_CONTRACTS.md) và [WBS](docs/TEAM_ASSIGNMENT.md)
 - [Cây thư mục](PROJECT_TREE.md), [quy tắc cộng tác](AGENTS.md) và [kế hoạch kiểm thử](docs/TEST_PLAN.md)
-- [Bàn giao Eclipse + XAMPP + GitHub](docs/TEAM_HANDOVER.md) và [bằng chứng regression](qa/TASK-001-F/README.md)
+- [Bàn giao local, thứ tự tích hợp và PR](docs/TEAM_HANDOVER.md) và [bằng chứng regression](qa/TASK-001-F/README.md)
 - [Bàn giao UI Foundation](docs/TEAM_HANDOVER.md#bàn-giao-ui-cho-antigravity) · [Định hướng thiết kế sản phẩm UI](docs/UI_PRODUCT_DIRECTION.md) · [Bằng chứng UI Foundation](qa/TASK-004/README.md)
 
 **Điều kiện nộp bài.** Clean Delivery Test là bắt buộc trên một bản checkout hoặc giải nén sạch, ưu tiên máy khác. Hiện **NOT TESTED**. [Tiêu chí và bằng chứng cần thu thập](docs/TEST_PLAN.md#clean-delivery-test)
