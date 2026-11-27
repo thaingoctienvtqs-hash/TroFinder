@@ -2,9 +2,9 @@
 
 TroFinder là đồ án Công nghệ Web, đề tài 14 về website tìm kiếm nhà trọ của nhóm ba thành viên tại Đại học Bách khoa – Đại học Đà Nẵng. MVP dùng JSP–Servlet MVC, cơ sở dữ liệu với Guest/User/Admin và các nghiệp vụ xem, thêm, cập nhật, xóa, tìm kiếm.
 
-**Trạng thái** · Foundation v0.2 đã được chấp nhận trong phạm vi Foundation. Đã có đăng ký, đăng nhập, đăng xuất, session, phân quyền, schema/seed, Bean dùng chung và API đọc danh mục. Dashboard có Servlet riêng của C ở trạng thái placeholder. Search, quản lý tin, multipart upload, media, yêu thích, moderation, dashboard nghiệp vụ và UI hoàn chỉnh là PLANNED. [Bằng chứng môi trường và smoke test TASK-002](qa/TASK-002/README.md).
+**Trạng thái** · Foundation v0.2 đã được chấp nhận trong phạm vi Foundation (`607e558`). UI Foundation V02 (`TASK-004` / `TASK-004-F`) đã được **ACCEPTED (8.8/10)** và tích hợp vào `develop`, giữ nguyên toàn bộ backend Foundation, schema/seed, Bean dùng chung, API đọc danh mục và servlet placeholder của C. Search, quản lý tin, multipart upload, media, yêu thích, moderation, dashboard nghiệp vụ và giao diện thương mại chi tiết theo [định hướng UI Search-First](docs/UI_PRODUCT_DIRECTION.md) là PLANNED. [Bằng chứng môi trường TASK-002](qa/TASK-002/README.md) · [Bằng chứng UI Foundation TASK-004](qa/TASK-004/README.md).
 
-**TASK-002 · ACCEPTED — LOCAL SMOKE TEST.** Smoke test đã PASS trên Eclipse/WTP với Tomcat 10.1.61, cổng 8082, context `/trofinder` và XAMPP MariaDB 10.4.32. Lỗi checksum Aria khi cấp quyền theo schema vẫn còn. Tài khoản ứng dụng đã chạy với quyền cấp trên từng bảng TroFinder. [Bằng chứng TASK-002](qa/TASK-002/README.md)
+**TASK-002 & TASK-005 · LOCAL SMOKE TEST ACCEPTED.** Smoke test đã PASS trên Eclipse/WTP với Tomcat 10.1.61, cổng 8082, context `/trofinder` và XAMPP MariaDB 10.4.32 (đã xác nhận UI Foundation V02 chạy live trên cổng 8082 ở TASK-005). Lỗi checksum Aria khi cấp quyền theo schema vẫn còn. Tài khoản ứng dụng đã chạy với quyền cấp trên từng bảng TroFinder. [Bằng chứng TASK-002](qa/TASK-002/README.md) · [Bằng chứng TASK-004](qa/TASK-004/README.md)
 
 | Thành phần | Phiên bản dùng trong Foundation |
 |---|---|
@@ -102,12 +102,12 @@ Các tài khoản local/test đều dùng mật khẩu ứng dụng công khai `
 
 ## Phối hợp nhóm
 
-A phụ trách nền tảng, auth và tìm kiếm (40% dự kiến). B phụ trách User và tin phòng (30%). C phụ trách Admin và kiểm duyệt (30%). Nhánh dự kiến gồm `main`, `develop`, `feature/core-search`, `feature/user-room` và `feature/admin`.
+A phụ trách nền tảng, auth và tìm kiếm (40% dự kiến). B phụ trách User và tin phòng (30%). C phụ trách Admin và kiểm duyệt (30%). Nhánh hiện có gồm `main` (baseline `foundation-v0.2`), `develop` (đã tích hợp UI Foundation V02 từ `feature/ui-foundation`), và các nhánh module dự kiến tách từ `develop`: `feature/core-search` (A), `feature/user-room` (B) và `feature/admin` (C).
 
 - [Thiết kế gốc](PROJECT_DESIGN.md) và [rà soát TASK-001](docs/PROJECT_DESIGN.md)
 - [Contract A/B/C](docs/MODULE_CONTRACTS.md) và [WBS](docs/TEAM_ASSIGNMENT.md)
 - [Cây thư mục](PROJECT_TREE.md), [quy tắc cộng tác](AGENTS.md) và [kế hoạch kiểm thử](docs/TEST_PLAN.md)
-- [Bàn giao Eclipse + XAMPP](docs/TEAM_HANDOVER.md) và [bằng chứng regression](qa/TASK-001-F/README.md)
-- [Bàn giao UI cho Antigravity](docs/TEAM_HANDOVER.md#bàn-giao-ui-cho-antigravity)
+- [Bàn giao Eclipse + XAMPP + GitHub](docs/TEAM_HANDOVER.md) và [bằng chứng regression](qa/TASK-001-F/README.md)
+- [Bàn giao UI Foundation](docs/TEAM_HANDOVER.md#bàn-giao-ui-cho-antigravity) · [Định hướng thiết kế sản phẩm UI](docs/UI_PRODUCT_DIRECTION.md) · [Bằng chứng UI Foundation](qa/TASK-004/README.md)
 
 **Điều kiện nộp bài.** Clean Delivery Test là bắt buộc trên một bản checkout hoặc giải nén sạch, ưu tiên máy khác. Hiện **NOT TESTED**. [Tiêu chí và bằng chứng cần thu thập](docs/TEST_PLAN.md#clean-delivery-test)
