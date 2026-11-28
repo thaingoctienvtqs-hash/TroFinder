@@ -5,7 +5,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-final class ContactPhone {
+public final class ContactPhone {
     private static final String SEPARATOR = "[\\p{Zs}\\t()./-]";
     private static final Pattern VALID = Pattern.compile("\\+?[0-9]{8,15}");
     private static final Pattern SEPARATORS = Pattern.compile(SEPARATOR);
@@ -15,7 +15,7 @@ final class ContactPhone {
     private final String masked;
     private final Pattern repetitions;
 
-    ContactPhone(String original) {
+    public ContactPhone(String original) {
         this.original = original == null ? "" : original.strip();
         String number = SEPARATORS.matcher(this.original).replaceAll("");
         if (number.startsWith("0084")) {
@@ -27,8 +27,13 @@ final class ContactPhone {
         repetitions = normalized == null ? null : matchingVariants(normalized);
     }
 
-    String display(boolean full) {
+    public String display(boolean full) {
         return full ? normalized : masked;
+    }
+
+    public boolean occursIn(String text) {
+        return text != null && (!original.isEmpty() && text.contains(original)
+                || repetitions != null && repetitions.matcher(text).find());
     }
 
     String redact(String text) {

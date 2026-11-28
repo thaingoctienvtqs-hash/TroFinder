@@ -35,7 +35,7 @@ Log mới dùng [Maven clean verify](../qa/TASK-001-F/build.txt) và [Verify-Fou
 |---|---|---|---|
 | F01-01 | Tomcat deploy và route Admin riêng đúng role. Script kiểm class dashboard trong WAR và log deploy. | PASS | Runtime |
 | F02-01 | Form URL-encoded trùng CSRF và multipart có token trên route Foundation đều trả 403. | PASS | Runtime |
-| F02-FUT | Multipart hợp lệ ở hai route upload, token sai/trùng/query, giới hạn parse và dọn file tạm. | NOT TESTED · PLANNED | [Acceptance criteria](MODULE_CONTRACTS.md#csrf-multipart--planned-f02) |
+| F02-FUT | Multipart hợp lệ ở hai route upload, token sai/trùng/query, giới hạn parse và dọn file tạm. | Xem TASK-009 | [Acceptance criteria](MODULE_CONTRACTS.md#csrf-multipart) |
 | F03-01 | FK schema mới và migration đều RESTRICT. Link, trạng thái duyệt và revision giữ nguyên sau migration. | PASS | Runtime |
 | F03-02 | Tiện nghi đã gán bị chặn xóa. Xóa fixture chưa dùng thành công và rollback, giữ link/revision. | PASS | Runtime |
 | F04-01 | Session vẫn hợp lệ khi khóa rồi mở trước lần đọc trạng thái tiếp theo. AZ-04/05 kiểm riêng phiên đã thấy LOCKED. | PASS | Runtime |
@@ -87,3 +87,14 @@ Lần deploy đầu thất bại ở form đăng ký vì JSP tắt session ngầ
 | A07-ADMIN | C kiểm khóa ADMIN trả 403 và thống kê đủ 6 tháng, tháng trống là 0. | PLANNED C |
 
 Kiểm thử với payload khai thác SQL có thể thực thi là NOT TESTED. Chạy Clean Delivery Test tại mốc tích hợp A/B/C và trên ZIP cuối cùng trước khi nộp. [Bằng chứng TASK-007](../qa/TASK-007/README.md)
+
+## TASK-009 · Module B
+
+Chạy `Verify-Foundation.ps1 -ModuleB` sau Maven để kiểm lại Foundation và Module A rồi chạy B. Fixture Java tạo ảnh tổng hợp. Fixture SQL tạo lỗi ghi metadata có kiểm soát trên MariaDB cô lập để kiểm tra rollback. [Lệnh chạy và phạm vi](../qa/TASK-009/README.md)
+
+| Phạm vi | Trường hợp |
+|---|---|
+| Hồ sơ và tin của User | Role, phiên, mật khẩu, ownership, trạng thái, revision đồng thời, FK, dữ liệu liên hệ, xóa CASCADE. |
+| Kho ảnh và multipart | 5 ảnh và toàn bộ tiện nghi, JPEG/PNG, type và kích thước, CSRF, lỗi body, file tạm, cover/fallback, cleanup sau rollback hoặc commit. |
+| Media và Favorite | Quyền đọc theo DB, file thiếu, chuyển kho, cache, API xóa chung, trang Favorite ẩn dữ liệu tin ẩn và redirect cố định. |
+| Chờ mốc tích hợp | Favorite trên trang công khai, UI TASK-010, bộ demo hoàn chỉnh, Eclipse/WTP và Clean Delivery Test. |
