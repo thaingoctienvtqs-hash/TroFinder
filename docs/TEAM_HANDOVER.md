@@ -40,8 +40,17 @@ Antigravity dùng `public/home.jsp`, `public/rooms.jsp`, `public/room-detail.jsp
 
 - `/user/profile` nhận `profile`, `fieldErrors`, `submittedName`, `submittedPhone`, `flashSuccess`. Form URL-encoded gửi `fullName`, `phone` và các trường mật khẩu trong contract. Chỉ render họ tên/số đã nhập trên lỗi. Giữ một token mỗi form.
 - `/user/rooms` nhận `rooms: List<ManagedRoomRowBean>`. Dùng `approvalStatus`, `availability`, `rejectReason`, `contentRevision`, `coverImageId`. Create/Edit nhận `room`, `areas`, `amenities`, `selectedAmenityIds`, `images` và `fieldErrors`. Các form chính dùng multipart. Các form ảnh tách riêng và gửi `id,imageId,contentRevision,csrfToken`. Asset đi qua `/media?id=…`, dùng fallback khi thiếu hoặc 404.
-- `/user/favorites` nhận `rooms` và `hiddenFavoriteRoomIds`. Dòng ẩn chỉ hiện thông báo và nút bỏ lưu. Dùng POST URL-encoded và các đích cố định trong contract. Ở phía công khai, A nối API batch sau review shared. Antigravity bật nút lưu và ảnh thật khi integration sẵn sàng, rồi chạy lại regression A/B.
+- `/user/favorites` nhận `rooms` và `hiddenFavoriteRoomIds`. Dòng ẩn chỉ hiện thông báo và nút bỏ lưu. Dùng POST URL-encoded và các đích cố định trong contract. Backend dữ liệu lưu phòng công khai ở TASK-010A. Antigravity nối form và ảnh ở TASK-010B rồi chạy lại regression A/B.
 - Giữ `data-tf-page`, lỗi `data-tf-field-error`, một form logout và `activeWorkspaceNav=profile|my-rooms|favorites`. 400 cho dữ liệu sai, 403 cho sai quyền hoặc token, 404 cho tài nguyên thiếu, 409 yêu cầu tải lại form, 413 cho upload vượt giới hạn, 303 cho thành công.
+
+### Favorite công khai · TASK-010B
+
+- Home (`/`, `/home`), Search (`/rooms`) và Detail (`/room?id=…`) nhận `requestScope.favoriteRoomIds` kiểu `Set<Integer>`. Chỉ có ID đang hiển thị mà User ACTIVE đã lưu. Kiểm membership bằng `requestScope.favoriteRoomIds.contains(room.id)`. Guest/Admin nhận set rỗng.
+- Cùng commit thêm form công khai trên ba view, đặt servlet context init param `publicFavoriteForms=true` trong `WEB-INF/web.xml`. Khi có phòng có thể lưu, User ACTIVE nhận `requestScope.csrfToken` từ session hiện có. Chỉ render form nếu có User ACTIVE và token. Guest có thể dùng link đăng nhập. Trang rỗng và Admin bỏ qua form.
+- Gửi `POST` URL-encoded tới `/user/favorites/toggle` kèm context path. Body có đúng một `csrfToken`, `roomId` là ID đang hiển thị và `returnTo=home|search|detail` tương ứng với view. Action không có query. Server trả `303` về đích đã validate. Trang danh sách Favorite của B dùng `returnTo=favorites`.
+- Với Search, lấy giá trị từ `requestScope.filter` và `page.pageNo`. Giữ `keyword,areaId,minPrice,maxPrice,minArea,maxArea,sort,page,includeRented` nếu có giá trị hợp lệ. Gửi một input `amenityId` cho mỗi giá trị trong `filter.amenityIds`. Checkbox đã chọn gửi `includeRented=true`. Escape giá trị HTML và dùng đích cố định, tránh truyền URL tùy ý.
+
+[Contract redirect và request attributes](MODULE_CONTRACTS.md#đích-303-favorite) · [Regression TASK-010A](../qa/TASK-010A/README.md)
 
 ### Bàn giao kho ảnh và chuẩn bị demo
 

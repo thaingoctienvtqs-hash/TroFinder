@@ -191,21 +191,29 @@ class PublicRoomCheck {
                         reply.headers().firstValue("Cache-Control").orElse("").contains("no-store")),
                 "A07-23 Guest/User/Admin detail and no shared cache");
         check(List.of(guest, admin).stream().map(HttpResponse::body).allMatch(body ->
-                        body.contains("data-tf-contact-phone=\"masked\"") && body.contains("090****") && safeMarkup(body)),
+                        body.contains("data-tf-contact-phone=\"masked\"") && body.contains("090****")
+                                && noContactOrStorageLeak(body) && noPublicControls(body)),
                 "A07-24 Masked Guest/Admin responses and stored phone variants absent");
         check(user.body().contains("data-tf-contact-phone=\"full\"") && user.body().contains("href=\"tel:0900000041\""),
                 "A07-25 Active User gets full valid phone");
         var invalid = get("/room?id=" + invalidPhone, null);
-        check(invalid.statusCode() == 200 && safeMarkup(get("/rooms?keyword=QA007-01", null).body())
-                        && safeMarkup(invalid.body()) && !invalid.body().contains("data-tf-contact-phone")
+        var cards = get("/rooms?keyword=QA007-01", null);
+        check(invalid.statusCode() == 200 && cards.statusCode() == 200
+                        && noContactOrStorageLeak(cards.body()) && noPublicControls(cards.body())
+                        && noContactOrStorageLeak(invalid.body()) && noPublicControls(invalid.body())
+                        && !invalid.body().contains("data-tf-contact-phone")
                         && !invalid.body().contains("12x"),
-                "A07-26 Cards redact contact repeats, invalid phone omitted, Media/Favorite absent");
+                "A07-26 Contact and storage data protected; Media and Favorite controls remain deferred in public views");
     }
 
-    private static boolean safeMarkup(String xml) {
+    private static boolean noContactOrStorageLeak(String xml) {
         return List.of("0900000041", "0900.000-041", "0900 000 041", "900 000 041", "0084-900-000-041",
-                        "qa007-fallback", "/media?", "/user/favorites/toggle", "href=\"tel:").stream()
+                        "qa007-fallback", "href=\"tel:").stream()
                 .noneMatch(xml::contains);
+    }
+
+    private static boolean noPublicControls(String body) {
+        return !body.contains("/media?") && !body.contains("/user/favorites/toggle");
     }
 
     private static void checkSearchPrivacy(int legacyRoom, int longHouseNumberRoom) throws Exception {

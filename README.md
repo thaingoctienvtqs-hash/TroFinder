@@ -10,7 +10,9 @@ TroFinder là đồ án Công nghệ Web, đề tài 14 về website tìm kiếm
 
 **TASK-008 · Giao diện công khai thương mại (`feature/public-ui`).** Nâng cấp Home, Search, Room Detail, card và phân trang theo hướng Search-First trên dữ liệu thật của Module A (`public.css`, `public.js`, navigation `Tìm phòng trọ`, drawer lọc mobile có focus trap và che/mở SĐT theo role). [Bằng chứng TASK-008](qa/TASK-008/README.md)
 
-**TASK-009 · Module B đang review.** Có hồ sơ, quản lý tin, ảnh JPEG/PNG local và Favorite với view kỹ thuật. Mở rộng giao diện và nối ảnh/Favorite công khai tại TASK-010 sau khi API chung được tích hợp. [Bàn giao Module B](docs/TEAM_HANDOVER.md#module-b--task-010) · [Bằng chứng TASK-009](qa/TASK-009/README.md)
+**TASK-009 / TASK-009-F · Module B đã tích hợp.** Có hồ sơ, quản lý tin, ảnh JPEG/PNG local và Favorite với view kỹ thuật. [Bàn giao Module B](docs/TEAM_HANDOVER.md#module-b--task-010) · [Bằng chứng TASK-009-F](qa/TASK-009-F/README.md)
+
+**TASK-010A · Backend Favorite công khai đang review.** Home, Search và Detail lấy trạng thái lưu theo lô cho User ACTIVE. Form công khai và bật token cho các form thuộc TASK-010B. [Contract bàn giao TASK-010B](docs/TEAM_HANDOVER.md#favorite-công-khai--task-010b) · [Kiểm thử TASK-010A](qa/TASK-010A/README.md)
 
 | Thành phần | Phiên bản dùng trong Foundation |
 |---|---|
@@ -42,7 +44,7 @@ mvn -B -ntp clean verify
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Verify-Foundation.ps1 -TomcatHome $tomcatHome -MariaDbBin $mariaDbBin
 ```
 
-Thêm `-ModuleA` vào lệnh script để chạy thêm JDBC và HTTP cho Module A sau regression Foundation. Dùng `-ModuleB` để chạy Foundation, A và B trên cùng instance thử nghiệm với kho ảnh riêng. Fixture QA tách khỏi seed.
+Thêm `-ModuleA` vào lệnh script để chạy thêm JDBC và HTTP cho Module A sau regression Foundation. Dùng `-ModuleB` để chạy Foundation, A và B trên cùng instance thử nghiệm với kho ảnh riêng. Chạy Favorite công khai với `-PublicFavorite deferred` hoặc `-PublicFavorite enabled` trong instance riêng cho từng chế độ. Fixture QA tách khỏi seed. [Lệnh kiểm thử Favorite](qa/TASK-010A/README.md)
 
 Chọn JDK 17 cho `JAVA_HOME` và đặt Maven trên PATH hoặc gọi `mvn.cmd` bằng đường dẫn riêng. Script dùng một thư mục mới trong `runtime/task001`, MariaDB 13306 và Tomcat 18081 trên loopback. Script dừng hai tiến trình do nó tạo sau khi kiểm tra. ExecutionPolicy truyền cho tiến trình con.
 

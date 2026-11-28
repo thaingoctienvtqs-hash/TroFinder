@@ -3,11 +3,12 @@ param(
     [Parameter(Mandatory = $true)][string]$MariaDbBin,
     [switch]$ModuleA,
     [switch]$ModuleB,
-    [ValidateSet('outside', 'webroot')][string]$SharedMedia
+    [ValidateSet('outside', 'webroot')][string]$SharedMedia,
+    [ValidateSet('deferred', 'enabled')][string]$PublicFavorite
 )
 
 $ErrorActionPreference = 'Stop'
-if ($SharedMedia -and ($ModuleA -or $ModuleB)) {
+if ($SharedMedia -and ($ModuleA -or $ModuleB -or $PublicFavorite)) {
     throw 'Run SharedMedia in a separate disposable instance from module regression.'
 }
 $root = Split-Path -Parent $PSScriptRoot
@@ -179,7 +180,24 @@ db.password=$appPassword
     </Service>
 </Server>
 "@, $utf8)
-    Copy-Item -LiteralPath $war -Destination "$base\$appBase\trofinder.war"
+    $deployedWar = Join-Path $base "$appBase\trofinder.war"
+    Copy-Item -LiteralPath $war -Destination $deployedWar
+    if ($PublicFavorite) {
+        $probe = Join-Path $run 'favorite-probe'
+        $probeClasses = Join-Path $probe 'WEB-INF\classes'
+        New-Item -ItemType Directory -Path $probeClasses -Force | Out-Null
+        $javac = (Get-Command javac.exe -ErrorAction Stop).Source
+        & $javac --release 17 -cp "$root\target\classes;$TomcatHome\lib\servlet-api.jar" -d $probeClasses "$root\qa\TASK-010A\FavoriteViewProbe.java"
+        if ($LASTEXITCODE -ne 0) { throw 'Public Favorite QA probe did not compile.' }
+        & $jar uf $deployedWar -C $probe WEB-INF/classes
+        if ($LASTEXITCODE -ne 0) { throw 'Cannot install the probe in the disposable WAR copy.' }
+        if ($PublicFavorite -eq 'enabled') {
+            $context = Join-Path $base 'conf\Catalina\localhost'
+            New-Item -ItemType Directory -Path $context -Force | Out-Null
+            [IO.File]::WriteAllText((Join-Path $context 'trofinder.xml'),
+                '<Context><Parameter name="publicFavoriteForms" value="true" override="false"/></Context>', $utf8)
+        }
+    }
     $startOptions = @{
         FilePath = $java
         ArgumentList = @(
@@ -219,13 +237,19 @@ db.password=$appPassword
         if ($LASTEXITCODE -ne 0) { throw 'Shared Media checks failed.' }
     }
 
-    if ($ModuleA -or $ModuleB) {
+    if ($ModuleA -or $ModuleB -or $PublicFavorite) {
         $fixture = Join-Path $root 'qa\TASK-007\fixture.sql'
         Get-Content -Raw -Encoding UTF8 -LiteralPath $fixture | & $mysql @mysqlOptions trofinder
         if ($LASTEXITCODE -ne 0) { throw 'Module A fixture import failed on the isolated database.' }
         $qaSource = Join-Path $root 'qa\TASK-007\PublicRoomCheck.java'
         & $java '-Dfile.encoding=UTF-8' -cp "$root\target\classes;$driver" $qaSource 'http://127.0.0.1:18081/trofinder'
         if ($LASTEXITCODE -ne 0) { throw 'Module A checks failed.' }
+    }
+
+    if ($PublicFavorite) {
+        $qaSource = Join-Path $root 'qa\TASK-010A\PublicFavoriteCheck.java'
+        & $java '-Dfile.encoding=UTF-8' -cp "$root\target\classes;$driver" $qaSource 'http://127.0.0.1:18081/trofinder' $PublicFavorite
+        if ($LASTEXITCODE -ne 0) { throw 'Public Favorite checks failed.' }
     }
 
     if ($ModuleB) {

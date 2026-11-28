@@ -5,6 +5,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import vn.trofinder.model.bean.RoomCardBean;
 import vn.trofinder.model.bean.RoomFilterBean;
 import vn.trofinder.model.bo.catalog.CatalogBO;
 import vn.trofinder.model.bo.publicroom.PublicRoomBO;
@@ -12,7 +13,6 @@ import vn.trofinder.util.WebUtil;
 
 import java.io.IOException;
 import java.sql.SQLException;
-import java.util.Set;
 
 @WebServlet("/rooms")
 public final class RoomSearchServlet extends HttpServlet {
@@ -36,11 +36,11 @@ public final class RoomSearchServlet extends HttpServlet {
             request.setAttribute("filter", filter);
             request.setAttribute("areas", catalog.findAllAreas());
             request.setAttribute("amenities", catalog.findAllAmenities());
+            PublicFavoriteView.prepare(request, page.getItems().stream().map(RoomCardBean::getId).toList());
         } catch (SQLException error) {
             WebUtil.databaseError(response, error);
             return;
         }
-        request.setAttribute("favoriteRoomIds", Set.of());
         request.getRequestDispatcher("/WEB-INF/views/public/rooms.jsp").forward(request, response);
     }
 }
