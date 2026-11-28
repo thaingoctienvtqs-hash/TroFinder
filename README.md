@@ -6,7 +6,9 @@ TroFinder là đồ án Công nghệ Web, đề tài 14 về website tìm kiếm
 
 **TASK-002 & TASK-005 · LOCAL SMOKE TEST ACCEPTED.** Smoke test đã PASS trên Eclipse/WTP với Tomcat 10.1.61, cổng 8082, context `/trofinder` và XAMPP MariaDB 10.4.32 (đã xác nhận UI Foundation V02 chạy live trên cổng 8082 ở TASK-005). Lỗi checksum Aria khi cấp quyền theo schema vẫn còn. Tài khoản ứng dụng đã chạy với quyền cấp trên từng bảng TroFinder. [Bằng chứng TASK-002](qa/TASK-002/README.md) · [Bằng chứng TASK-004](qa/TASK-004/README.md)
 
-**TASK-007 · Module A đang review.** Checkpoint shared cập nhật contract A/B/C trên `team-baseline-v1.0`. Checkpoint public thêm Home, Search và Detail dùng MariaDB, với JSP kỹ thuật trên layout V02. TASK-007-F loại số liên hệ lặp trong tiêu đề và địa chỉ trước khi so khớp từ khóa. [Bằng chứng và lệnh chạy lại](qa/TASK-007/README.md) · [Module Contracts](docs/MODULE_CONTRACTS.md) · [A](docs/TEAM_ASSIGNMENT.md#module-a) · [B](docs/TEAM_ASSIGNMENT.md#module-b) · [C](docs/TEAM_ASSIGNMENT.md#module-c)
+**TASK-007 · Module A đã tích hợp vào `develop`.** Checkpoint shared cập nhật contract A/B/C trên `team-baseline-v1.0`. Checkpoint public thêm Home, Search và Detail dùng MariaDB, với JSP kỹ thuật trên layout V02. TASK-007-F loại số liên hệ lặp trong tiêu đề và địa chỉ trước khi so khớp từ khóa. [Bằng chứng và lệnh chạy lại](qa/TASK-007/README.md) · [Module Contracts](docs/MODULE_CONTRACTS.md) · [A](docs/TEAM_ASSIGNMENT.md#module-a) · [B](docs/TEAM_ASSIGNMENT.md#module-b) · [C](docs/TEAM_ASSIGNMENT.md#module-c)
+
+**TASK-008 · Giao diện công khai thương mại (`feature/public-ui`).** Nâng cấp Home, Search, Room Detail, card và phân trang theo hướng Search-First trên dữ liệu thật của Module A (`public.css`, `public.js`, navigation `Tìm phòng trọ`, drawer lọc mobile có focus trap và che/mở SĐT theo role). Media (`/media`), Favorite và nghiệp vụ B/C tiếp tục là PLANNED. [Bằng chứng TASK-008](qa/TASK-008/README.md)
 
 | Thành phần | Phiên bản dùng trong Foundation |
 |---|---|

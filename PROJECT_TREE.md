@@ -53,6 +53,11 @@ TroFinder/
 │   ├── fixture.sql
 │   ├── README.md
 │   └── runtime.txt
+├── qa/TASK-008/
+│   ├── build.txt
+│   ├── README.md
+│   ├── runtime.txt
+│   └── screenshots/               # Ảnh trước/sau desktop và mobile TASK-008
 ├── scripts/
 │   └── Verify-Foundation.ps1
 └── src/
@@ -92,11 +97,13 @@ TroFinder/
     │       │   ├── css/
     │       │   │   ├── tokens.css
     │       │   │   ├── common.css
-    │       │   │   └── workspace.css
+    │       │   │   ├── workspace.css
+    │       │   │   └── public.css
     │       │   ├── images/
     │       │   │   └── favicon.svg
     │       │   └── js/
-    │       │       └── common.js
+    │       │       ├── common.js
+    │       │       └── public.js
     │       └── WEB-INF/
     │           ├── tags/
     │           │   ├── room-card.tag

@@ -7,4 +7,7 @@
 <link rel="stylesheet" href="<c:url value='/assets/css/tokens.css'/>">
 <link rel="stylesheet" href="<c:url value='/assets/css/common.css'/>">
 <link rel="stylesheet" href="<c:url value='/assets/css/workspace.css'/>">
+<c:if test="${requestScope.usePublicCss}">
+    <link rel="stylesheet" href="<c:url value='/assets/css/public.css'/>">
+</c:if>
 <script src="<c:url value='/assets/js/common.js'/>" charset="UTF-8" defer></script>
