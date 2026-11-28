@@ -2,11 +2,11 @@
 
 TroFinder là đồ án Công nghệ Web, đề tài 14 về website tìm kiếm nhà trọ của nhóm ba thành viên tại Đại học Bách khoa – Đại học Đà Nẵng. MVP dùng JSP–Servlet MVC, cơ sở dữ liệu với Guest/User/Admin và các nghiệp vụ xem, thêm, cập nhật, xóa, tìm kiếm.
 
-**Trạng thái** · Foundation v0.2 đã được chấp nhận trong phạm vi Foundation (`607e558`). UI Foundation V02 (`TASK-004` / `TASK-004-F`) đã được **ACCEPTED (8.8/10)** và tích hợp vào `develop`, giữ nguyên toàn bộ backend Foundation, schema/seed, Bean dùng chung, API đọc danh mục và servlet placeholder của C. Search, quản lý tin, multipart upload, media, yêu thích, moderation, dashboard nghiệp vụ và giao diện thương mại chi tiết theo [định hướng UI Search-First](docs/UI_PRODUCT_DIRECTION.md) là PLANNED. [Bằng chứng môi trường TASK-002](qa/TASK-002/README.md) · [Bằng chứng UI Foundation TASK-004](qa/TASK-004/README.md).
+**Trạng thái** · Foundation v0.2 đã được chấp nhận trong phạm vi Foundation (`607e558`). UI Foundation V02 (`TASK-004` / `TASK-004-F`) đã được **ACCEPTED (8.8/10)** và tích hợp vào `develop`, giữ nguyên toàn bộ backend Foundation, schema/seed, Bean dùng chung, API đọc danh mục và servlet placeholder của C. Quản lý tin, multipart upload, media, yêu thích, moderation, dashboard nghiệp vụ và giao diện thương mại theo [định hướng UI Search-First](docs/UI_PRODUCT_DIRECTION.md) là PLANNED. [Bằng chứng môi trường TASK-002](qa/TASK-002/README.md) · [Bằng chứng UI Foundation TASK-004](qa/TASK-004/README.md).
 
 **TASK-002 & TASK-005 · LOCAL SMOKE TEST ACCEPTED.** Smoke test đã PASS trên Eclipse/WTP với Tomcat 10.1.61, cổng 8082, context `/trofinder` và XAMPP MariaDB 10.4.32 (đã xác nhận UI Foundation V02 chạy live trên cổng 8082 ở TASK-005). Lỗi checksum Aria khi cấp quyền theo schema vẫn còn. Tài khoản ứng dụng đã chạy với quyền cấp trên từng bảng TroFinder. [Bằng chứng TASK-002](qa/TASK-002/README.md) · [Bằng chứng TASK-004](qa/TASK-004/README.md)
 
-**TASK-006 · Contract đã chốt** trên `develop` tại `2e35f066c0cf588d7470c6afb478bc7c051ad863`. Các nghiệp vụ mới vẫn là PLANNED. [Module Contracts](docs/MODULE_CONTRACTS.md) · [A](docs/TEAM_ASSIGNMENT.md#module-a) · [B](docs/TEAM_ASSIGNMENT.md#module-b) · [C](docs/TEAM_ASSIGNMENT.md#module-c)
+**TASK-007 · Module A đang review.** Checkpoint shared cập nhật contract A/B/C trên `team-baseline-v1.0`. Checkpoint public thêm Home, Search và Detail dùng MariaDB, với JSP kỹ thuật trên layout V02. [Bằng chứng và lệnh chạy lại](qa/TASK-007/README.md). [Module Contracts](docs/MODULE_CONTRACTS.md) · [A](docs/TEAM_ASSIGNMENT.md#module-a) · [B](docs/TEAM_ASSIGNMENT.md#module-b) · [C](docs/TEAM_ASSIGNMENT.md#module-c)
 
 | Thành phần | Phiên bản dùng trong Foundation |
 |---|---|
@@ -35,6 +35,8 @@ $mariaDbBin = Read-Host 'Thư mục mysql/bin của XAMPP trên máy này'
 mvn -B -ntp clean verify
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Verify-Foundation.ps1 -TomcatHome $tomcatHome -MariaDbBin $mariaDbBin
 ```
+
+Thêm `-ModuleA` vào lệnh script để chạy thêm JDBC và HTTP cho Module A sau regression Foundation. Fixture QA riêng được nạp vào cùng instance thử nghiệm.
 
 Chọn JDK 17 cho `JAVA_HOME` và đặt Maven trên PATH hoặc gọi `mvn.cmd` bằng đường dẫn riêng. Script dùng một thư mục mới trong `runtime/task001`, MariaDB 13306 và Tomcat 18081 trên loopback. Script dừng hai tiến trình do nó tạo sau khi kiểm tra. ExecutionPolicy truyền cho tiến trình con.
 

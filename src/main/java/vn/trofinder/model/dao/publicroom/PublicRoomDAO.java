@@ -2,6 +2,7 @@ package vn.trofinder.model.dao.publicroom;
 
 import vn.trofinder.model.bean.AmenityBean;
 import vn.trofinder.model.bean.RoomBean;
+import vn.trofinder.model.bean.RoomFilterBean;
 import vn.trofinder.model.bean.RoomImageBean;
 
 import java.sql.Connection;
@@ -10,6 +11,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -29,6 +31,68 @@ public final class PublicRoomDAO {
             """;
 
     public record RoomRow(RoomBean room, String areaName, String ownerName) {
+    }
+
+    public record SearchPage(List<RoomRow> rows, long total) {
+    }
+
+    public List<RoomRow> latest(Connection connection, int limit) throws SQLException {
+        return findRooms(connection, ROOM_COLUMNS + PUBLIC_ROOMS
+                + " AND r.availability = 'AVAILABLE' ORDER BY r.created_at DESC, r.id DESC LIMIT ?", List.of(limit));
+    }
+
+    public SearchPage search(Connection connection, RoomFilterBean filter, int pageSize) throws SQLException {
+        StringBuilder where = new StringBuilder(PUBLIC_ROOMS);
+        List<Object> parameters = new ArrayList<>();
+        if (!filter.isIncludeRented()) {
+            where.append(" AND r.availability = 'AVAILABLE'");
+        }
+        if (filter.getKeyword() != null && !filter.getKeyword().isBlank()) {
+            String literal = "%" + filter.getKeyword().replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
+            where.append(" AND (r.title LIKE ? ESCAPE '!' OR r.address LIKE ? ESCAPE '!')");
+            parameters.add(literal);
+            parameters.add(literal);
+        }
+        appendFilter(where, parameters, " AND r.area_id = ?", filter.getAreaId());
+        appendFilter(where, parameters, " AND r.price >= ?", filter.getMinPrice());
+        appendFilter(where, parameters, " AND r.price <= ?", filter.getMaxPrice());
+        appendFilter(where, parameters, " AND r.area_m2 >= ?", filter.getMinArea());
+        appendFilter(where, parameters, " AND r.area_m2 <= ?", filter.getMaxArea());
+        var amenities = Arrays.stream(filter.getAmenityIds()).distinct().boxed().toList();
+        if (!amenities.isEmpty()) {
+            where.append(" AND (SELECT COUNT(*) FROM room_amenities ra WHERE ra.room_id = r.id AND ra.amenity_id IN (")
+                    .append(placeholders(amenities)).append(")) = ?");
+            parameters.addAll(amenities);
+            parameters.add(amenities.size());
+        }
+        String order = switch (filter.getSort()) {
+            case "newest" -> "r.created_at DESC";
+            case "price_asc" -> "r.price ASC";
+            case "price_desc" -> "r.price DESC";
+            case "area_desc" -> "r.area_m2 DESC";
+            default -> throw new IllegalArgumentException("Unsupported room sort");
+        };
+        long total;
+        try (var statement = prepare(connection, "SELECT COUNT(*) " + where, parameters);
+             var count = statement.executeQuery()) {
+            count.next();
+            total = count.getLong(1);
+        }
+        long offset = ((long) filter.getPage() - 1) * pageSize;
+        if (offset >= total) {
+            return new SearchPage(List.of(), total);
+        }
+        parameters.add(pageSize);
+        parameters.add(offset);
+        return new SearchPage(findRooms(connection, ROOM_COLUMNS + where + " ORDER BY " + order
+                + ", r.id DESC LIMIT ? OFFSET ?", parameters), total);
+    }
+
+    private static void appendFilter(StringBuilder where, List<Object> parameters, String clause, Object value) {
+        if (value != null) {
+            where.append(clause);
+            parameters.add(value);
+        }
     }
 
     public List<RoomRow> findByIds(Connection connection, List<Integer> ids) throws SQLException {

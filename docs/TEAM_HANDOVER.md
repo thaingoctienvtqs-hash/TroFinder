@@ -1,6 +1,6 @@
 # Bàn giao TroFinder
 
-**Baseline tích hợp TASK-006** · `develop` tại `2e35f066c0cf588d7470c6afb478bc7c051ad863`, đã nhận UI Foundation V02. `main` giữ mốc `foundation-v0.2`. [Hợp đồng A/B/C](MODULE_CONTRACTS.md) · [A](TEAM_ASSIGNMENT.md#module-a) · [B](TEAM_ASSIGNMENT.md#module-b) · [C](TEAM_ASSIGNMENT.md#module-c)
+**Baseline TASK-007** · `team-baseline-v1.0` tại `862c800938e82b516157fd2cbe6765e2b7966b4f`, đã nhận UI Foundation V02 và contract TASK-006. `main` giữ mốc `foundation-v0.2`. [Hợp đồng A/B/C](MODULE_CONTRACTS.md) · [A](TEAM_ASSIGNMENT.md#module-a) · [B](TEAM_ASSIGNMENT.md#module-b) · [C](TEAM_ASSIGNMENT.md#module-c)
 
 ## Thiết lập local
 
@@ -32,6 +32,10 @@ Mỗi người bàn giao route và shape dữ liệu cho Antigravity trước kh
 - A nối Search-First và card từ dữ liệu thật. B nối profile, tin, ảnh và Favorite vào khung User. C nối dashboard, duyệt tin và danh mục vào khung Admin, dùng CSS/SVG với nhãn giá trị. Khi từng route sẵn sàng, thay placeholder đúng phạm vi. Dùng `activeNav` hoặc `activeWorkspaceNav` để đặt `aria-current="page"`.
 - Giữ đường dẫn role, flash và lỗi form khi thay bố cục. Kiểm tra bàn phím, mobile, empty state và route/backend contract. [Định hướng UI](UI_PRODUCT_DIRECTION.md) là tài liệu bố cục. Dùng [Module Contracts](MODULE_CONTRACTS.md) cho tên field, quyền và hành vi.
 
+### Module A → TASK-008
+
+Antigravity dùng `public/home.jsp`, `public/rooms.jsp`, `public/room-detail.jsp` và các tag kỹ thuật đang render dữ liệu thật. Duy trì `data-tf-page`, `data-tf-room-id`, `data-tf-result-total`, `data-tf-detail-id`, `data-tf-contact-phone` để chạy lại regression. Dùng `PageResult.items/pageNo/pageSize/total` để tính điều hướng. Khi phân trang, giữ tham số đã validate và từng giá trị `amenityId`; khi áp dụng bộ lọc mới thì bắt đầu lại từ trang 1. Render empty state cho danh sách, album và tiện nghi. Dùng `contactPhoneDisplay` và `showFullContactPhone` cho liên hệ. Giữ placeholder ảnh và chưa render action Favorite đến khi tích hợp B. [Getter, params và mã lỗi](MODULE_CONTRACTS.md#request-attributes-công-khai--implemented) · [Bằng chứng Module A](../qa/TASK-007/README.md)
+
 ## Thứ tự tích hợp
 
 1. **A và C có thể bắt đầu cùng B.** A bàn giao `RoomCardBean`, `ManagedRoomRowBean` và API đọc card theo ID qua PR `contract-change` để B/C review sớm. A làm Home/Search/Detail từ schema và seed. C làm dashboard, danh mục và danh sách duyệt từ dữ liệu hiện có. UI dùng ảnh thay thế và giữ thao tác phụ thuộc ở trạng thái chờ.
@@ -47,4 +51,4 @@ git switch develop
 git switch -c feature/core-search
 ```
 
-Khi có remote theo quyết định trưởng nhóm, mở PR từ nhánh tính năng vào `develop`. Ghi phạm vi, route/API thay đổi, dependency đã tích hợp, cách kiểm thử và log đã lọc secret. Có ít nhất một thành viên khác review và chạy `mvn -B -ntp clean verify`. Dùng nhãn `contract-change` và xin review A/B/C khi sửa schema, Bean chung, filter hoặc hợp đồng route. Nhánh `main` chỉ nhận mốc đã nghiệm thu. TASK-006 giữ Git local. [Nhiệm vụ theo module](TEAM_ASSIGNMENT.md)
+Khi có remote theo quyết định trưởng nhóm, mở PR từ nhánh tính năng vào `develop`. Ghi phạm vi, route/API thay đổi, dependency đã tích hợp, cách kiểm thử và log đã lọc secret. Có ít nhất một thành viên khác review và chạy `mvn -B -ntp clean verify`. Đánh dấu `contract-change` và xin review A/B/C khi sửa schema, Bean chung, filter hoặc hợp đồng route. Với TASK-007, review shared trước rồi đổi base PR public về `develop` sau khi shared được tích hợp. Nhánh `main` chỉ nhận mốc đã nghiệm thu. TASK-006 giữ Git local. [Nhiệm vụ theo module](TEAM_ASSIGNMENT.md)
