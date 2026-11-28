@@ -2,6 +2,7 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ taglib prefix="tf" tagdir="/WEB-INF/tags" %>
+<fmt:setLocale value="vi_VN"/>
 <c:set var="selectedAreaName" value=""/>
 <c:if test="${filter.areaId != null}">
     <c:forEach items="${areas}" var="area">
@@ -86,7 +87,7 @@
                 <form method="get" action="<c:url value='/rooms'/>" id="tf-room-filter-form" class="tf-pub-filter-form">
                     <div class="tf-field">
                         <label class="tf-label" for="filter-keyword">Từ khóa</label>
-                        <input id="filter-keyword" name="keyword" type="text" class="tf-input" maxlength="100"
+                        <input id="filter-keyword" name="keyword" type="text" class="tf-input" maxlength="255"
                                value="<c:out value='${filter.keyword}'/>"
                                placeholder="Tên đường, tiêu đề, khu trọ...">
                     </div>
@@ -225,7 +226,7 @@
                                 <c:forEach items="${filter.amenityIds}" var="aid"><c:param name="amenityId" value="${aid}"/></c:forEach>
                                 <c:if test="${not empty filter.sort}"><c:param name="sort" value="${filter.sort}"/></c:if>
                             </c:url>
-                            <a href="${rmKeywordUrl}" class="tf-pub-active-chip">Từ khóa: &ldquo;<c:out value="${filter.keyword}"/>&rdquo; ×</a>
+                            <a href="${rmKeywordUrl}" class="tf-pub-active-chip" aria-label="Xóa lọc từ khóa"><span class="tf-sr-only">Xóa lọc </span>Từ khóa: &ldquo;<c:out value="${filter.keyword}"/>&rdquo;<span aria-hidden="true"> ×</span></a>
                         </c:if>
 
                         <c:if test="${filter.areaId != null}">
@@ -239,7 +240,7 @@
                                 <c:forEach items="${filter.amenityIds}" var="aid"><c:param name="amenityId" value="${aid}"/></c:forEach>
                                 <c:if test="${not empty filter.sort}"><c:param name="sort" value="${filter.sort}"/></c:if>
                             </c:url>
-                            <a href="${rmAreaUrl}" class="tf-pub-active-chip">Khu vực: <c:out value="${empty selectedAreaName ? filter.areaId : selectedAreaName}"/> ×</a>
+                            <a href="${rmAreaUrl}" class="tf-pub-active-chip" aria-label="Xóa lọc khu vực"><span class="tf-sr-only">Xóa lọc </span>Khu vực: <c:out value="${empty selectedAreaName ? filter.areaId : selectedAreaName}"/><span aria-hidden="true"> ×</span></a>
                         </c:if>
 
                         <c:if test="${filter.minPrice != null}">
@@ -253,7 +254,7 @@
                                 <c:forEach items="${filter.amenityIds}" var="aid"><c:param name="amenityId" value="${aid}"/></c:forEach>
                                 <c:if test="${not empty filter.sort}"><c:param name="sort" value="${filter.sort}"/></c:if>
                             </c:url>
-                            <a href="${rmMinPriceUrl}" class="tf-pub-active-chip">Giá từ <fmt:formatNumber value="${filter.minPrice}" type="number" groupingUsed="true"/>đ ×</a>
+                            <a href="${rmMinPriceUrl}" class="tf-pub-active-chip" aria-label="Xóa lọc giá tối thiểu"><span class="tf-sr-only">Xóa lọc </span>Giá từ <fmt:formatNumber value="${filter.minPrice}" type="number" groupingUsed="true"/> đ<span aria-hidden="true"> ×</span></a>
                         </c:if>
 
                         <c:if test="${filter.maxPrice != null}">
@@ -267,7 +268,7 @@
                                 <c:forEach items="${filter.amenityIds}" var="aid"><c:param name="amenityId" value="${aid}"/></c:forEach>
                                 <c:if test="${not empty filter.sort}"><c:param name="sort" value="${filter.sort}"/></c:if>
                             </c:url>
-                            <a href="${rmMaxPriceUrl}" class="tf-pub-active-chip">Giá đến <fmt:formatNumber value="${filter.maxPrice}" type="number" groupingUsed="true"/>đ ×</a>
+                            <a href="${rmMaxPriceUrl}" class="tf-pub-active-chip" aria-label="Xóa lọc giá tối đa"><span class="tf-sr-only">Xóa lọc </span>Giá đến <fmt:formatNumber value="${filter.maxPrice}" type="number" groupingUsed="true"/> đ<span aria-hidden="true"> ×</span></a>
                         </c:if>
 
                         <c:if test="${filter.minArea != null}">
@@ -281,7 +282,7 @@
                                 <c:forEach items="${filter.amenityIds}" var="aid"><c:param name="amenityId" value="${aid}"/></c:forEach>
                                 <c:if test="${not empty filter.sort}"><c:param name="sort" value="${filter.sort}"/></c:if>
                             </c:url>
-                            <a href="${rmMinAreaUrl}" class="tf-pub-active-chip">Từ <c:out value="${filter.minArea}"/> m² ×</a>
+                            <a href="${rmMinAreaUrl}" class="tf-pub-active-chip" aria-label="Xóa lọc diện tích tối thiểu"><span class="tf-sr-only">Xóa lọc </span>Từ <fmt:formatNumber value="${filter.minArea}" type="number" groupingUsed="true" minFractionDigits="0" maxFractionDigits="2"/> m²<span aria-hidden="true"> ×</span></a>
                         </c:if>
 
                         <c:if test="${filter.maxArea != null}">
@@ -295,7 +296,7 @@
                                 <c:forEach items="${filter.amenityIds}" var="aid"><c:param name="amenityId" value="${aid}"/></c:forEach>
                                 <c:if test="${not empty filter.sort}"><c:param name="sort" value="${filter.sort}"/></c:if>
                             </c:url>
-                            <a href="${rmMaxAreaUrl}" class="tf-pub-active-chip">Đến <c:out value="${filter.maxArea}"/> m² ×</a>
+                            <a href="${rmMaxAreaUrl}" class="tf-pub-active-chip" aria-label="Xóa lọc diện tích tối đa"><span class="tf-sr-only">Xóa lọc </span>Đến <fmt:formatNumber value="${filter.maxArea}" type="number" groupingUsed="true" minFractionDigits="0" maxFractionDigits="2"/> m²<span aria-hidden="true"> ×</span></a>
                         </c:if>
 
                         <c:forEach items="${filter.amenityIds}" var="selectedAid">
@@ -318,7 +319,7 @@
                                 </c:forEach>
                                 <c:if test="${not empty filter.sort}"><c:param name="sort" value="${filter.sort}"/></c:if>
                             </c:url>
-                            <a href="${rmAmenityUrl}" class="tf-pub-active-chip"><c:out value="${selectedAmenityName}"/> ×</a>
+                            <a href="${rmAmenityUrl}" class="tf-pub-active-chip" aria-label="Xóa lọc tiện nghi <c:out value='${selectedAmenityName}'/>"><span class="tf-sr-only">Xóa lọc </span><c:out value="${selectedAmenityName}"/><span aria-hidden="true"> ×</span></a>
                         </c:forEach>
 
                         <c:if test="${filter.includeRented}">
@@ -332,7 +333,7 @@
                                 <c:forEach items="${filter.amenityIds}" var="aid"><c:param name="amenityId" value="${aid}"/></c:forEach>
                                 <c:if test="${not empty filter.sort}"><c:param name="sort" value="${filter.sort}"/></c:if>
                             </c:url>
-                            <a href="${rmRentedUrl}" class="tf-pub-active-chip">Bao gồm phòng đã cho thuê ×</a>
+                            <a href="${rmRentedUrl}" class="tf-pub-active-chip" aria-label="Bỏ lọc bao gồm phòng đã cho thuê"><span class="tf-sr-only">Xóa lọc </span>Bao gồm phòng đã cho thuê<span aria-hidden="true"> ×</span></a>
                         </c:if>
 
                         <a href="<c:url value='/rooms'/>" class="tf-text-xs tf-text-muted" style="margin-left: auto; font-weight: 600;">Xóa tất cả</a>

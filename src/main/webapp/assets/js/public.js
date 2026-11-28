@@ -38,7 +38,8 @@
         var curMax = (maxInput.value || "").trim();
         var targetMin = (btn.getAttribute("data-min") || "").trim();
         var targetMax = (btn.getAttribute("data-max") || "").trim();
-        var active = curMin === targetMin && curMax === targetMax;
+        var isReset = targetMin === "" && targetMax === "";
+        var active = !isReset && curMin === targetMin && curMax === targetMax;
         btn.classList.toggle("is-active", active);
         btn.setAttribute("aria-pressed", active ? "true" : "false");
       }
@@ -49,7 +50,8 @@
         form.querySelectorAll("[data-tf-price-preset]").forEach(function (sibling) {
           var sMin = (sibling.getAttribute("data-min") || "").trim();
           var sMax = (sibling.getAttribute("data-max") || "").trim();
-          var isMatch = sMin === minInput.value.trim() && sMax === maxInput.value.trim();
+          var sReset = sMin === "" && sMax === "";
+          var isMatch = !sReset && sMin === minInput.value.trim() && sMax === maxInput.value.trim();
           sibling.classList.toggle("is-active", isMatch);
           sibling.setAttribute("aria-pressed", isMatch ? "true" : "false");
         });
@@ -80,13 +82,16 @@
   }
 
   function initFilterDrawer() {
+    var layoutRoot = document.querySelector(".tf-pub-search-layout");
     var openBtn = document.querySelector("[data-tf-filter-toggle]");
     var drawer = document.getElementById("tf-filter-drawer");
     var backdrop = document.querySelector("[data-tf-filter-backdrop]");
     var closeBtn = document.querySelector("[data-tf-filter-close]");
-    if (!openBtn || !drawer || !backdrop) {
+    if (!layoutRoot || !openBtn || !drawer || !backdrop) {
       return;
     }
+
+    layoutRoot.classList.add("tf-pub-filter-ready");
 
     var desktopQuery = window.matchMedia ? window.matchMedia("(min-width: 1024px)") : null;
     var headerEl = document.querySelector(".tf-header");
@@ -119,6 +124,8 @@
       var open = !desktop && drawer.classList.contains("is-open");
 
       if (desktop) {
+        var wasOpenOnMobile = drawer.classList.contains("is-open");
+        var focusOnCloseBtn = closeBtn && document.activeElement === closeBtn;
         drawer.classList.remove("is-open");
         backdrop.classList.remove("is-open");
         drawer.removeAttribute("aria-hidden");
@@ -130,6 +137,12 @@
         setBackgroundInert(false);
         openBtn.setAttribute("aria-expanded", "false");
         document.body.classList.remove("tf-pub-drawer-locked");
+        if (wasOpenOnMobile || focusOnCloseBtn) {
+          var firstDesktopControl = getFocusable(drawer)[0];
+          if (firstDesktopControl) {
+            firstDesktopControl.focus();
+          }
+        }
         return;
       }
 
@@ -241,45 +254,88 @@
     syncAccessibility();
   }
 
+  function fallbackCopyText(text) {
+    var temp = document.createElement("textarea");
+    temp.value = text;
+    temp.setAttribute("readonly", "");
+    temp.style.position = "absolute";
+    temp.style.left = "-9999px";
+    document.body.appendChild(temp);
+    temp.select();
+    var ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (e) {
+      ok = false;
+    }
+    document.body.removeChild(temp);
+    return !!ok;
+  }
+
   function initCopyPhone() {
     var buttons = document.querySelectorAll("[data-tf-copy-phone]");
     buttons.forEach(function (btn) {
       var defaultText = btn.textContent;
       var statusEl = document.getElementById("tf-copy-phone-status");
+      var resetTimer = null;
+
+      function clearResetTimer() {
+        if (resetTimer) {
+          window.clearTimeout(resetTimer);
+          resetTimer = null;
+        }
+      }
 
       function markCopied() {
+        clearResetTimer();
         btn.textContent = "\u0110\u00E3 sao ch\u00E9p s\u1ED1";
+        btn.classList.remove("is-copy-failed");
         btn.classList.add("is-copied");
         if (statusEl) {
-          statusEl.textContent = "\u0110\u00E3 sao ch\u00E9p s\u1ED1 li\u00EAn h\u1EC7.";
+          statusEl.classList.remove("is-error");
+          statusEl.classList.add("is-success");
+          statusEl.textContent = "\u0110\u00E3 sao ch\u00E9p s\u1ED1 \u0111i\u1EC7n tho\u1EA1i v\u00E0o b\u1ED9 nh\u1EDB t\u1EA1m.";
         }
-        window.setTimeout(function () {
+        resetTimer = window.setTimeout(function () {
           btn.textContent = defaultText;
           btn.classList.remove("is-copied");
         }, 2000);
       }
 
+      function markCopyFailed() {
+        clearResetTimer();
+        btn.textContent = "Kh\u00F4ng sao ch\u00E9p \u0111\u01B0\u1EE3c";
+        btn.classList.remove("is-copied");
+        btn.classList.add("is-copy-failed");
+        if (statusEl) {
+          statusEl.classList.remove("is-success");
+          statusEl.classList.add("is-error");
+          statusEl.textContent = "Kh\u00F4ng th\u1EC3 t\u1EF1 sao ch\u00E9p. Vui l\u00F2ng ch\u1ECDn tr\u1EF1c ti\u1EBFp s\u1ED1 \u0111i\u1EC7n tho\u1EA1i \u1EDF tr\u00EAn.";
+        }
+        resetTimer = window.setTimeout(function () {
+          btn.textContent = defaultText;
+          btn.classList.remove("is-copy-failed");
+        }, 2500);
+      }
+
       btn.addEventListener("click", function () {
         var phone = btn.getAttribute("data-tf-copy-phone");
         if (!phone) {
+          markCopyFailed();
           return;
         }
         if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-          navigator.clipboard.writeText(phone).then(markCopied).catch(function () {});
-        } else {
-          var temp = document.createElement("textarea");
-          temp.value = phone;
-          temp.setAttribute("readonly", "");
-          temp.style.position = "absolute";
-          temp.style.left = "-9999px";
-          document.body.appendChild(temp);
-          temp.select();
-          try {
-            if (document.execCommand("copy")) {
+          navigator.clipboard.writeText(phone).then(markCopied).catch(function () {
+            if (fallbackCopyText(phone)) {
               markCopied();
+            } else {
+              markCopyFailed();
             }
-          } catch (e) {}
-          document.body.removeChild(temp);
+          });
+        } else if (fallbackCopyText(phone)) {
+          markCopied();
+        } else {
+          markCopyFailed();
         }
       });
     });

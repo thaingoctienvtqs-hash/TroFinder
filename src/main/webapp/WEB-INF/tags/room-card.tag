@@ -1,6 +1,7 @@
 <%@ tag language="java" pageEncoding="UTF-8" body-content="empty" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<fmt:setLocale value="vi_VN"/>
 <%@ attribute name="card" required="true" type="vn.trofinder.model.bean.RoomCardBean" %>
 <%@ attribute name="layout" required="false" type="java.lang.String" %>
 <c:url value="/room" var="detailUrl">
@@ -51,7 +52,7 @@
                 <span class="tf-room-card__price">
                     <fmt:formatNumber value="${card.price}" type="number" groupingUsed="true"/> đ<span class="tf-room-card__price-unit">/tháng</span>
                 </span>
-                <span class="tf-room-card__area-pill"><c:out value="${card.areaM2}"/> m²</span>
+                <span class="tf-room-card__area-pill"><fmt:formatNumber value="${card.areaM2}" type="number" groupingUsed="true" minFractionDigits="0" maxFractionDigits="2"/> m²</span>
             </div>
         </div>
 

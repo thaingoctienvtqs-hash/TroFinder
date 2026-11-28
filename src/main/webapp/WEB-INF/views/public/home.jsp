@@ -29,7 +29,7 @@
                     <div class="tf-pub-search-box__grid">
                         <div class="tf-field">
                             <label class="tf-label" for="home-keyword">Từ khóa</label>
-                            <input id="home-keyword" name="keyword" type="text" class="tf-input" maxlength="100"
+                            <input id="home-keyword" name="keyword" type="text" class="tf-input" maxlength="255"
                                    placeholder="Tên đường, khu trọ, gần ĐH...">
                         </div>
 

@@ -29,13 +29,13 @@
 [INFO]  T E S T S
 [INFO] -------------------------------------------------------
 [INFO] Running vn.trofinder.model.bean.SharedBeansTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.056 s -- in vn.trofinder.model.bean.SharedBeansTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.051 s -- in vn.trofinder.model.bean.SharedBeansTest
 [INFO] Running vn.trofinder.model.bo.auth.AuthBOTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.277 s -- in vn.trofinder.model.bo.auth.AuthBOTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.281 s -- in vn.trofinder.model.bo.auth.AuthBOTest
 [INFO] Running vn.trofinder.model.bo.publicroom.ContactPhoneTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in vn.trofinder.model.bo.publicroom.ContactPhoneTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in vn.trofinder.model.bo.publicroom.ContactPhoneTest
 [INFO] Running vn.trofinder.util.PasswordUtilTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.592 s -- in vn.trofinder.util.PasswordUtilTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.619 s -- in vn.trofinder.util.PasswordUtilTest
 [INFO] 
 [INFO] Results:
 [INFO] 
@@ -51,6 +51,6 @@
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  4.562 s
-[INFO] Finished at: 2026-11-28T12:03:29+07:00
+[INFO] Total time:  4.749 s
+[INFO] Finished at: 2026-11-28T12:24:54+07:00
 [INFO] ------------------------------------------------------------------------

@@ -2,6 +2,7 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<fmt:setLocale value="vi_VN"/>
 <c:set var="pageTitle" value="${room.title} | TroFinder" scope="request"/>
 <c:set var="activeNav" value="rooms" scope="request"/>
 <c:set var="usePublicCss" value="true" scope="request"/>
@@ -68,18 +69,18 @@
                             </c:when>
                             <c:otherwise>
                                 <p class="tf-room-card__thumb-label">
-                                    Hồ sơ tin đăng đã có <strong><c:out value="${imageCount}"/> ảnh</strong>. Khung xem ảnh thực tế đang chờ kích hoạt hiển thị.
+                                    Tin đăng có <strong><c:out value="${imageCount}"/> ảnh</strong> đính kèm từ chủ trọ. Liên hệ chủ tin để nhận ảnh chi tiết và hẹn xem phòng trực tiếp.
                                 </p>
                             </c:otherwise>
                         </c:choose>
                     </div>
 
                     <c:if test="${not empty images}">
-                        <div class="tf-pub-gallery__thumbs" aria-label="Danh sách mục ảnh đã lưu">
+                        <div class="tf-pub-gallery__thumbs" aria-label="Thông tin ảnh từ chủ tin">
                             <c:forEach items="${images}" var="img" varStatus="st">
                                 <span class="tf-pub-gallery__slot ${img.cover ? 'tf-pub-gallery__slot--cover' : ''}">
                                     Ảnh #<c:out value="${st.count}"/>
-                                    <c:if test="${img.cover}"> · Ảnh bìa</c:if>
+                                    <c:if test="${img.cover}"> · Ảnh chính</c:if>
                                 </span>
                             </c:forEach>
                         </div>
@@ -105,7 +106,7 @@
                         </div>
                         <div class="tf-pub-metric">
                             <p class="tf-pub-metric__label">Diện tích</p>
-                            <p class="tf-pub-metric__val"><c:out value="${room.areaM2}"/> m²</p>
+                            <p class="tf-pub-metric__val"><fmt:formatNumber value="${room.areaM2}" type="number" groupingUsed="true" minFractionDigits="0" maxFractionDigits="2"/> m²</p>
                         </div>
                         <div class="tf-pub-metric">
                             <p class="tf-pub-metric__label">Tình trạng</p>
@@ -163,7 +164,7 @@
                         </div>
                         <div class="tf-pub-spec-row">
                             <span class="tf-pub-spec-label">Diện tích sử dụng</span>
-                            <span class="tf-pub-spec-value"><c:out value="${room.areaM2}"/> m²</span>
+                            <span class="tf-pub-spec-value"><fmt:formatNumber value="${room.areaM2}" type="number" groupingUsed="true" minFractionDigits="0" maxFractionDigits="2"/> m²</span>
                         </div>
                         <c:if test="${not empty updatedText}">
                             <div class="tf-pub-spec-row">
@@ -210,7 +211,7 @@
                                                 data-tf-copy-phone="<c:out value='${contactPhoneDisplay}'/>">
                                             Sao chép số điện thoại
                                         </button>
-                                        <span id="tf-copy-phone-status" class="tf-sr-only" aria-live="polite"></span>
+                                        <p id="tf-copy-phone-status" class="tf-pub-copy-status" aria-live="polite"></p>
                                     </c:when>
                                     <c:when test="${empty requestScope.loggedUser}">
                                         <p class="tf-text-xs tf-text-muted">
