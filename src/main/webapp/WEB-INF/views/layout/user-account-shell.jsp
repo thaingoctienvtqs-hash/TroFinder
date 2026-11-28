@@ -45,17 +45,15 @@
 <section aria-labelledby="user-modules-heading" class="tf-stack-md">
     <div class="tf-between">
         <div>
-            <h2 id="user-modules-heading" class="tf-card__title">Khung chức năng thành viên</h2>
-            <p class="tf-text-sm tf-text-muted">Các phân hệ dưới đây được chuẩn bị bố cục sẵn cho Module B và chưa kích hoạt liên kết.</p>
+            <h2 id="user-modules-heading" class="tf-card__title">Chức năng thành viên</h2>
         </div>
-        <span class="tf-badge tf-badge--neutral">Module B · PLANNED</span>
     </div>
 
     <div class="tf-grid tf-grid--3">
         <article class="tf-card tf-stack-sm">
             <div class="tf-between">
                 <h3 class="tf-card__title">Hồ sơ &amp; Mật khẩu</h3>
-                <span class="tf-badge tf-badge--neutral">Chưa triển khai</span>
+                <a class="tf-btn tf-btn--secondary tf-btn--sm" href="<c:url value='/user/profile'/>">Mở hồ sơ</a>
             </div>
             <p class="tf-text-sm tf-text-muted">
                 Cập nhật họ tên, số điện thoại liên hệ và đổi mật khẩu theo route <code>/user/profile</code>.
@@ -65,7 +63,7 @@
         <article class="tf-card tf-stack-sm">
             <div class="tf-between">
                 <h3 class="tf-card__title">Tin phòng của tôi</h3>
-                <span class="tf-badge tf-badge--neutral">Chưa triển khai</span>
+                <a class="tf-btn tf-btn--secondary tf-btn--sm" href="<c:url value='/user/rooms'/>">Mở danh sách tin</a>
             </div>
             <p class="tf-text-sm tf-text-muted">
                 Đăng tin mới, tải ảnh phòng, theo dõi trạng thái duyệt và chuyển trạng thái còn/hết phòng tại <code>/user/rooms</code>.
@@ -75,7 +73,7 @@
         <article class="tf-card tf-stack-sm">
             <div class="tf-between">
                 <h3 class="tf-card__title">Danh sách yêu thích</h3>
-                <span class="tf-badge tf-badge--neutral">Chưa triển khai</span>
+                <a class="tf-btn tf-btn--secondary tf-btn--sm" href="<c:url value='/user/favorites'/>">Mở danh sách phòng đã lưu</a>
             </div>
             <p class="tf-text-sm tf-text-muted">
                 Lưu và quản lý các phòng trọ quan tâm để so sánh nhanh tại <code>/user/favorites</code>.

@@ -2,12 +2,17 @@ package vn.trofinder.model.bo.user;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.UUID;
 import java.util.regex.Pattern;
 import java.util.logging.Logger;
+import javax.imageio.ImageIO;
+import javax.imageio.stream.FileImageInputStream;
 
 public final class RoomImageStore {
     private static final Logger LOG = Logger.getLogger(RoomImageStore.class.getName());
@@ -16,7 +21,12 @@ public final class RoomImageStore {
     public static final long MAX_IMAGE_BYTES = 5L * 1024 * 1024;
     public static final long MAX_REQUEST_BYTES = 26L * 1024 * 1024;
     public static final int MAX_IMAGES = 5;
+    private static final int MAX_EDGE = 6000;
+    private static final long MAX_PIXELS = 16_000_000;
     private static volatile Deployment webDeployment;
+
+    public record RoomUpload(InputStream input, long size) { }
+    record StagedImage(Path temporary, String name) { }
 
     private record Deployment(String realPath) { }
 
@@ -111,6 +121,111 @@ public final class RoomImageStore {
         }
         return new LocalImage(Files.newInputStream(file, LinkOption.NOFOLLOW_LINKS),
                 name.endsWith(".png") ? "image/png" : "image/jpeg");
+    }
+
+    StagedImage stage(RoomUpload upload) throws IOException, UserRoomException {
+        if (upload.size() > MAX_IMAGE_BYTES) {
+            throw new UserRoomException(413);
+        }
+        Path root = mediaRoot();
+        Path staging = stagingDirectory(root, true);
+        Path temporary = Files.createTempFile(staging, "upload-", ".tmp");
+        boolean valid = false;
+        try {
+            byte[] bytes = upload.input().readNBytes((int) MAX_IMAGE_BYTES + 1);
+            if (bytes.length > MAX_IMAGE_BYTES) {
+                throw new UserRoomException(413);
+            }
+            Files.write(stagedPath(mediaRoot(), temporary), bytes, StandardOpenOption.TRUNCATE_EXISTING,
+                    StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS);
+            String extension = verifyFormat(temporary);
+            valid = true;
+            return new StagedImage(temporary, UUID.randomUUID() + "." + extension);
+        } finally {
+            if (!valid) {
+                discard(temporary);
+            }
+        }
+    }
+
+    private String verifyFormat(Path path) throws IOException, UserRoomException {
+        try (var input = new FileImageInputStream(path.toFile())) {
+            var readers = ImageIO.getImageReaders(input);
+            if (!readers.hasNext()) {
+                throw invalidImage();
+            }
+            var reader = readers.next();
+            try {
+                String extension = switch (reader.getFormatName().toLowerCase(java.util.Locale.ROOT)) {
+                    case "jpeg" -> "jpg";
+                    case "png" -> "png";
+                    default -> throw invalidImage();
+                };
+                boolean[] warning = {false};
+                reader.addIIOReadWarningListener((source, message) -> warning[0] = true);
+                reader.setInput(input, true, true);
+                int width = reader.getWidth(0);
+                int height = reader.getHeight(0);
+                if (width < 1 || height < 1 || width > MAX_EDGE || height > MAX_EDGE
+                        || (long) width * height > MAX_PIXELS) {
+                    throw new UserRoomException("images", "Ảnh vượt giới hạn kích thước pixel.");
+                }
+                var decoded = reader.read(0);
+                if (decoded == null || warning[0]) {
+                    throw invalidImage();
+                }
+                decoded.flush();
+                return extension;
+            } catch (IOException | IllegalArgumentException error) {
+                throw invalidImage();
+            } finally {
+                reader.dispose();
+            }
+        }
+    }
+
+    private static UserRoomException invalidImage() {
+        return new UserRoomException("images", "Chỉ chấp nhận ảnh JPEG hoặc PNG đọc được.");
+    }
+
+    void publish(StagedImage image) throws IOException {
+        Path root = mediaRoot();
+        Path source = stagedPath(root, image.temporary());
+        if (!NAME.matcher(image.name()).matches() || !Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Invalid staged room image.");
+        }
+        Files.move(source, root.resolve(image.name()));
+    }
+
+    void discard(Path path) {
+        try {
+            Files.deleteIfExists(stagedPath(mediaRoot(), path));
+        } catch (IOException | SecurityException error) {
+            LOG.warning("A staged room image could not be removed.");
+        }
+    }
+
+    private static Path stagingDirectory(Path root, boolean create) throws IOException {
+        Path staging = root.resolve(".staging");
+        if (create) {
+            try {
+                Files.createDirectory(staging);
+            } catch (FileAlreadyExistsException existing) {
+                // The existing entry is validated below before it can be used.
+            }
+        }
+        if (!Files.isDirectory(staging, LinkOption.NOFOLLOW_LINKS) || !staging.toRealPath().equals(staging)) {
+            throw new IOException("TroFinder staging directory must be local to the media root.");
+        }
+        return staging;
+    }
+
+    private static Path stagedPath(Path root, Path path) throws IOException {
+        if (!stagingDirectory(root, false).equals(path.getParent())
+                || !path.getFileName().toString().startsWith("upload-")) {
+            throw new IOException("Invalid temporary room image path.");
+        }
+        return path;
     }
 
     void cleanup(int roomId, Iterable<String> names) {
