@@ -7,13 +7,13 @@ import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.Set;
 
-final class PublicRoomQuery {
+public final class PublicRoomQuery {
     private static final Set<String> SORTS = Set.of("newest", "price_asc", "price_desc", "area_desc");
 
     private PublicRoomQuery() {
     }
 
-    static RoomFilterBean readFilters(HttpServletRequest request) {
+    public static RoomFilterBean readFilters(HttpServletRequest request) {
         var filter = new RoomFilterBean();
         String keyword = single(request, "keyword");
         if (keyword != null && keyword.length() > 255) {
