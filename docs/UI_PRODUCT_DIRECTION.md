@@ -201,7 +201,7 @@ Toàn bộ trang Module C sử dụng lại khung `.tf-workspace` + dark `admin-
 
 ## 4. Phụ thuộc dữ liệu Backend cần phối hợp với Codex trước khi code Frontend
 
-Dùng các request attributes tại [contract tích hợp](MODULE_CONTRACTS.md#request-attributes-công-khai--planned).
+Dùng các request attributes tại [contract tích hợp](MODULE_CONTRACTS.md#request-attributes-công-khai--implemented).
 
 1. **Card công khai và Favorite:** Dùng `RoomCardBean.areaName`, `coverImageId`, `imageCount`, `amenities`, `descriptionPreview` và các getter hiển thị còn lại. `favoriteRoomIds` rỗng đến khi tích hợp B. Chỉ bật form Favorite sau khi có API của B, chọn `returnTo` cố định và giữ bộ lọc hợp lệ. Dùng ảnh placeholder cho đến khi `/media` được tích hợp.
 2. **Chi tiết:** Dùng `ownerName`, `areaName`, `images`, `amenities`, `contactPhoneDisplay` và `showFullContactPhone`. Render số từ attribute đã lọc ở server. `ManagedRoomRowBean` phục vụ danh sách và preview riêng có quyền của B/C.

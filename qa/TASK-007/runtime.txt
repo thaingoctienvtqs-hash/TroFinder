@@ -1,0 +1,77 @@
+TASK-007-F · Kết quả chạy ngày 2026-11-28 (UTC+07:00)
+Maven 3.9.16 · JDK 17 · MariaDB 10.4.32 · Tomcat 10.1.61
+Trước sửa: PASS A07-11 Search address trên checkpoint 0ab07bc. Assertion cũ yêu cầu tìm thấy phòng
+bằng từ khóa chứa một đoạn số liên hệ tổng hợp trong địa chỉ dù HTML đã che số.
+PR #1 tại 7cd86d4: BUILD SUCCESS · 8 tests, 0 failures, 0 errors, 0 skipped.
+PR #2 với bản sửa: BUILD SUCCESS · 8 tests, 0 failures, 0 errors, 0 skipped.
+Verify-Foundation.ps1 -ModuleA: exit 0 · 39 Foundation PASS lines (38 distinct IDs), 29 Module A PASS.
+Bản trích giữ các dòng PASS của lần chạy cuối. Bỏ đường dẫn máy, lỗi JDBC kỳ vọng và config local.
+
+PASS BUILD-02 WAR structure and dependency scopes
+PASS DB-00 Fresh isolated schema imported; seed rerun succeeded
+PASS F03-01 Fresh and migrated FK restrict deletion; existing room links and revisions preserved
+PASS TEST-GUARD Loopback test port and context
+PASS DB-01 JDBC connects to isolated TroFinder
+PASS DB-02 Seven InnoDB utf8mb4 tables and primary keys
+PASS DB-03 Seed and database visibility predicate
+PASS F03-02 Referenced amenity deletion is rejected; unused deletion leaves links and revisions intact
+PASS DB-04 Unique, FK/cascade/restrict and CHECK constraints
+PASS F05-01 Shared catalog reads both ordered lists and maps IDs from MariaDB
+PASS RT-01 WAR root renders UTF-8 JSP/JSTL without creating a guest session
+PASS RT-02 JSP is protected
+PASS RT-03 Friendly 404
+PASS AZ-01 Guest blocked at /user/account
+PASS AZ-01 Guest blocked at /admin/dashboard
+PASS SEC-01 Session cookie is HttpOnly
+PASS SEC-02 CSRF rejects missing, wrong and query tokens
+PASS F02-01 Duplicate body token and multipart on a Foundation route are rejected
+PASS AU-01 Invalid email and password, escaped form values
+PASS AU-02 Registration uses PRG
+PASS AU-03 Registration flash appears once
+PASS AU-04 Case-insensitive duplicate email
+PASS DB-05 UTF-8 round trip, bound values, USER default, PBKDF2 persisted
+PASS AU-05 Incorrect password and malformed email rejected
+PASS AU-06 Login replaces session and old session cannot enter
+PASS SEC-03 Stored value escaped, session bean has no password/hash, CSRF rotated
+PASS AZ-02 User cannot gain Admin with client parameters
+PASS AU-07 GET logout cannot change the session
+PASS AU-08 Logout requires current token and invalidates session
+PASS AZ-03 Admin allowed in Admin area with distinct roles
+PASS F01-01 Admin dashboard route serves the Admin account contract
+PASS F07-01 POST form actions, named controls and unique hidden tokens are stable
+PASS AU-09 Seeded Users work and locked User cannot login
+PASS AU-10 New session before account lock
+PASS AZ-04 Lock revokes active session
+PASS AZ-05 Locked session stays invalid after unlock
+PASS F04-01 A session survives lock/unlock when no request observes LOCKED
+PASS SEC-04 Configuration failure returns friendly 500 without credentials or trace
+PASS A07-01 MariaDB loopback guard
+PASS A07-02 Empty card API
+PASS A07-03 Card API order, distinct input, public visibility and RENTED
+PASS A07-04 Cover wins, fallback breaks ties by ID, no-image metadata and amenities
+PASS A07-05 MariaDB Com_select: one room = 3, four rooms = 3 on the shared DAO path
+PASS A07-06 Safe Bean projection, album order, public area, owner, amenities
+PASS A07-07 Both Home routes serve Guest without a session
+PASS A07-08 Latest six available rooms, deterministic order and real area chips
+PASS A07-09 Guest default search, nine per page and AVAILABLE count
+PASS A07-10 Vietnamese keyword
+PASS A07-11 Search address with a house number
+PASS A07-12 Literal %, _ and escape character
+PASS A07-13 Bound apostrophe remains search data
+PASS A07-14 Separate area, amenity, price and area-size filters
+PASS A07-15 Search emits next page link
+PASS A07-16 All amenities, dedup, filter links, stable count/list and last page
+PASS A07-17 Whitelist sorts and ID DESC tie-break
+PASS A07-18 Empty and out-of-range pages without offset overflow
+PASS A07-19 RENTED opt-in
+PASS A07-20 Fourteen invalid search inputs return 400
+PASS A07-21 Across both pages, RENTED is visible and hidden IDs are absent
+PASS A07-22 Detail 400/404, RENTED and no-image state
+PASS A07-23 Guest/User/Admin detail and no shared cache
+PASS A07-24 Masked Guest/Admin responses and stored phone variants absent
+PASS A07-25 Active User gets full valid phone
+PASS A07-26 Cards redact contact repeats, invalid phone omitted, Media/Favorite absent
+PASS A07-27 Legacy phone variants and fragments excluded before count/list; house numbers still match
+PASS A07-28 SQL punctuation handled as data or rejected; visibility and seven table checksums unchanged
+PASS A07-29 All six seed room titles/addresses contain no digits
+PASS RT-04 Tomcat deployed without unexpected errors; expected database diagnostic was sanitized

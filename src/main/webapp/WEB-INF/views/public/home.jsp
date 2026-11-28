@@ -1,5 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="tf" tagdir="/WEB-INF/tags" %>
 <c:set var="pageTitle" value="TroFinder | Tìm kiếm nhà trọ tại Đà Nẵng" scope="request"/>
 <c:set var="activeNav" value="home" scope="request"/>
 <!doctype html>
@@ -32,60 +33,40 @@
                                 <a href="<c:url value='/login'/>" class="tf-btn tf-btn--secondary tf-btn--lg">Đăng nhập</a>
                             </c:otherwise>
                         </c:choose>
-                        <a href="#khu-vuc-ho-tro" class="tf-btn tf-btn--ghost tf-btn--lg">Xem cấu trúc hệ thống</a>
+                        <a href="#khu-vuc-ho-tro" class="tf-btn tf-btn--ghost tf-btn--lg">Xem khu vực</a>
                     </div>
                 </div>
 
                 <aside class="tf-search-preview" aria-labelledby="search-slot-title">
-                    <div class="tf-between tf-mt-2">
-                        <div>
-                            <h2 id="search-slot-title" class="tf-card__title">Khung tìm kiếm phòng trọ</h2>
-                            <p class="tf-card__subtitle">Bố cục chuẩn bị sẵn cho Module Tìm kiếm</p>
-                        </div>
-                        <span class="tf-badge tf-badge--accent">PLANNED</span>
-                    </div>
-
-                    <fieldset class="tf-search-preview__fields tf-mt-4" disabled>
+                    <h2 id="search-slot-title" class="tf-card__title">Tìm kiếm phòng trọ</h2>
+                    <form method="get" action="<c:url value='/rooms'/>" class="tf-search-preview__fields tf-mt-4">
                         <div class="tf-field">
                             <label for="preview-keyword" class="tf-label">Từ khóa</label>
-                            <input id="preview-keyword" type="text" class="tf-input" placeholder="Gần ĐH Bách khoa, Hòa Khánh...">
+                            <input id="preview-keyword" name="keyword" maxlength="255" type="text" class="tf-input"
+                                   placeholder="Gần ĐH Bách khoa, Hòa Khánh...">
                         </div>
 
                         <div class="tf-search-preview__row">
                             <div class="tf-field">
                                 <label for="preview-area" class="tf-label">Khu vực</label>
-                                <select id="preview-area" class="tf-select">
-                                    <option>Tất cả khu vực</option>
-                                    <option>Liên Chiểu</option>
-                                    <option>Thanh Khê</option>
-                                    <option>Hải Châu</option>
+                                <select id="preview-area" name="areaId" class="tf-select">
+                                    <option value="">Tất cả khu vực</option>
+                                    <c:forEach items="${areas}" var="area">
+                                        <option value="${area.id}"><c:out value="${area.name}"/></option>
+                                    </c:forEach>
                                 </select>
                             </div>
                             <div class="tf-field">
-                                <label for="preview-price" class="tf-label">Mức giá dự kiến</label>
-                                <select id="preview-price" class="tf-select">
-                                    <option>Tất cả mức giá</option>
-                                    <option>Dưới 2 triệu/tháng</option>
-                                    <option>2 – 3.5 triệu/tháng</option>
-                                </select>
+                                <label for="home-min-price" class="tf-label">Giá từ (đ/tháng)</label>
+                                <input id="home-min-price" name="minPrice" class="tf-input" type="number" min="0">
+                            </div>
+                            <div class="tf-field">
+                                <label for="home-max-price" class="tf-label">Giá đến (đ/tháng)</label>
+                                <input id="home-max-price" name="maxPrice" class="tf-input" type="number" min="0">
                             </div>
                         </div>
-
-                        <div class="tf-cluster">
-                            <label class="tf-checkbox">
-                                <input type="checkbox" disabled>
-                                <span>Bao gồm phòng đã cho thuê</span>
-                            </label>
-                        </div>
-
-                        <button type="button" class="tf-btn tf-btn--primary tf-btn--full" disabled>
-                            Tìm phòng (Chưa kích hoạt · Chờ Module A)
-                        </button>
-                    </fieldset>
-
-                    <p class="tf-help tf-mt-4">
-                        Chức năng truy vấn danh sách và bộ lọc <code>GET /rooms</code> đang ở trạng thái PLANNED và chưa gửi yêu cầu tìm kiếm ở bản UI Foundation.
-                    </p>
+                        <button type="submit" class="tf-btn tf-btn--primary tf-btn--full">Tìm phòng</button>
+                    </form>
                 </aside>
             </div>
         </section>
@@ -110,7 +91,7 @@
                         </div>
                         <h3 class="tf-card__title">Phân loại theo khu vực Đà Nẵng</h3>
                         <p class="tf-card__subtitle">
-                            Chuẩn hóa danh mục theo 6 quận chính cùng các tiện nghi phổ biến giúp lọc thông tin nhanh và đồng bộ.
+                            Tìm theo danh mục khu vực và các tiện nghi đang có trên TroFinder.
                         </p>
                     </article>
 
@@ -147,21 +128,15 @@
             <div class="tf-container">
                 <div class="tf-between">
                     <div class="tf-section-head">
-                        <span class="tf-eyebrow">Phạm vi địa bàn</span>
-                        <h2 id="districts-heading" class="tf-section-title">Các quận hỗ trợ tại Đà Nẵng</h2>
-                        <p class="tf-section-desc">
-                            Danh mục khu vực đã sẵn sàng trong cơ sở dữ liệu để kết nối cùng bộ lọc tìm kiếm ở giai đoạn tiếp theo.
-                        </p>
+                        <h2 id="districts-heading" class="tf-section-title">Khu vực tại Đà Nẵng</h2>
                     </div>
                 </div>
 
-                <div class="tf-district-chips" aria-label="Danh sách quận tại Đà Nẵng">
-                    <span class="tf-district-chip">Liên Chiểu</span>
-                    <span class="tf-district-chip">Thanh Khê</span>
-                    <span class="tf-district-chip">Hải Châu</span>
-                    <span class="tf-district-chip">Sơn Trà</span>
-                    <span class="tf-district-chip">Ngũ Hành Sơn</span>
-                    <span class="tf-district-chip">Cẩm Lệ</span>
+                <div class="tf-district-chips" aria-label="Danh sách khu vực tại Đà Nẵng">
+                    <c:forEach items="${areas}" var="area">
+                        <c:url value="/rooms" var="areaUrl"><c:param name="areaId" value="${area.id}"/></c:url>
+                        <a class="tf-district-chip" href="<c:out value='${areaUrl}'/>"><c:out value="${area.name}"/></a>
+                    </c:forEach>
                 </div>
             </div>
         </section>
@@ -169,17 +144,20 @@
         <section class="tf-section" aria-labelledby="rooms-slot-heading">
             <div class="tf-container">
                 <div class="tf-section-head">
-                    <span class="tf-eyebrow">Bố cục danh sách phòng</span>
-                    <h2 id="rooms-slot-heading" class="tf-section-title">Khu vực hiển thị phòng trọ công khai</h2>
-                    <p class="tf-section-desc">
-                        Khung lưới 1–2–3 cột đã được định nghĩa sẵn trong hệ thống CSS để hiển thị dữ liệu thật khi Module Tìm kiếm hoàn thành.
-                    </p>
+                    <h2 id="rooms-slot-heading" class="tf-section-title">Phòng trọ mới đăng</h2>
+                    <a href="<c:url value='/rooms'/>">Xem tất cả phòng</a>
                 </div>
 
-                <c:set var="emptyBadge" value="Module Tìm kiếm · PLANNED" scope="request"/>
-                <c:set var="emptyTitle" value="Chưa có danh sách phòng công khai ở bước UI Foundation" scope="request"/>
-                <c:set var="emptyDesc" value="Hệ thống hiện không hiển thị dữ liệu phòng giả lập. Danh sách và chi tiết phòng thật sẽ kết nối tại route /rooms và /room ở nhiệm vụ tiếp theo." scope="request"/>
-                <jsp:include page="/WEB-INF/views/layout/empty-state.jsp"/>
+                <c:choose>
+                    <c:when test="${empty latestRooms}">
+                        <p class="tf-empty-state">Hiện chưa có phòng đang mở cho thuê.</p>
+                    </c:when>
+                    <c:otherwise>
+                        <div class="tf-grid tf-grid--3">
+                            <c:forEach items="${latestRooms}" var="card"><tf:room-card card="${card}"/></c:forEach>
+                        </div>
+                    </c:otherwise>
+                </c:choose>
             </div>
         </section>
     </main>

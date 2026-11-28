@@ -71,13 +71,19 @@ Lần deploy đầu thất bại ở form đăng ký vì JSP tắt session ngầ
 
 ## TASK-007 · Module A và điều kiện tích hợp
 
-| ID | Kiểm thử | Trạng thái tại checkpoint shared |
+| ID | Kiểm thử | Trạng thái |
 |---|---|---|
-| A07-SH | API theo thứ tự đầu vào, bỏ ID thiếu/ẩn, gồm RENTED, batch ảnh/tiện nghi và cover fallback. | Chờ runtime TASK-007B |
-| A07-PHONE | Che số nguyên dạng và biến thể có dấu phân cách, +84/0 tương đương. Số khác hoặc cách viết tự do có thể không được nhận diện. | Unit test phần chuẩn hóa/che, chờ HTTP |
+| A07-01–06 | API theo thứ tự đầu vào, bỏ ID thiếu/ẩn, gồm RENTED, batch ảnh/tiện nghi và cover fallback. | PASS JDBC MariaDB |
+| A07-07–22 | Home, Search, bộ lọc, sort, phân trang và mã HTTP của các route. | PASS HTTP Tomcat + MariaDB |
+| A07-23–26 | Che số nguyên dạng và biến thể có dấu phân cách, +84/0 tương đương cho Guest/Admin. Số khác hoặc cách viết tự do có thể không được nhận diện. | PASS HTTP Tomcat + MariaDB |
+| A07-27 | Phòng cũ lặp số liên hệ không khớp từ khóa theo số hoặc đoạn số trong title/address. Số nhà thông thường vẫn khớp. | PASS HTTP Tomcat + MariaDB |
+| A07-28 | Keyword chứa dấu câu SQL được bind literal, sort và tham số số lỗi trả 400, visibility và checksum 7 bảng giữ nguyên. | PASS HTTP Tomcat + MariaDB |
+| A07-29 | Kiểm tiêu đề và địa chỉ của 6 phòng seed trên instance cô lập. | PASS JDBC MariaDB |
+| TASK-007-F · DB local | Kiểm dữ liệu đang có trong XAMPP. Cổng 3306 không lắng nghe lúc chạy. | NOT TESTED |
+| A07-CONTACT-WRITE | B từ chối title/address lặp số liên hệ sẽ lưu khi tạo/sửa, kể cả khi chỉ đổi số liên hệ. Số nhà thông thường còn hợp lệ. | PLANNED B |
 | A07-UPLOAD | B thử form lớn nhất với 5 ảnh và toàn bộ tiện nghi trên Connector mặc định Tomcat 10.1.61. | PLANNED B |
 | A07-CLEAN | B kiểm dọn idempotent sau commit và đối chiếu thủ công có khoảng chờ. | PLANNED B |
 | A07-FAV | B kiểm POST/CSRF/303 cho bốn mã đích, giữ Search hợp lệ và fallback đích sai. | PLANNED B |
 | A07-ADMIN | C kiểm khóa ADMIN trả 403 và thống kê đủ 6 tháng, tháng trống là 0. | PLANNED C |
 
-Chạy Clean Delivery Test tại mốc tích hợp A/B/C và trên ZIP cuối cùng trước khi nộp.
+Kiểm thử với payload khai thác SQL có thể thực thi là NOT TESTED. Chạy Clean Delivery Test tại mốc tích hợp A/B/C và trên ZIP cuối cùng trước khi nộp. [Bằng chứng TASK-007](../qa/TASK-007/README.md)

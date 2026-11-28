@@ -2,7 +2,7 @@
 
 **TASK-006 · Contract A/B/C đã chốt** trên baseline UI Foundation V02 tại `develop` (`2e35f066c0cf588d7470c6afb478bc7c051ad863`). IMPLEMENTED chỉ phần đã có mã. PLANNED là hợp đồng đã thống nhất cho phần sẽ triển khai. Thay đổi hợp đồng đi qua review A/B/C với PR `contract-change`.
 
-**TASK-007A.** F01–F07 và các Bean/API đọc chung được đưa vào review A/B/C. API theo ID đã có mã. Home/Search/Detail thuộc checkpoint public kế tiếp. Multipart, Media, Favorite và nghiệp vụ quản trị vẫn PLANNED.
+**TASK-007.** F01–F07 và các Bean/API đọc chung được đưa vào review A/B/C. Checkpoint public thêm Home/Search/Detail với JSP kỹ thuật dùng layout V02. Multipart, Media, Favorite và nghiệp vụ quản trị vẫn PLANNED.
 
 ## Database · schema IMPLEMENTED
 
@@ -18,7 +18,7 @@ Bản chuẩn có đủ nullability, defaults, khóa và chỉ mục tại [sche
 | `favorites` | `user_id INT`, `room_id INT`, `created_at DATETIME(6)` | PK (user_id,room_id), hai FK CASCADE |
 | `room_amenities` | `room_id INT`, `amenity_id INT` | PK (room_id,amenity_id), FK room CASCADE, FK amenity RESTRICT |
 
-### Trạng thái, ownership và công khai · nghiệp vụ phòng PLANNED
+### Trạng thái, ownership và công khai
 
 - **B → C → A.** User ACTIVE tạo tin với owner lấy từ `loggedUser.id` và trạng thái PENDING. Admin ACTIVE duyệt revision đã xem. A chỉ trả nội dung công khai khi tin APPROVED và owner ACTIVE. Danh sách mặc định thêm AVAILABLE. Chi tiết công khai cho phép tin RENTED. Media công khai theo điều kiện của chi tiết.
 - B chỉnh sửa nội dung, liên hệ, khu vực, giá, tiện nghi, ảnh, ảnh bìa hoặc thứ tự ảnh phải cùng transaction đặt PENDING, xóa lý do cũ, tăng revision. Sửa từ REJECTED hoặc sửa tin PENDING cũng tăng revision. Thay availability độc lập với duyệt. Khi thay nội dung, kiểm tra revision hiện tại để từ chối form cũ với 409.
@@ -58,13 +58,13 @@ Base package `vn.trofinder`. A đón nhận thay đổi contract qua review. Cá
 | IMPLEMENTED | `AuthBO.login(String email, String password): Optional<UserBean>`, `findActiveUser(int id): Optional<UserBean>`, `register(String fullName, String email, String password, String confirmation, String phone): Map<String,String>` | Các hàm có thể ném SQLException. Map đăng ký rỗng biểu thị thành công. `AuthDAO.Credentials` chỉ dùng trong flow auth. |
 | IMPLEMENTED | `PasswordUtil.hash(char[]): String`, `verify(char[],String): boolean`; `CsrfUtil.ensureToken(HttpSession): String`, `isValid(HttpSession,String): boolean` | Định dạng `pbkdf2-sha256$iterations$salt-base64$hash-base64`, 600.000 vòng, salt 16 byte, kết quả 32 byte. |
 | IMPLEMENTED | `vn.trofinder.model.bo.catalog.CatalogBO.findAllAreas(): List<AreaBean>`, `findAllAmenities(): List<AmenityBean>` | Hai hàm ném SQLException, trả danh mục theo name rồi id. A/B/C gọi BO. A giữ API và DAO đọc chung trong package catalog. C sở hữu nghiệp vụ ghi trong module admin, tái sử dụng API đọc khi hiển thị form và danh sách. |
-| PLANNED | `PublicRoomBO.search(RoomFilterBean): PageResult<RoomCardBean>`, `findPublicById(int): Optional<RoomBean>`, `latest(int): List<RoomCardBean>` | A dùng cùng điều kiện cho count và list. `findPublicById` là API nghiệp vụ. Servlet chỉ đưa bản chiếu đã lọc dữ liệu vào request. Order by dùng hằng số theo whitelist `newest → created_at DESC`, `price_asc → price ASC`, `price_desc → price DESC`, `area_desc → area_m2 DESC`. Thêm `id DESC` làm tie-break. |
+| IMPLEMENTED | `PublicRoomBO.search(RoomFilterBean): PageResult<RoomCardBean>`, `findPublicById(int): Optional<RoomBean>`, `latest(int): List<RoomCardBean>` | A dùng cùng điều kiện cho count và list. `findPublicById` trả RoomBean công khai đã che và bỏ số gốc. Servlet chi tiết dùng `findPublicDetail(int, UserBean): Optional<PublicRoomBO.RoomDetail>` để lấy cùng bản chiếu, metadata, tên và số theo quyền. Order by dùng hằng số theo whitelist `newest → created_at DESC`, `price_asc → price ASC`, `price_desc → price DESC`, `area_desc → area_m2 DESC`. Thêm `id DESC` làm tie-break. |
 | IMPLEMENTED | `PublicRoomBO.findPublicCardsByIds(List<Integer> roomIds): List<RoomCardBean>` | A cung cấp cho B dùng ở Favorite. Nạp theo lô, giữ thứ tự đầu vào và bỏ qua tin thiếu hoặc không công khai. Bao gồm tin RENTED nếu còn công khai. Đầu vào rỗng trả list rỗng. |
 | PLANNED | `FavoriteBO.findSavedRoomIds(int userId, List<Integer> roomIds): Set<Integer>` | B đọc một lượt theo User ACTIVE và các ID đang hiển thị. Caller lấy ID User từ phiên đã xác minh. Kết quả chỉ chứa ID thuộc danh sách đầu vào. Danh sách rỗng trả set rỗng. |
 | PLANNED | `MyRoomBO.create(UserBean actor, RoomBean room, int[] amenityIds, List<RoomUpload> images): int`, `MyRoomBO.delete(UserBean actor, int roomId): void` | B sở hữu xóa tin dùng chung. Actor do controller lấy từ session, Admin dùng cùng `delete`. `RoomUpload` đề xuất clientFileName, size, InputStream; quyền đóng stream thuộc Servlet. |
 | PLANNED | `AdminRoomBO.approve(int roomId, int revision)`, `reject(int roomId, int revision, String reason)` | C kiểm tra role trước khi gọi. Dùng điều kiện revision đã xem. Đề xuất lỗi nghiệp vụ có status 400/403/404/409 cùng thông báo an toàn khi có caller thật. |
 
-Các Bean sau đã có implementation trong `vn.trofinder.model.bean`. Getter/setter theo tên trường camelCase, boolean dùng `isX/setX`. `PageResult(List<T>, int pageNo, int pageSize, long total)` dùng getter, sao chép danh sách và trả danh sách chỉ đọc. Service tìm kiếm và các caller tương lai vẫn là PLANNED.
+Các Bean sau đã có implementation trong `vn.trofinder.model.bean`. Getter/setter theo tên trường camelCase, boolean dùng `isX/setX`. `PageResult(List<T>, int pageNo, int pageSize, long total)` dùng getter, sao chép danh sách và trả danh sách chỉ đọc.
 
 | Bean | Trường và kiểu |
 |---|---|
@@ -85,14 +85,14 @@ Mọi path tương đối với context. Filter chạy **Encoding → Auth → C
 
 | Trạng thái / owner | Method và route | Tham số hợp đồng | Attribute và kết quả |
 |---|---|---|---|
-| IMPLEMENTED A | GET `/`, `/home` | — | Home JSP của UI Foundation V02. Các attribute dữ liệu phòng ở mục dưới là PLANNED. |
+| IMPLEMENTED A | GET `/`, `/home` | — | Danh mục thật và tối đa 6 phòng mới nhất. Giữ layout V02. |
 | IMPLEMENTED A | GET/POST `/login` | POST `email,password,csrfToken` | GET forward login JSP; lỗi form 400 với `email,error`. POST hợp lệ 303 tới `/user/account` hay `/admin/dashboard`. Đọc/xóa `flashSuccess` nếu có. |
 | IMPLEMENTED A | GET/POST `/register` | POST `fullName,email,phone,password,confirmation,csrfToken` | Lỗi form 400 với `fullName,email,phone,fieldErrors`; thành công 303 login và `flashSuccess`. GET login/register khi đã đăng nhập chuyển về khu vực tương ứng. |
 | IMPLEMENTED A | POST `/logout` | `csrfToken` | 303 tới home. GET khi có phiên hợp lệ trả 405. |
 | IMPLEMENTED A | GET `/user/account` | — | `AccountCheckServlet` mở trang User. Chỉ USER ở `/user/*`. |
 | IMPLEMENTED C · placeholder | GET `/admin/dashboard` | — | Mapping duy nhất ở `controller.admin.DashboardServlet`, chỉ ADMIN. C phát triển ngay tại Servlet này, giữ mapping và HTML contract. JSP thử role dùng chung do A giữ. |
-| PLANNED A | GET `/rooms` | `keyword,areaId,minPrice,maxPrice,minArea,maxArea,amenityId` lặp, `sort,page,includeRented` | Forward tới `public/rooms.jsp`. Xem attribute ở mục dưới. |
-| PLANNED A | GET `/room` | `id` | Forward tới `public/room-detail.jsp`. ID không hợp lệ trả 400. Tin thiếu hoặc không công khai trả 404. |
+| IMPLEMENTED A | GET `/rooms` | `keyword,areaId,minPrice,maxPrice,minArea,maxArea,amenityId` lặp, `sort,page,includeRented` | Forward tới `public/rooms.jsp`. Xem attribute ở mục dưới. |
+| IMPLEMENTED A | GET `/room` | `id` | Forward tới `public/room-detail.jsp`. ID không hợp lệ trả 400. Tin thiếu hoặc không công khai trả 404. |
 | PLANNED B | GET `/media` | `id` ảnh | Stream hoặc 404 theo quy tắc ảnh. |
 | PLANNED B | GET/POST `/user/profile` | POST `fullName,phone,currentPassword,newPassword,confirmation` và token | `profile,fieldErrors`, POST hợp lệ 303 về profile. Đổi mật khẩu cần mật khẩu hiện tại. |
 | PLANNED B | GET `/user/rooms`; GET/POST `/user/rooms/create`, `/user/rooms/edit` | GET edit có query `id`. POST edit có `id,contentRevision` trong body. Form `title,description,areaId,price,areaM2,address,contactPhone,amenityId` lặp, `images` lặp, token | List có `rooms: List<ManagedRoomRowBean>`; form có `room,fieldErrors,areas,amenities,images,selectedAmenityIds`; thành công 303 về danh sách. |
@@ -108,7 +108,7 @@ Các POST PLANNED dùng `fieldErrors` khi forward lỗi form. Redirect có thể
 
 B nhận mã cố định `returnTo=home|search|detail|favorites` trong body. Server dựng URL tương đối context cho `/home`, `/rooms`, `/room?id=<roomId>` hoặc `/user/favorites`. `detail` dùng `roomId` đã validate. `search` giữ bộ lọc, sort và page hợp lệ theo contract Search, mã hóa từng giá trị. Thiếu mã đích, sai mã, sai tham số đích, URL ngoài hoặc dạng `//…` đều fallback `/user/favorites`. Route chỉ nhận mã đích. Kết quả toggle và kiểm CSRF/ownership giữ nguyên.
 
-### Request attributes công khai · PLANNED
+### Request attributes công khai · IMPLEMENTED
 
 | Route | Attributes riêng |
 |---|---|
@@ -117,8 +117,12 @@ B nhận mã cố định `returnTo=home|search|detail|favorites` trong body. Se
 | GET `/room?id=…` | `room: RoomBean` bản chiếu công khai với `contactPhone` luôn null, `areaName: String`, `ownerName: String` từ `users.full_name`, `images: List<RoomImageBean>` với `fileName` luôn null, `amenities: List<AmenityBean>`, `contactPhoneDisplay: String` có thể null, `showFullContactPhone: boolean`. |
 
 - Cả ba view nhận `requestScope.loggedUser` do AuthFilter cung cấp và `favoriteRoomIds: Set<Integer>`. Dùng set rỗng khi không có User ACTIVE hoặc Favorite chưa tích hợp. Chỉ đưa `csrfToken` lên request khi có form Favorite cho User ACTIVE. Danh sách, album và set rỗng được truyền dưới dạng collection rỗng. JSP render empty state theo dữ liệu thật.
-- Search mặc định `sort=newest`, `page=1`, 9 card mỗi trang, `includeRented=false`. Checkbox dùng `includeRented=true` khi chọn. Lọc đủ tất cả `amenityId` đã chọn, bỏ ID lặp. LIKE trên title/address dùng bind và escape wildcard cho tìm theo chuỗi literal. Query count và list dùng cùng bộ lọc. Giữ filter khi chuyển trang. Tham số số sai định dạng, sort ngoài whitelist và khoảng có min lớn hơn max trả 400.
-- Số liên hệ lấy từ `rooms.contact_phone`. Trên trang công khai chỉ role USER đang ACTIVE có `showFullContactPhone=true` khi số hợp lệ. Guest và Admin ở trang công khai nhận tối đa 3 chữ số đầu và `****`. Số thiếu hoặc sai định dạng trả `contactPhoneDisplay=null` và cờ false. Server che trước khi tạo request attributes và response, kể cả khi nội dung người đăng lặp nguyên số hoặc biến thể có khoảng trắng, dấu phân cách phổ biến và dạng +84/0 tương đương. Quy tắc nhận diện số liên hệ đã lưu và các biến thể đã định nghĩa. Số khác hoặc cách viết tự do có thể không được nhận diện. Số đầy đủ chỉ dùng cho hiển thị, `tel:` hoặc sao chép khi cờ là true. Card không mang trường số liên hệ. Với Guest và Admin, không đưa số gốc vào markup, hidden input, URL, script hoặc dữ liệu nhúng.
+- Search mặc định `sort=newest`, `page=1`, 9 card mỗi trang, `includeRented=false`. Checkbox dùng `includeRented=true` khi chọn. Lọc đủ tất cả `amenityId` đã chọn, bỏ ID lặp. LIKE trên title/address dùng bind và escape wildcard cho tìm theo chuỗi literal. Query count và list dùng cùng bộ lọc. Giữ filter khi chuyển trang. Keyword tối đa 255 ký tự. ID/page là số nguyên dương, giá là số nguyên không âm, diện tích từ 0 đến 9999.9 với tối đa một chữ số lẻ. Filter tùy chọn `areaId,minPrice,maxPrice,minArea,maxArea` có thể để trống. `includeRented` chỉ nhận `true` hoặc `false`. Giá trị sai, sort ngoài whitelist, scalar lặp và khoảng có min lớn hơn max trả 400. Trang vượt kết quả trả 200, `items` rỗng và `total` giữ nguyên.
+- Số liên hệ lấy từ `rooms.contact_phone`. Trên trang công khai chỉ role USER đang ACTIVE có `showFullContactPhone=true` khi số hợp lệ. Guest và Admin ở trang công khai nhận tối đa 3 chữ số đầu và `****`. Số thiếu hoặc sai định dạng trả `contactPhoneDisplay=null` và cờ false. Server che trước khi tạo request attributes và response, kể cả khi nội dung người đăng lặp nguyên số hoặc biến thể có khoảng trắng, dấu phân cách phổ biến và dạng +84/0 tương đương. Quy tắc nhận diện số liên hệ đã lưu và các biến thể đã định nghĩa. Số khác hoặc cách viết tự do có thể không được nhận diện. Số đầy đủ chỉ dùng cho hiển thị, `tel:` hoặc sao chép khi cờ là true. Detail trả `Cache-Control: private, no-store`. Card không mang trường số liên hệ. Tiêu đề, địa chỉ, mô tả, tên khu vực và tên chủ tin trong bản chiếu được che số liên hệ đã lưu; số đầy đủ nếu có chỉ lấy từ `contactPhoneDisplay` theo cờ quyền. Với Guest và Admin, không đưa số gốc vào markup, hidden input, URL, script hoặc dữ liệu nhúng.
+
+### Từ khóa với dữ liệu cũ · TASK-007-F
+
+Search loại số liên hệ đã lưu và các biến thể theo contract khỏi tiêu đề/địa chỉ ngay trong biểu thức SQL trước khi so khớp từ khóa. Cả count và list dùng cùng biểu thức. Search giữ phần tên đường và số nhà không trùng số liên hệ, áp dụng cùng quy tắc cho mọi role. Số bị loại không còn khớp dù truy vấn chỉ dùng một đoạn của số trong lần lặp đó. Dữ liệu gốc được giữ nguyên. Hình thức ngoài các biến thể đã nêu và số khác trong nội dung nằm ngoài phạm vi xử lý.
 
 ### Dashboard và dữ liệu quản trị · PLANNED
 

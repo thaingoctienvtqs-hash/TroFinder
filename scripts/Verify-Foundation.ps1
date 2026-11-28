@@ -1,6 +1,7 @@
 param(
     [Parameter(Mandatory = $true)][string]$TomcatHome,
-    [Parameter(Mandatory = $true)][string]$MariaDbBin
+    [Parameter(Mandatory = $true)][string]$MariaDbBin,
+    [switch]$ModuleA
 )
 
 $ErrorActionPreference = 'Stop'
@@ -191,6 +192,15 @@ db.password=$appPassword
     $qaSource = Join-Path $root 'qa\TASK-001\FoundationCheck.java'
     & $java '-Dfile.encoding=UTF-8' -cp "$root\target\classes;$driver" $qaSource 'http://127.0.0.1:18081/trofinder'
     if ($LASTEXITCODE -ne 0) { throw 'Foundation checks failed.' }
+
+    if ($ModuleA) {
+        $fixture = Join-Path $root 'qa\TASK-007\fixture.sql'
+        Get-Content -Raw -Encoding UTF8 -LiteralPath $fixture | & $mysql @mysqlOptions trofinder
+        if ($LASTEXITCODE -ne 0) { throw 'Module A fixture import failed on the isolated database.' }
+        $qaSource = Join-Path $root 'qa\TASK-007\PublicRoomCheck.java'
+        & $java '-Dfile.encoding=UTF-8' -cp "$root\target\classes;$driver" $qaSource 'http://127.0.0.1:18081/trofinder'
+        if ($LASTEXITCODE -ne 0) { throw 'Module A checks failed.' }
+    }
 
     $tomcatError = [string](Get-Content -LiteralPath "$run\tomcat-stderr.log" -Raw)
     $tomcatOutput = [string](Get-Content -LiteralPath "$run\tomcat-stdout.log" -Raw)
