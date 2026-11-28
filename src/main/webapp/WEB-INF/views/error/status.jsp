@@ -43,7 +43,7 @@
                 </c:when>
                 <c:when test="${errorStatus == 409}">
                     <p class="tf-text-muted">
-                        Thông tin tin đăng đã được cập nhật trước đó (xung đột phiên bản). Vui lòng tải lại danh sách tin để làm mới dữ liệu.
+                        Thông tin tin đăng đã thay đổi trong lúc bạn thao tác. Vui lòng tải lại danh sách tin để cập nhật dữ liệu mới nhất.
                     </p>
                 </c:when>
                 <c:otherwise>

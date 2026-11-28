@@ -1,6 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<c:set var="pageTitle" value="Khu vực ${requestScope.accountArea} | TroFinder" scope="request"/>
+<c:set var="pageTitle" value="${requestScope.loggedUser.role == 'ADMIN' ? 'Quản trị hệ thống' : 'Khu vực cá nhân'} | TroFinder" scope="request"/>
 <!doctype html>
 <html lang="vi">
 <head>

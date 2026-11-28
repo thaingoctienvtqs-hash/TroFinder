@@ -23,10 +23,10 @@
                 <c:choose>
                     <c:when test="${requestScope.loggedUser.role == 'USER'}">
                         <span class="tf-nav__user" title="<c:out value='${requestScope.loggedUser.fullName}'/>">
-                            <span class="tf-badge tf-badge--primary">USER</span>
+                            <span class="tf-badge tf-badge--primary">Thành viên</span>
                             <span class="tf-nav__user-name"><c:out value="${requestScope.loggedUser.fullName}"/></span>
                         </span>
-                        <a href="<c:url value='/user/account'/>" class="tf-btn tf-btn--primary tf-btn--sm">Khu vực User</a>
+                        <a href="<c:url value='/user/account'/>" class="tf-btn tf-btn--primary tf-btn--sm">Khu vực cá nhân</a>
                     </c:when>
                     <c:when test="${requestScope.loggedUser.role == 'ADMIN'}">
                         <span class="tf-nav__user" title="<c:out value='${requestScope.loggedUser.fullName}'/>">

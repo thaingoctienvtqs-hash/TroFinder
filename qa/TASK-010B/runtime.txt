@@ -1,8 +1,8 @@
-﻿TASK-010B · 2026-11-28 (UTC+07:00)
+﻿TASK-010B-F · 2026-11-28 (UTC+07:00)
 Java 17 · Maven 3.9.16 · Tomcat 10.1.61 · MariaDB 10.4.32
 Maven clean verify: BUILD SUCCESS, 8 PASS, 0 FAIL, 0 SKIP (WAR verified absent QA classes/secrets).
-JS syntax checks (common.js, public.js, user-workspace.js): exit 0.
-Chrome CDP E2E & No-JS verification (with real synthetic PNG/JPEG fixtures & missing /media 404): PASS, 0 console/page errors, 0 overflow (360..1440px).
+JS syntax checks (common.js, public.js, user-workspace.js, cdp.mjs, verify-e2e.mjs): exit 0.
+Chrome CDP E2E & No-JS verification (including F01-F04 upload fallback, gallery no-JS links, Vietnamese UX labels, 409, missing /media 404, 360..1440px): PASS, 0 console/page errors, 0 overflow.
 Verify-Foundation.ps1 -ModuleB -PublicFavorite enabled: exit 0 · 95 PASS lines.
 Verify-Foundation.ps1 -SharedMedia outside: exit 0 · 44 PASS lines.
 Verify-Foundation.ps1 -SharedMedia webroot: exit 0 · 41 PASS lines.

@@ -19,7 +19,7 @@
             Về danh sách tin
         </a>
         <c:if test="${edit}">
-            <span class="tf-badge tf-badge--neutral">Mã tin #<c:out value="${room.id}"/> · Phiên bản <c:out value="${room.contentRevision}"/></span>
+            <span class="tf-badge tf-badge--neutral">Mã tin #<c:out value="${room.id}"/></span>
         </c:if>
     </div>
 
@@ -202,7 +202,7 @@
             <div class="tf-upload-drop" data-tf-upload-zone data-existing-count="${existingImageCount}">
                 <div class="tf-upload-drop__head">
                     <div>
-                        <label class="tf-label" for="room-images-input">Chọn hoặc kéo thả ảnh phòng vào đây</label>
+                        <label class="tf-label" for="room-images-input" data-tf-upload-label>Chọn hoặc kéo thả ảnh phòng vào đây</label>
                         <p class="tf-help" data-tf-upload-count>
                             Có thể tải thêm tối đa <c:out value="${5 - existingImageCount}"/> ảnh định dạng JPG hoặc PNG (≤ 5 MB/ảnh).
                         </p>
@@ -210,7 +210,7 @@
                 </div>
 
                 <div data-tf-upload-drop>
-                    <input id="room-images-input" class="tf-input" name="images" type="file" accept="image/jpeg,image/png" multiple>
+                    <input id="room-images-input" class="tf-input tf-upload-input" name="images" type="file" accept="image/jpeg,image/png" multiple>
                 </div>
 
                 <p class="tf-upload-feedback" data-tf-upload-feedback role="status" hidden></p>
@@ -235,7 +235,7 @@
                 <div>
                     <h3 class="tf-room-form-section__title">Ảnh hiện có (<c:out value="${existingImageCount}"/> / 5)</h3>
                     <p class="tf-room-form-section__hint">
-                        Thao tác đặt ảnh bìa hoặc xóa ảnh sẽ cập nhật ngay và tăng phiên bản tin đăng. Nếu bạn vừa sửa nội dung ở trên, hãy lưu tin trước khi đổi ảnh.
+                        Thao tác đặt ảnh bìa hoặc xóa ảnh sẽ cập nhật trực tiếp ảnh của tin đăng. Nếu bạn vừa sửa nội dung ở trên, hãy lưu tin trước khi đổi ảnh.
                     </p>
                 </div>
             </div>

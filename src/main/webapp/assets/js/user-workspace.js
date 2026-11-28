@@ -114,6 +114,7 @@
 
     var input = zone.querySelector("#room-images-input");
     var dropArea = zone.querySelector("[data-tf-upload-drop]");
+    var labelEl = zone.querySelector("[data-tf-upload-label]");
     var previewsEl = zone.querySelector("[data-tf-upload-previews]");
     var feedbackEl = zone.querySelector("[data-tf-upload-feedback]");
     var countEl = zone.querySelector("[data-tf-upload-count]");
@@ -126,7 +127,25 @@
       existingCount = 0;
     }
     var maxRemaining = Math.max(0, MAX_IMAGES_PER_ROOM - existingCount);
-    var supportsDataTransfer = typeof DataTransfer === "function";
+
+    function probeInputFilesWritable() {
+      if (typeof DataTransfer !== "function") {
+        return false;
+      }
+      try {
+        var existingNative = Array.prototype.slice.call(input.files || []);
+        var probe = new DataTransfer();
+        existingNative.forEach(function (file) {
+          probe.items.add(file);
+        });
+        input.files = probe.files;
+        return !!input.files && input.files.length === existingNative.length;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    var canSyncInput = probeInputFilesWritable();
     var queuedFiles = [];
     var activeUrls = [];
 
@@ -157,9 +176,24 @@
       feedbackEl.textContent = messages.join(" ");
     }
 
+    function applyNativeFallbackUI() {
+      canSyncInput = false;
+      zone.classList.add("is-native-fallback");
+      if (dropArea) {
+        dropArea.classList.remove("is-dragover");
+      }
+      if (labelEl) {
+        labelEl.textContent = "Ch\u1ECDn \u1EA3nh ph\u00F2ng t\u1EEB m\u00E1y t\u00EDnh (t\u1ED1i \u0111a " + String(maxRemaining) + " \u1EA3nh JPG/PNG)";
+      }
+    }
+
+    if (!canSyncInput) {
+      applyNativeFallbackUI();
+    }
+
     function syncInputFiles() {
-      if (!supportsDataTransfer) {
-        return;
+      if (!canSyncInput) {
+        return false;
       }
       try {
         var dt = new DataTransfer();
@@ -167,8 +201,14 @@
           dt.items.add(file);
         });
         input.files = dt.files;
-      } catch (e) {
-        // Fallback silently if browser disallows assigning input.files.
+        if (!input.files || input.files.length !== queuedFiles.length) {
+          applyNativeFallbackUI();
+          return false;
+        }
+        return true;
+      } catch (err) {
+        applyNativeFallbackUI();
+        return false;
       }
     }
 
@@ -187,17 +227,24 @@
 
       previewsEl.hidden = false;
       queuedFiles.forEach(function (file, index) {
-        var url = URL.createObjectURL(file);
-        activeUrls.push(url);
-
         var card = document.createElement("div");
         card.className = "tf-upload-preview-card";
         card.setAttribute("data-tf-upload-preview-item", "");
 
-        var thumb = document.createElement("img");
-        thumb.className = "tf-upload-preview-card__img";
-        thumb.src = url;
-        thumb.alt = file.name || ("\u1EA2nh m\u1EDBi #" + String(index + 1));
+        if (isAcceptedImageFile(file)) {
+          var url = URL.createObjectURL(file);
+          activeUrls.push(url);
+          var thumb = document.createElement("img");
+          thumb.className = "tf-upload-preview-card__img";
+          thumb.src = url;
+          thumb.alt = file.name || ("\u1EA2nh m\u1EDBi #" + String(index + 1));
+          card.appendChild(thumb);
+        } else {
+          var invalidThumb = document.createElement("div");
+          invalidThumb.className = "tf-upload-preview-card__file-fallback";
+          invalidThumb.textContent = "Kh\u00F4ng ph\u1EA3i JPG/PNG";
+          card.appendChild(invalidThumb);
+        }
 
         var meta = document.createElement("div");
         meta.className = "tf-upload-preview-card__meta";
@@ -212,10 +259,9 @@
 
         meta.appendChild(nameSpan);
         meta.appendChild(sizeSpan);
-        card.appendChild(thumb);
         card.appendChild(meta);
 
-        if (supportsDataTransfer) {
+        if (canSyncInput) {
           var removeBtn = document.createElement("button");
           removeBtn.type = "button";
           removeBtn.className = "tf-btn tf-btn--ghost tf-btn--sm tf-upload-preview-card__remove";
@@ -223,7 +269,12 @@
           removeBtn.setAttribute("aria-label", "B\u1ECF ch\u1ECDn \u1EA3nh " + (file.name || String(index + 1)));
           removeBtn.addEventListener("click", function () {
             queuedFiles.splice(index, 1);
-            syncInputFiles();
+            if (!syncInputFiles()) {
+              queuedFiles = Array.prototype.slice.call(input.files || []);
+              renderPreviews();
+              setFeedback(["Tr\u00ECnh duy\u1EC7t kh\u00F4ng h\u1ED7 tr\u1EE3 x\u00F3a ri\u00EAng t\u1EEBng \u1EA3nh. H\u00E3y ch\u1ECDn l\u1EA1i \u1EA3nh b\u1EB1ng khung ch\u1ECDn t\u1EC7p; danh s\u00E1ch xem tr\u01B0\u1EDBc \u0111ang kh\u1EDBp v\u1EDBi s\u1ED1 t\u1EC7p s\u1EBD g\u1EEDi."], true);
+              return;
+            }
             renderPreviews();
             if (!queuedFiles.length) {
               setFeedback([], false);
@@ -236,25 +287,48 @@
       });
     }
 
-    function addCandidates(fileList, replaceWhenNoDataTransfer) {
+    function validateFileList(files) {
+      var errors = [];
+      if (files.length > maxRemaining) {
+        errors.push("Ch\u1EC9 c\u00F3 th\u1EC3 t\u1EA3i th\u00EAm t\u1ED1i \u0111a " + String(maxRemaining) + " \u1EA3nh (t\u1ED5ng 5 \u1EA3nh/tin).");
+      }
+      files.forEach(function (file) {
+        if (!isAcceptedImageFile(file)) {
+          errors.push("T\u1EC7p \"" + file.name + "\" kh\u00F4ng \u0111\u00FAng \u0111\u1ECBnh d\u1EA1ng JPG ho\u1EB7c PNG.");
+        } else if (file.size <= 0 || file.size > MAX_IMAGE_BYTES) {
+          errors.push("T\u1EC7p \"" + file.name + "\" c\u00F3 dung l\u01B0\u1EE3ng " + formatBytes(file.size) + " (t\u1ED1i \u0111a 5 MB).");
+        }
+      });
+      return errors;
+    }
+
+    function addCandidates(fileList) {
       var incoming = Array.prototype.slice.call(fileList || []);
       if (!incoming.length) {
         return;
       }
-      var errors = [];
 
-      if (maxRemaining <= 0) {
-        setFeedback(["Tin \u0111\u0103ng \u0111\u00E3 c\u00F3 \u0111\u1EE7 5 \u1EA3nh. H\u00E3y x\u00F3a b\u1EDBt \u1EA3nh hi\u1EC7n c\u00F3 n\u1EBFu mu\u1ED1n t\u1EA3i \u1EA3nh m\u1EDBi."], true);
-        if (supportsDataTransfer) {
-          queuedFiles = [];
-          syncInputFiles();
-          renderPreviews();
+      if (!canSyncInput) {
+        queuedFiles = Array.prototype.slice.call(input.files || []);
+        renderPreviews();
+        var nativeErrors = validateFileList(queuedFiles);
+        if (nativeErrors.length) {
+          nativeErrors.push("Danh s\u00E1ch xem tr\u01B0\u1EDBc \u0111ang hi\u1EC3n th\u1ECB \u0111\u00FAng c\u00E1c t\u1EC7p trong khung ch\u1ECDn t\u1EC7p. Vui l\u00F2ng ch\u1ECDn l\u1EA1i \u0111\u00FAng \u1EA3nh h\u1EE3p l\u1EC7 tr\u01B0\u1EDBc khi g\u1EEDi.");
+          setFeedback(nativeErrors, true);
+        } else {
+          setFeedback(["Tr\u00ECnh duy\u1EC7t \u0111ang d\u00F9ng ch\u1EBF \u0111\u1ED9 ch\u1ECDn t\u1EC7p m\u1EB7c \u0111\u1ECBnh; danh s\u00E1ch xem tr\u01B0\u1EDBc kh\u1EDBp v\u1EDBi s\u1ED1 \u1EA3nh s\u1EBD t\u1EA3i l\u00EAn."], false);
         }
         return;
       }
 
-      if (!supportsDataTransfer || replaceWhenNoDataTransfer) {
+      var errors = [];
+      if (maxRemaining <= 0) {
         queuedFiles = [];
+        syncInputFiles();
+        queuedFiles = Array.prototype.slice.call(input.files || []);
+        renderPreviews();
+        setFeedback(["Tin \u0111\u0103ng \u0111\u00E3 c\u00F3 \u0111\u1EE7 5 \u1EA3nh. H\u00E3y x\u00F3a b\u1EDBt \u1EA3nh hi\u1EC7n c\u00F3 n\u1EBFu mu\u1ED1n t\u1EA3i \u1EA3nh m\u1EDBi."], true);
+        return;
       }
 
       incoming.forEach(function (file) {
@@ -277,18 +351,29 @@
         queuedFiles.push(file);
       });
 
-      syncInputFiles();
+      if (!syncInputFiles()) {
+        queuedFiles = Array.prototype.slice.call(input.files || []);
+        renderPreviews();
+        var fallbackErrors = validateFileList(queuedFiles);
+        fallbackErrors.unshift("Tr\u00ECnh duy\u1EC7t kh\u00F4ng h\u1ED7 tr\u1EE3 \u0111\u1ED3ng b\u1ED9 danh s\u00E1ch k\u00E9o-th\u1EA3/x\u00F3a t\u1EEBng t\u1EC7p; danh s\u00E1ch xem tr\u01B0\u1EDBc \u0111\u00E3 \u0111\u01B0\u1EE3c c\u1EADp nh\u1EADt theo \u0111\u00FAng khung ch\u1ECDn t\u1EC7p g\u1ED1c.");
+        setFeedback(fallbackErrors, true);
+        return;
+      }
+
       renderPreviews();
       setFeedback(errors, errors.length > 0);
     }
 
     input.addEventListener("change", function () {
-      addCandidates(input.files, !supportsDataTransfer);
+      addCandidates(input.files);
     });
 
-    if (dropArea) {
+    if (dropArea && canSyncInput) {
       ["dragenter", "dragover"].forEach(function (type) {
         dropArea.addEventListener(type, function (event) {
+          if (!canSyncInput) {
+            return;
+          }
           event.preventDefault();
           event.stopPropagation();
           dropArea.classList.add("is-dragover");
@@ -304,8 +389,11 @@
       });
 
       dropArea.addEventListener("drop", function (event) {
+        if (!canSyncInput) {
+          return;
+        }
         if (event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files.length) {
-          addCandidates(event.dataTransfer.files, false);
+          addCandidates(event.dataTransfer.files);
         }
       });
     }

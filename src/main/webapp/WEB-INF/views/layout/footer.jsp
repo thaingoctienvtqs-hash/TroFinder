@@ -17,7 +17,7 @@
                     <li><a href="<c:url value='/home'/>">Trang chủ</a></li>
                     <c:choose>
                         <c:when test="${requestScope.loggedUser.role == 'USER'}">
-                            <li><a href="<c:url value='/user/account'/>">Khu vực User</a></li>
+                            <li><a href="<c:url value='/user/account'/>">Khu vực cá nhân</a></li>
                         </c:when>
                         <c:when test="${requestScope.loggedUser.role == 'ADMIN'}">
                             <li><a href="<c:url value='/admin/dashboard'/>">Khu vực Admin</a></li>

@@ -101,10 +101,15 @@
                                     <span class="tf-badge tf-badge--neutral"><c:out value="${imageCount}"/> ảnh đính kèm</span>
                                 </div>
 
-                                <img class="tf-pub-gallery__main-img tf-media-img"
-                                     src="${mainImageUrl}"
-                                     alt="Ảnh ${mainImageIndex + 1} của <c:out value='${room.title}'/>"
-                                     data-tf-gallery-main data-tf-media-img>
+                                <a href="${mainImageUrl}"
+                                   class="tf-pub-gallery__main-link"
+                                   data-tf-gallery-main-link
+                                   aria-label="Mở ảnh chính <c:out value='${room.title}'/>">
+                                    <img class="tf-pub-gallery__main-img tf-media-img"
+                                         src="${mainImageUrl}"
+                                         alt="Ảnh ${mainImageIndex + 1} của <c:out value='${room.title}'/>"
+                                         data-tf-gallery-main data-tf-media-img>
+                                </a>
 
                                 <div class="tf-pub-gallery__fallback-panel" aria-hidden="true">
                                     <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -116,19 +121,19 @@
                                 </div>
 
                                 <c:if test="${imageCount > 1}">
-                                    <button type="button" class="tf-gallery-nav tf-gallery-nav--prev" data-tf-gallery-prev aria-label="Ảnh trước">
+                                    <button type="button" class="tf-gallery-nav tf-gallery-nav--prev tf-gallery-js-only" data-tf-gallery-prev aria-label="Ảnh trước">
                                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                                             <path d="M15 18l-6-6 6-6"></path>
                                         </svg>
                                     </button>
-                                    <button type="button" class="tf-gallery-nav tf-gallery-nav--next" data-tf-gallery-next aria-label="Ảnh tiếp theo">
+                                    <button type="button" class="tf-gallery-nav tf-gallery-nav--next tf-gallery-js-only" data-tf-gallery-next aria-label="Ảnh tiếp theo">
                                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                                             <path d="M9 18l6-6-6-6"></path>
                                         </svg>
                                     </button>
                                 </c:if>
 
-                                <div class="tf-gallery-stage-footer">
+                                <div class="tf-gallery-stage-footer tf-gallery-js-only">
                                     <span class="tf-gallery-counter" data-tf-gallery-counter><c:out value="${mainImageIndex + 1}"/> / <c:out value="${imageCount}"/></span>
                                     <button type="button" class="tf-gallery-zoom-btn" data-tf-gallery-zoom aria-label="Xem ảnh kích thước lớn">
                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -146,24 +151,23 @@
                                     </c:url>
                                     <c:set var="thumbAlt">Ảnh <c:out value="${st.count}"/> của <c:out value="${room.title}"/></c:set>
                                     <c:set var="thumbCaption">Ảnh <c:out value="${st.count}"/> / <c:out value="${imageCount}"/><c:if test="${img.cover}"> · Ảnh chính</c:if></c:set>
-                                    <button type="button"
-                                            class="tf-gallery-thumb-btn tf-media-frame ${img.id == mainImage.id ? 'is-active' : ''}"
-                                            data-tf-gallery-thumb
-                                            data-tf-media-frame
-                                            data-index="${st.index}"
-                                            data-src="${thumbUrl}"
-                                            data-alt="${thumbAlt}"
-                                            data-caption="${thumbCaption}"
-                                            data-cover="${img.cover ? 'true' : 'false'}"
-                                            aria-label="Chọn <c:out value='${thumbCaption}'/>"
-                                            aria-pressed="${img.id == mainImage.id ? 'true' : 'false'}"
-                                            <c:if test="${img.id == mainImage.id}">aria-current="true"</c:if>>
-                                        <img class="tf-media-img" src="${thumbUrl}" alt="" loading="lazy" data-tf-media-img>
+                                    <a href="${thumbUrl}"
+                                       class="tf-gallery-thumb-btn tf-media-frame ${img.id == mainImage.id ? 'is-active' : ''}"
+                                       data-tf-gallery-thumb
+                                       data-tf-media-frame
+                                       data-index="${st.index}"
+                                       data-src="${thumbUrl}"
+                                       data-alt="${thumbAlt}"
+                                       data-caption="${thumbCaption}"
+                                       data-cover="${img.cover ? 'true' : 'false'}"
+                                       aria-label="Xem <c:out value='${thumbCaption}'/>"
+                                       <c:if test="${img.id == mainImage.id}">aria-current="true"</c:if>>
+                                        <img class="tf-media-img" src="${thumbUrl}" alt="<c:out value='${thumbAlt}'/>" loading="lazy" data-tf-media-img>
                                         <span class="tf-gallery-thumb-btn__fallback">Ảnh #<c:out value="${st.count}"/></span>
                                         <c:if test="${img.cover}">
                                             <span class="tf-gallery-thumb-btn__tag">Chính</span>
                                         </c:if>
-                                    </button>
+                                    </a>
                                 </c:forEach>
                             </div>
                         </c:otherwise>

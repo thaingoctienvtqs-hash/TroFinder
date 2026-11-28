@@ -1,7 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <div class="tf-sidebar-backdrop" data-tf-sidebar-backdrop aria-hidden="true"></div>
-<aside id="tf-workspace-sidebar" class="tf-sidebar tf-sidebar--user" aria-label="Menu tài khoản User">
+<aside id="tf-workspace-sidebar" class="tf-sidebar tf-sidebar--user" aria-label="Menu tài khoản thành viên">
     <div class="tf-sidebar__head">
         <a href="<c:url value='/home'/>" class="tf-brand" aria-label="TroFinder Trang chủ">
             <jsp:include page="/WEB-INF/views/layout/brand-logo.jsp"/>

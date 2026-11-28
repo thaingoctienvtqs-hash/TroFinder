@@ -34,12 +34,16 @@
         </div>
         <div class="tf-kv-item">
             <div class="tf-kv-item__label">Vai trò</div>
-            <div class="tf-kv-item__value"><c:out value="${requestScope.loggedUser.role}"/></div>
+            <div class="tf-kv-item__value">
+                <c:out value="${requestScope.loggedUser.role == 'USER' ? 'Thành viên' : requestScope.loggedUser.role}"/>
+            </div>
         </div>
         <div class="tf-kv-item">
             <div class="tf-kv-item__label">Trạng thái tài khoản</div>
             <div class="tf-kv-item__value">
-                <span class="tf-badge tf-badge--success"><c:out value="${requestScope.loggedUser.status}"/></span>
+                <span class="tf-badge tf-badge--success">
+                    <c:out value="${requestScope.loggedUser.status == 'ACTIVE' ? 'Đang hoạt động' : requestScope.loggedUser.status}"/>
+                </span>
             </div>
         </div>
     </div>

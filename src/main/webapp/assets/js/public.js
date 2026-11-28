@@ -348,6 +348,7 @@
     }
 
     var stageFrame = gallery.querySelector("[data-tf-gallery-stage]");
+    var mainLink = gallery.querySelector("[data-tf-gallery-main-link]");
     var mainImg = gallery.querySelector("[data-tf-gallery-main]");
     var thumbs = Array.prototype.slice.call(gallery.querySelectorAll("[data-tf-gallery-thumb]"));
     var prevBtn = gallery.querySelector("[data-tf-gallery-prev]");
@@ -368,6 +369,8 @@
     if (!thumbs.length || !mainImg || !stageFrame) {
       return;
     }
+
+    gallery.classList.add("tf-pub-gallery-ready");
 
     var slides = thumbs.map(function (btn, idx) {
       return {
@@ -435,6 +438,9 @@
       var slide = slides[wrapped];
 
       syncMediaElement(mainImg, stageFrame, slide.src, slide.alt);
+      if (mainLink && slide.src) {
+        mainLink.setAttribute("href", slide.src);
+      }
 
       if (counterEl) {
         counterEl.textContent = String(wrapped + 1) + " / " + String(slides.length);
@@ -446,7 +452,6 @@
       thumbs.forEach(function (btn, idx) {
         var active = idx === wrapped;
         btn.classList.toggle("is-active", active);
-        btn.setAttribute("aria-pressed", active ? "true" : "false");
         if (active) {
           btn.setAttribute("aria-current", "true");
         } else {
@@ -492,7 +497,8 @@
     }
 
     thumbs.forEach(function (btn, idx) {
-      btn.addEventListener("click", function () {
+      btn.addEventListener("click", function (event) {
+        event.preventDefault();
         selectSlide(idx);
       });
       btn.addEventListener("keydown", function (event) {
@@ -525,9 +531,16 @@
         openLightbox(zoomBtn);
       });
     }
-    mainImg.addEventListener("click", function () {
-      openLightbox(zoomBtn || mainImg);
-    });
+    if (mainLink) {
+      mainLink.addEventListener("click", function (event) {
+        event.preventDefault();
+        openLightbox(zoomBtn || mainLink);
+      });
+    } else {
+      mainImg.addEventListener("click", function () {
+        openLightbox(zoomBtn || mainImg);
+      });
+    }
 
     if (lbImg && lbStage) {
       lbImg.addEventListener("error", function () {

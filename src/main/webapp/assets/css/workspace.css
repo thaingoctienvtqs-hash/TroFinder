@@ -843,6 +843,56 @@ a.tf-side-item:hover {
   background: var(--tf-primary-soft);
 }
 
+.tf-upload-drop.is-native-fallback {
+  border-style: solid;
+  border-color: var(--tf-border);
+}
+
+.tf-upload-input {
+  padding: 0.45rem 0.65rem;
+  min-height: auto;
+  background: var(--tf-surface);
+  border-style: dashed;
+  font-size: var(--tf-text-sm);
+  color: var(--tf-text-secondary);
+  cursor: pointer;
+}
+
+.tf-upload-input::file-selector-button {
+  margin-right: 0.75rem;
+  padding: 0.42rem 0.85rem;
+  border: 1px solid var(--tf-primary-border);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-primary-soft);
+  color: var(--tf-primary-hover);
+  font-weight: 600;
+  font-size: var(--tf-text-xs);
+  cursor: pointer;
+  transition: background-color var(--tf-transition-fast), border-color var(--tf-transition-fast), color var(--tf-transition-fast);
+}
+
+.tf-upload-input::file-selector-button:hover {
+  background: var(--tf-primary);
+  border-color: var(--tf-primary);
+  color: #FFFFFF;
+}
+
+.tf-upload-preview-card__file-fallback {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--tf-radius-sm);
+  border: 1px dashed var(--tf-danger-border);
+  background: var(--tf-danger-soft);
+  color: var(--tf-danger-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--tf-text-xs);
+  font-weight: 700;
+  padding: var(--tf-space-2);
+  text-align: center;
+}
+
 .tf-upload-drop__head {
   display: flex;
   flex-wrap: wrap;

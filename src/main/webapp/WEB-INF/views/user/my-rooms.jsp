@@ -84,10 +84,9 @@
                                                     </span>
                                                     · <fmt:formatNumber value="${room.areaM2}" type="number" groupingUsed="true" minFractionDigits="0" maxFractionDigits="2"/> m²
                                                 </span>
-                                                <span class="tf-ws-room-cell__specs">
-                                                    Phiên bản <c:out value="${room.contentRevision}"/>
-                                                    <c:if test="${not empty updatedDisplay}"> · Cập nhật <c:out value="${updatedDisplay}"/></c:if>
-                                                </span>
+                                                <c:if test="${not empty updatedDisplay}">
+                                                    <span class="tf-ws-room-cell__specs">Cập nhật <c:out value="${updatedDisplay}"/></span>
+                                                </c:if>
                                             </div>
                                         </div>
                                     </td>

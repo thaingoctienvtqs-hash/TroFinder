@@ -1346,6 +1346,22 @@ body.tf-pub-drawer-locked {
   max-height: 460px;
 }
 
+.tf-pub-gallery__stage--photo .tf-pub-gallery__main-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  z-index: 1;
+}
+
+.tf-pub-gallery:not(.tf-pub-gallery-ready) .tf-gallery-js-only {
+  display: none !important;
+}
+
+.tf-pub-gallery:not(.tf-pub-gallery-ready) .tf-pub-gallery__main-img {
+  cursor: pointer;
+}
+
 .tf-pub-gallery__stage--photo .tf-pub-gallery__main-img {
   position: relative;
   z-index: 1;
@@ -1473,6 +1489,7 @@ body.tf-pub-drawer-locked {
 }
 
 .tf-gallery-thumb-btn {
+  display: block;
   position: relative;
   padding: 0;
   aspect-ratio: 16 / 10;

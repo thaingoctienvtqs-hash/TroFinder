@@ -76,6 +76,7 @@ TroFinder/
 │   ├── README.md
 │   └── runtime.txt
 ├── qa/TASK-010B/
+│   ├── browser/                   # Script Chrome CDP có tham số độc lập máy để tái lập kiểm thử
 │   ├── README.md
 │   ├── build.txt
 │   ├── runtime.txt
