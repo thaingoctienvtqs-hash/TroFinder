@@ -17,6 +17,7 @@
         <nav id="tf-primary-nav" class="tf-nav" aria-label="Điều hướng chính">
             <div class="tf-nav__links">
                 <a href="<c:url value='/home'/>" class="tf-nav__link ${requestScope.activeNav == 'home' ? 'is-active' : ''}" <c:if test="${requestScope.activeNav == 'home'}">aria-current="page"</c:if>>Trang chủ</a>
+                <a href="<c:url value='/rooms'/>" class="tf-nav__link ${requestScope.activeNav == 'rooms' ? 'is-active' : ''}" <c:if test="${requestScope.activeNav == 'rooms'}">aria-current="page"</c:if>>Tìm phòng trọ</a>
             </div>
             <div class="tf-nav__actions">
                 <c:choose>

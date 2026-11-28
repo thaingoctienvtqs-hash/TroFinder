@@ -30,17 +30,17 @@
                 </ul>
             </div>
             <div>
-                <h2 class="tf-footer__heading">Phạm vi đồ án</h2>
+                <h2 class="tf-footer__heading">Hỗ trợ người thuê</h2>
                 <ul class="tf-footer__list">
-                    <li>Đề tài 14 · Website tìm kiếm nhà trọ</li>
-                    <li>Môn Công nghệ Web · ĐH Bách khoa Đà Nẵng</li>
-                    <li>Kiến trúc JSP–Servlet MVC · UI Foundation</li>
+                    <li><a href="<c:url value='/rooms'/>">Tìm phòng theo quận Đà Nẵng</a></li>
+                    <li><a href="<c:url value='/rooms?sort=price_asc'/>">Phòng giá tốt đang mở</a></li>
+                    <li>Khuyến nghị xem phòng trực tiếp trước khi đặt cọc</li>
                 </ul>
             </div>
         </div>
         <div class="tf-footer__bottom">
-            <span>TroFinder · Đà Nẵng</span>
-            <span>Giao diện nền tảng phục vụ phát triển song song A / B / C</span>
+            <span>TroFinder · Kênh tìm kiếm phòng trọ tại Đà Nẵng</span>
+            <span>Thông tin phòng trọ minh bạch · Cập nhật liên tục</span>
         </div>
     </div>
 </footer>
