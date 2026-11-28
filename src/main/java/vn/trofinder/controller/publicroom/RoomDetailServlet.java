@@ -11,7 +11,7 @@ import vn.trofinder.util.WebUtil;
 
 import java.io.IOException;
 import java.sql.SQLException;
-import java.util.Set;
+import java.util.List;
 
 @WebServlet("/room")
 public final class RoomDetailServlet extends HttpServlet {
@@ -44,11 +44,11 @@ public final class RoomDetailServlet extends HttpServlet {
             request.setAttribute("amenities", data.amenities());
             request.setAttribute("contactPhoneDisplay", data.contactPhoneDisplay());
             request.setAttribute("showFullContactPhone", data.showFullContactPhone());
+            PublicFavoriteView.prepare(request, List.of(data.room().getId()));
         } catch (SQLException error) {
             WebUtil.databaseError(response, error);
             return;
         }
-        request.setAttribute("favoriteRoomIds", Set.of());
         request.getRequestDispatcher("/WEB-INF/views/public/room-detail.jsp").forward(request, response);
     }
 }

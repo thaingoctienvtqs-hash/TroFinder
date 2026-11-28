@@ -70,6 +70,11 @@ TroFinder/
 │   ├── StorageRootCheck.java
 │   ├── shared.txt
 │   └── module-b.txt
+├── qa/TASK-010A/
+│   ├── FavoriteViewProbe.java   # Chỉ cài vào bản sao WAR để kiểm thử
+│   ├── PublicFavoriteCheck.java
+│   ├── README.md
+│   └── runtime.txt
 ├── scripts/
 │   └── Verify-Foundation.ps1
 └── src/
@@ -84,6 +89,7 @@ TroFinder/
     │   │   │   │   └── RegisterServlet.java
     │   │   │   ├── publicroom/
     │   │   │   │   ├── HomeServlet.java
+    │   │   │   │   ├── PublicFavoriteView.java
     │   │   │   │   ├── PublicRoomQuery.java
     │   │   │   │   ├── RoomDetailServlet.java
     │   │   │   │   └── RoomSearchServlet.java
