@@ -68,3 +68,16 @@ Lần deploy đầu thất bại ở form đăng ký vì JSP tắt session ngầ
 ## Clean Delivery Test
 
 **Bắt buộc trước khi nộp bài · NOT TESTED.** A lấy đúng gói dự kiến nộp hoặc checkout commit sẽ nộp vào thư mục mới trên môi trường sạch, ưu tiên máy của thành viên khác. Cài JDK 17, Maven, MariaDB và Tomcat từ nguồn riêng. Tạo DB local mới, nạp schema và seed, tạo tài khoản ứng dụng và config từ mẫu. Chạy `mvn -B -ntp clean verify`, deploy WAR và kiểm tra trang chủ, đăng ký, User/Admin, 403, LOCKED, logout, JDBC và tiếng Việt. Ghi commit hoặc SHA-256 gói, môi trường, lệnh thực thi và log đã lọc dữ liệu nhạy cảm. Chỉ ghi PASS khi chạy thành công toàn bộ trên bản sạch.
+
+## TASK-007 · Module A và điều kiện tích hợp
+
+| ID | Kiểm thử | Trạng thái tại checkpoint shared |
+|---|---|---|
+| A07-SH | API theo thứ tự đầu vào, bỏ ID thiếu/ẩn, gồm RENTED, batch ảnh/tiện nghi và cover fallback. | Chờ runtime TASK-007B |
+| A07-PHONE | Che số nguyên dạng và biến thể có dấu phân cách, +84/0 tương đương. Số khác hoặc cách viết tự do có thể không được nhận diện. | Unit test phần chuẩn hóa/che, chờ HTTP |
+| A07-UPLOAD | B thử form lớn nhất với 5 ảnh và toàn bộ tiện nghi trên Connector mặc định Tomcat 10.1.61. | PLANNED B |
+| A07-CLEAN | B kiểm dọn idempotent sau commit và đối chiếu thủ công có khoảng chờ. | PLANNED B |
+| A07-FAV | B kiểm POST/CSRF/303 cho bốn mã đích, giữ Search hợp lệ và fallback đích sai. | PLANNED B |
+| A07-ADMIN | C kiểm khóa ADMIN trả 403 và thống kê đủ 6 tháng, tháng trống là 0. | PLANNED C |
+
+Chạy Clean Delivery Test tại mốc tích hợp A/B/C và trên ZIP cuối cùng trước khi nộp.
