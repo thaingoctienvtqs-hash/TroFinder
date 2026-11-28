@@ -228,15 +228,10 @@ public final class MyRoomBO {
         }
     }
 
-    public RoomImageStore.LocalImage openImage(UserBean actor, int imageId, String deploymentRoot)
-            throws SQLException, IOException {
+    public RoomImageStore.LocalImage openImage(UserBean actor, int imageId) throws SQLException, IOException {
         try (var db = DBUtil.getConnection()) {
             String file = dao.readableImage(db, imageId, actor);
-            if (file == null) {
-                return null;
-            }
-            storage.requireOutside(deploymentRoot);
-            return storage.open(file);
+            return file == null ? null : storage.open(file);
         }
     }
 

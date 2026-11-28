@@ -39,8 +39,7 @@ public final class MediaServlet extends HttpServlet {
 
         RoomImageStore.LocalImage image;
         try {
-            image = rooms.openImage((UserBean) request.getAttribute(WebUtil.LOGGED_USER), imageId,
-                    getServletContext().getRealPath("/"));
+            image = rooms.openImage((UserBean) request.getAttribute(WebUtil.LOGGED_USER), imageId);
         } catch (SQLException error) {
             WebUtil.databaseError(response, error);
             return;

@@ -1,5 +1,7 @@
 # TASK-009 · Kiểm thử Module B
 
+Kết quả kiểm thử lại sau khi tập trung kiểm tra kho ảnh ở TASK-009-F nằm trong hồ sơ riêng. [Regression TASK-009-F](../TASK-009-F/README.md)
+
 Baseline `c5b5fc59db070ef8d7e17b3f1a8dfb993d01001e`. Chạy ngày 2026-11-28 (UTC+07:00), trên Java 17, Maven 3.9.16, MariaDB 10.4.32 và Tomcat 10.1.61.
 
 ```powershell

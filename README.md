@@ -29,7 +29,7 @@ HTTP request qua Filter → Servlet (Controller) → BO (nghiệp vụ) → DAO 
 2. Với schema local mới, nạp `database/schema.sql` rồi `database/seed.sql`. Tạo tài khoản ứng dụng riêng, sao chép mẫu DB config và đặt `TROFINDER_DB_CONFIG` tới file local.
 3. Import **Existing Maven Projects** và thêm Tomcat trong Eclipse, hoặc chạy `mvn -B -ntp clean verify` rồi deploy `target/trofinder.war`. Mở `/trofinder/` tại cổng local. [Cách clone, cấu hình DB và chạy](docs/TEAM_HANDOVER.md#thiết-lập-local)
 
-Khi dùng ảnh, tạo một thư mục bên ngoài WAR/webroot, cấp quyền đọc/ghi cho Tomcat rồi đặt `TROFINDER_MEDIA_ROOT` trong môi trường của tiến trình Tomcat. Khi bàn giao, sao chép kho ảnh cùng DB tương ứng và giữ tên file. [Mẫu cấu hình](config/media.properties.example)
+Khi dùng ảnh, tạo một thư mục riêng, ngoài webroot triển khai, `webapps` và `wtpwebapps`. Cấp quyền đọc/ghi cho Tomcat rồi đặt `TROFINDER_MEDIA_ROOT`. Tomcat tự ghi nhận webroot thực tế. JVM độc lập dùng API ảnh đặt thêm `-Dtrofinder.web.root` theo mẫu. Khi bàn giao, sao chép kho ảnh cùng DB tương ứng và giữ tên file. [Mẫu cấu hình](config/media.properties.example)
 
 ## Chạy kiểm thử cô lập trên Windows
 

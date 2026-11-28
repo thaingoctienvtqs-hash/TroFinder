@@ -140,9 +140,6 @@ public final class MyRoomServlet extends HttpServlet {
             if (images.size() > RoomImageStore.MAX_IMAGES) {
                 throw new UserRoomException("images", "Mỗi phòng có tối đa 5 ảnh.");
             }
-            if (!images.isEmpty()) {
-                new RoomImageStore().requireOutside(getServletContext().getRealPath("/"));
-            }
             for (Part image : images) {
                 uploads.add(new RoomUpload(image.getInputStream(), image.getSize()));
             }

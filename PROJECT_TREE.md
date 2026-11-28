@@ -64,6 +64,12 @@ TroFinder/
 │   ├── fault-fixture.sql
 │   ├── README.md
 │   └── runtime.txt
+├── qa/TASK-009-F/
+│   ├── README.md
+│   ├── SharedMediaCheck.java
+│   ├── StorageRootCheck.java
+│   ├── shared.txt
+│   └── module-b.txt
 ├── scripts/
 │   └── Verify-Foundation.ps1
 └── src/
@@ -81,7 +87,7 @@ TroFinder/
     │   │   │   │   ├── PublicRoomQuery.java
     │   │   │   │   ├── RoomDetailServlet.java
     │   │   │   │   └── RoomSearchServlet.java
-    │   │   │   └── user/         # ProfileServlet, MyRoomServlet, MediaServlet, FavoriteServlet, UserView
+    │   │   │   └── user/         # ProfileServlet, MyRoomServlet, MediaServlet, MediaDeployment, FavoriteServlet, UserView
     │   │   ├── filter/
     │   │   │   ├── AuthFilter.java
     │   │   │   ├── CharacterEncodingFilter.java

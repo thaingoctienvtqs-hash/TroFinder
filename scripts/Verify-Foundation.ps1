@@ -2,10 +2,14 @@ param(
     [Parameter(Mandatory = $true)][string]$TomcatHome,
     [Parameter(Mandatory = $true)][string]$MariaDbBin,
     [switch]$ModuleA,
-    [switch]$ModuleB
+    [switch]$ModuleB,
+    [ValidateSet('outside', 'webroot')][string]$SharedMedia
 )
 
 $ErrorActionPreference = 'Stop'
+if ($SharedMedia -and ($ModuleA -or $ModuleB)) {
+    throw 'Run SharedMedia in a separate disposable instance from module regression.'
+}
 $root = Split-Path -Parent $PSScriptRoot
 $TomcatHome = (Resolve-Path -LiteralPath $TomcatHome).Path
 $MariaDbBin = (Resolve-Path -LiteralPath $MariaDbBin).Path
@@ -151,25 +155,31 @@ db.user=trofinder_qa
 db.password=$appPassword
 "@, $utf8)
     $env:TROFINDER_DB_CONFIG = $configPath
-    if ($ModuleB) {
+    $appBase = if ($SharedMedia) { 'qa-deploy' } else { 'webapps' }
+    $deploy = Join-Path $base "$appBase\trofinder"
+    if ($SharedMedia -eq 'outside' -or $ModuleB) {
         $env:TROFINDER_MEDIA_ROOT = Join-Path $run 'media'
+    } elseif ($SharedMedia -eq 'webroot') {
+        $env:TROFINDER_MEDIA_ROOT = Join-Path $deploy 'media'
+    }
+    if ($ModuleB) {
         New-Item -ItemType Directory -Path $env:TROFINDER_MEDIA_ROOT | Out-Null
     }
-    New-Item -ItemType Directory -Path "$base\conf", "$base\logs", "$base\temp", "$base\webapps" | Out-Null
+    New-Item -ItemType Directory -Path "$base\conf", "$base\logs", "$base\temp", "$base\$appBase" | Out-Null
     Copy-Item -Path "$TomcatHome\conf\*" -Destination "$base\conf"
-    [IO.File]::WriteAllText("$base\conf\server.xml", @'
+    [IO.File]::WriteAllText("$base\conf\server.xml", @"
 <Server port="-1">
     <Service name="Catalina">
         <Connector address="127.0.0.1" port="18081" protocol="HTTP/1.1"
                    URIEncoding="UTF-8" connectionTimeout="10000" />
         <Engine name="Catalina" defaultHost="localhost">
-            <Host name="localhost" appBase="webapps" deployOnStartup="true"
+            <Host name="localhost" appBase="$appBase" deployOnStartup="true"
                   autoDeploy="false" unpackWARs="true" />
         </Engine>
     </Service>
 </Server>
-'@, $utf8)
-    Copy-Item -LiteralPath $war -Destination "$base\webapps\trofinder.war"
+"@, $utf8)
+    Copy-Item -LiteralPath $war -Destination "$base\$appBase\trofinder.war"
     $startOptions = @{
         FilePath = $java
         ArgumentList = @(
@@ -186,18 +196,28 @@ db.password=$appPassword
     }
     $server = Start-Process @startOptions
 
+    $driver = Join-Path $deploy 'WEB-INF\lib\mariadb-java-client-3.5.3.jar'
     $webReady = $false
     for ($retry = 0; $retry -lt 90 -and !$server.HasExited; $retry++) {
-        if (Test-LoopbackPort 18081) { $webReady = $true; break }
+        if ((Test-Path -LiteralPath $driver -PathType Leaf) -and (Test-LoopbackPort 18081)) {
+            $webReady = $true
+            break
+        }
         Start-Sleep -Milliseconds 250
     }
-    if (!$webReady) { throw "Isolated Tomcat failed to listen. See $run\tomcat-stderr.log." }
+    if (!$webReady) { throw "Isolated Tomcat did not prepare the WAR and listener. See $run\tomcat-stderr.log." }
 
     Write-Output "Runtime logs $run"
-    $driver = Join-Path $base 'webapps\trofinder\WEB-INF\lib\mariadb-java-client-3.5.3.jar'
     $qaSource = Join-Path $root 'qa\TASK-001\FoundationCheck.java'
     & $java '-Dfile.encoding=UTF-8' -cp "$root\target\classes;$driver" $qaSource 'http://127.0.0.1:18081/trofinder'
     if ($LASTEXITCODE -ne 0) { throw 'Foundation checks failed.' }
+
+    if ($SharedMedia) {
+        New-Item -ItemType Directory -Path $env:TROFINDER_MEDIA_ROOT | Out-Null
+        $qaSource = Join-Path $root 'qa\TASK-009-F\SharedMediaCheck.java'
+        & $java '-Dfile.encoding=UTF-8' '-Djava.awt.headless=true' -cp "$root\target\classes;$driver" $qaSource 'http://127.0.0.1:18081/trofinder' $env:TROFINDER_MEDIA_ROOT $deploy $SharedMedia
+        if ($LASTEXITCODE -ne 0) { throw 'Shared Media checks failed.' }
+    }
 
     if ($ModuleA -or $ModuleB) {
         $fixture = Join-Path $root 'qa\TASK-007\fixture.sql'
@@ -213,8 +233,11 @@ db.password=$appPassword
         Get-Content -Raw -Encoding UTF8 -LiteralPath $fixture | & $mysql @mysqlOptions trofinder
         if ($LASTEXITCODE -ne 0) { throw 'Module B fault fixture import failed on the isolated database.' }
         $qaSource = Join-Path $root 'qa\TASK-009\ModuleBCheck.java'
-        & $java '-Dfile.encoding=UTF-8' '-Djava.awt.headless=true' -cp "$root\target\classes;$driver" $qaSource 'http://127.0.0.1:18081/trofinder' $env:TROFINDER_MEDIA_ROOT "$base\work"
+        & $java '-Dfile.encoding=UTF-8' '-Djava.awt.headless=true' "-Dtrofinder.web.root=$deploy" -cp "$root\target\classes;$driver" $qaSource 'http://127.0.0.1:18081/trofinder' $env:TROFINDER_MEDIA_ROOT "$base\work"
         if ($LASTEXITCODE -ne 0) { throw 'Module B checks failed.' }
+        $rootCheck = Join-Path $root 'qa\TASK-009-F\StorageRootCheck.java'
+        & $java '-Dfile.encoding=UTF-8' '-Djava.awt.headless=true' -cp "$root\target\classes;$driver" $rootCheck $env:TROFINDER_MEDIA_ROOT $deploy
+        if ($LASTEXITCODE -ne 0) { throw 'Storage root checks failed.' }
     }
 
     $tomcatError = [string](Get-Content -LiteralPath "$run\tomcat-stderr.log" -Raw)
