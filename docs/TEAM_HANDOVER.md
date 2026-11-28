@@ -34,8 +34,8 @@ Mỗi người bàn giao route và shape dữ liệu cho Antigravity trước kh
 
 ## Thứ tự tích hợp
 
-1. **A và C có thể bắt đầu cùng B.** A triển khai Bean và API đọc card theo ID trước khi nối Favorite của B. A làm Home/Search/Detail từ schema và seed. C làm dashboard, danh mục và danh sách duyệt từ dữ liệu hiện có. UI dùng ảnh thay thế và giữ thao tác phụ thuộc ở trạng thái chờ.
-2. **B ưu tiên MediaServlet và API chung.** B tích hợp `/media?id=…` kèm test quyền trước khi A hiển thị ảnh thật hoặc C bật preview. B cung cấp `MyRoomBO.delete` trước khi C tích hợp nút xóa. B kiểm thử Favorite bằng POST/303 và đưa `FavoriteBO.findSavedRoomIds` vào nhánh tích hợp trước khi A bật nút lưu. A dùng cùng route ảnh của B.
+1. **A và C có thể bắt đầu cùng B.** A bàn giao `RoomCardBean`, `ManagedRoomRowBean` và API đọc card theo ID qua PR `contract-change` để B/C review sớm. A làm Home/Search/Detail từ schema và seed. C làm dashboard, danh mục và danh sách duyệt từ dữ liệu hiện có. UI dùng ảnh thay thế và giữ thao tác phụ thuộc ở trạng thái chờ.
+2. **B ưu tiên MediaServlet và API chung.** B tích hợp `/media?id=…` kèm test quyền trước khi A hiển thị ảnh thật hoặc C bật preview. B cung cấp `MyRoomBO.delete` trước khi C tích hợp nút xóa. B kiểm thử form multipart tối đa trên Connector mặc định và Favorite bằng POST/303 theo mã đích và đưa `FavoriteBO.findSavedRoomIds` vào nhánh tích hợp trước khi A bật nút lưu. A dùng cùng route ảnh của B.
 3. **Tích hợp cả ba luồng.** B tạo tin PENDING và kiểm tra quyền xem ảnh. C duyệt revision hiện tại. A kiểm tin lên Home/Search/Detail và B kiểm ảnh công khai theo cùng điều kiện. B sửa tin về PENDING, cả ba kiểm dữ liệu công khai bị ẩn, revision cũ bị 409 và xóa tin dọn ảnh sau commit. Đính kèm kết quả kiểm thử vào PR.
 
 ## Nhánh và Pull Request

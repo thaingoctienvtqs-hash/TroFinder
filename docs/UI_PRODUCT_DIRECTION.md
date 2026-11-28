@@ -14,7 +14,7 @@
 | Nền tảng | Điểm mạnh UX / IA quan sát được | Áp dụng vào TroFinder | Thành phần loại bỏ (ngoài phạm vi) |
 |---|---|---|---|
 | **Guland** (`guland.vn`) | - Thanh chọn khu vực và dãy filter pill gắn ngay đầu trang danh sách.<br>- Cụm thông số giá + diện tích + địa chỉ hiển thị rõ ràng, mật độ thông tin chặt.<br>- CTA đăng tin và thao tác chính luôn dễ tiếp cận trên mobile. | - Thanh tìm kiếm/lọc ngang gọn ngay trên danh sách kết quả.<br>- Bố cục feed mật độ thông tin hợp lý, không dư khoảng trắng.<br>- Thao tác chính đặt ở vị trí thuận tay trên mobile. | - Không khóa độ rộng feed cố định `650px` trên desktop `1440px`.<br>- Không làm bản đồ quy hoạch, AI định giá, tin VIP hay thanh 5 tab dạng app. |
-| **Phongtro123** (`phongtro123.com`) | - Nghiệp vụ lọc chuyên biệt cho phòng trọ sinh viên: lọc nhanh theo quận/huyện Đà Nẵng, khoảng giá (`1–2tr`, `2–3tr`, `3–5tr`), diện tích (`<20m²`, `20–30m²`, `30–50m²`) và đặc điểm nổi bật (gác lửng, WC riêng, máy lạnh...).<br>- Card ngang trên desktop/mobile hiển thị thumbnail có số lượng ảnh, giá màu nhấn, diện tích, địa chỉ và nút lưu tin.<br>- Trang chi tiết có bảng thông số + checklist tiện nghi + cảnh báo an toàn thuê trọ. | - Bộ lọc nhanh theo 6 quận Đà Nẵng, mốc giá, mốc diện tích và checkbox tiện nghi từ `CatalogBO`.<br>- Thẻ tin ngang mặc định cho danh sách `/rooms` (ảnh trái có badge số ảnh, thông tin phải đầy đủ).<br>- Khối lưu ý an toàn thuê trọ ở trang chi tiết phòng. | - Không quảng cáo hai bên cánh, không huy hiệu `VIP 5 sao` / `CHO THUÊ NHANH`, không nhúng Google Maps (`WON'T` trong `PROJECT_DESIGN.md`). |
+| **Phongtro123** (`phongtro123.com`) | - Nghiệp vụ lọc chuyên biệt cho phòng trọ sinh viên: lọc nhanh theo quận/huyện Đà Nẵng, khoảng giá (`1–2tr`, `2–3tr`, `3–5tr`), diện tích (`<20m²`, `20–30m²`, `30–50m²`) và đặc điểm nổi bật (gác lửng, WC riêng, máy lạnh...).<br>- Card ngang trên desktop/mobile hiển thị thumbnail có số lượng ảnh, giá màu nhấn, diện tích, địa chỉ và nút lưu tin.<br>- Trang chi tiết có bảng thông số + checklist tiện nghi + cảnh báo an toàn thuê trọ. | - Bộ lọc nhanh theo danh mục khu vực hiện hành, mốc giá, mốc diện tích và checkbox tiện nghi từ `CatalogBO`.<br>- Thẻ tin ngang mặc định cho danh sách `/rooms` (ảnh trái có badge số ảnh, thông tin phải đầy đủ).<br>- Khối lưu ý an toàn thuê trọ ở trang chi tiết phòng. | - Không quảng cáo hai bên cánh, không huy hiệu `VIP 5 sao` / `CHO THUÊ NHANH`, không nhúng Google Maps (`WON'T` trong `PROJECT_DESIGN.md`). |
 | **Nhà Tốt** (`nhatot.com`) | - Trang chủ mở ra là thanh tìm kiếm nổi bật + danh sách tin mới nhất, không phải trang giới thiệu dự án.<br>- Toolbar danh sách rõ: tổng kết quả, sắp xếp, chuyển đổi List/Grid.<br>- Khối người đăng minh bạch tên, nút `Hiện số` / liên hệ và thao tác `Lưu` tin dễ thấy. | - Trang chủ **Search-First**: thanh tìm kiếm thật đặt tại Hero, chip chọn nhanh quận Đà Nẵng và danh sách phòng mới nhất từ DB thật.<br>- Toolbar danh sách có tổng số phòng, sắp xếp theo whitelist và tùy chọn ẩn/hiện phòng đã cho thuê.<br>- Thẻ người đăng hiển thị tên chủ tin và SĐT che một phần với Guest / đầy đủ khi đã đăng nhập. | - Không banner tải app, không chat nội bộ, không phân loại Môi giới / Đối tác, không video upload hay nút FAB giả. |
 | **Batdongsan.com.vn** (`batdongsan.com.vn`) | - Trang chi tiết 2 cột chuẩn mực: trái là album ảnh lớn có bộ đếm `1/N` + dải thumbnail, thanh tóm tắt 3 chỉ số (`Giá`, `Diện tích`, `Khu vực`), mô tả và đặc điểm; phải là hộp liên hệ sticky (`Tên`, `Số điện thoại`).<br>- Mobile detail có thanh CTA liên hệ cố định dưới đáy.<br>- **Bài học cần tránh:** trang listing của Batdongsan bị tràn ngang (`600px` min-width) và đè header ở `390px`. | - Bố cục chi tiết 2 cột (`1fr` nội dung + `320px–340px` sidebar liên hệ sticky) trên desktop; thanh sticky đáy trên mobile.<br>- Album ảnh chính kèm thumbnail strip chuyển ảnh không cần reload.<br>- **Kỷ luật responsive:** giữ chặt chuẩn `0px` tràn ngang từ `360px` đến `1440px` của UI Foundation V02. | - Không bản đồ, không form gửi tin nhắn nội bộ, không tin gợi ý trả phí, không đặt min-width cứng gây vỡ mobile. |
 
@@ -56,13 +56,13 @@ Chuyển từ landing giới thiệu nền tảng sang trang chủ tìm kiếm t
    - Tiêu đề ngắn: *"Tìm phòng trọ phù hợp tại Đà Nẵng"* + phụ đề 1 dòng về các khu vực gần trường đại học và khu dân cư.
    - **Form tìm kiếm thật** (`method="get"`, `action="<c:url value='/rooms'/>"`):
      - Input `keyword` (placeholder: *"Nhập tên đường, khu vực, gần ĐH Bách khoa..."*)
-     - Select `areaId` (đổ từ `CatalogBO.findAllAreas()`: Liên Chiểu, Thanh Khê, Hải Châu, Sơn Trà, Ngũ Hành Sơn, Cẩm Lệ)
+     - Select `areaId` (đổ từ request `areas` do `CatalogBO.findAllAreas()` cung cấp)
      - Select/Presets khoảng giá (`minPrice` / `maxPrice` ánh xạ qua JS hoặc param GET chuẩn, ví dụ: Tất cả, Dưới 1.5 triệu, 1.5 – 2.5 triệu, 2.5 – 4 triệu, Trên 4 triệu)
      - Nút chính: `Tìm phòng`
    - **Dải chip lọc nhanh ngay dưới thanh tìm:**
-     - Chip quận (`<a href="/rooms?areaId=...">`): `Liên Chiểu`, `Hải Châu`, `Thanh Khê`, `Sơn Trà`, `Ngũ Hành Sơn`, `Cẩm Lệ`
+     - Chip khu vực từ `areas`, mỗi chip dẫn tới `/rooms?areaId=...` theo ID thật
      - Chip mức giá phổ biến (`<a href="/rooms?maxPrice=2000000">Dưới 2 triệu</a>`, `<a href="/rooms?minPrice=2000000&maxPrice=3500000">2 – 3.5 triệu</a>`)
-2. **Phòng trọ mới đăng (`latestRooms` từ `PublicRoomBO.latest(6)` hoặc `8`):**
+2. **Phòng trọ mới đăng (`latestRooms` tối đa 6 tin từ `PublicRoomBO.latest(6)`):**
    - Header khối: `Phòng trọ mới đăng tại Đà Nẵng` + link `Xem tất cả phòng →` (`/rooms`).
    - Lưới card mật độ cao (desktop `2` cột thẻ ngang hoặc `3` cột thẻ dọc `.tf-room-card`, tablet `2` cột, mobile `1` cột).
    - Nếu DB chưa có tin công khai hợp lệ, hiển thị `.tf-empty-state` thân thiện (*"Hiện chưa có phòng trọ đang mở cho thuê"*).
@@ -115,8 +115,8 @@ Kết hợp **Batdongsan.com.vn (album ảnh & hộp liên hệ sticky) + Phongt
   - **Cột phải (Sticky Sidebar Liên hệ & Hành động):**
     - Thẻ thông tin người đăng: Avatar chữ cái đầu (CSS thuần), tên chủ tin (`ownerName`), vai trò `Chủ tin / Thành viên`.
     - **Số điện thoại liên hệ (theo `PROJECT_DESIGN.md` §12 #7):**
-      - *Guest:* Hiển thị số đã che một phần (vd `0905 *** ***`) + CTA chính `"Đăng nhập để xem SĐT đầy đủ"` -> `/login`.
-      - *User/Admin đã đăng nhập:* Hiển thị đầy đủ `contactPhone` + nút `<a href="tel:..." class="tf-btn tf-btn--primary tf-btn--full">Gọi ngay: ...</a>` + nút `Sao chép số` (vanilla JS).
+      - *Guest/Admin:* Render `contactPhoneDisplay` đã che ở server, tối đa 3 chữ số đầu + `****`. Riêng Guest có thể thấy link đăng nhập.
+      - *User ACTIVE:* Hiện số hợp lệ, CTA `tel:` hoặc sao chép chỉ khi `showFullContactPhone` là true. Nếu `contactPhoneDisplay` null, ẩn khối số.
     - Nút **Lưu tin yêu thích** (`POST /user/favorites/toggle` với `roomId` và `csrfToken` cho `USER`; với Guest dẫn tới `/login`).
 - **Mobile (`< 1024px`):**
   - Xếp 1 cột theo thứ tự: Album ảnh -> Tiêu đề & Giá/Diện tích -> Mô tả -> Tiện nghi -> Thông tin chủ tin.
@@ -149,7 +149,7 @@ Toàn bộ trang Module B sử dụng lại khung `.tf-workspace` + `user-sideba
 
 #### B3. Đăng / Sửa tin & Quản lý ảnh (`GET/POST /user/rooms/create`, `/user/rooms/edit` → `user/room-form.jsp`)
 - `activeWorkspaceNav = "my-rooms"`.
-- `enctype="multipart/form-data"` với **duy nhất 1** `<input type="hidden" name="csrfToken">` trong body form (khớp contract multipart F02), và trên `edit` có thêm `id` + `contentRevision`.
+- `enctype="multipart/form-data"` với **duy nhất 1** `<input type="hidden" name="csrfToken">` trong body form (khớp mục CSRF multipart), và trên `edit` có thêm `id` + `contentRevision`.
 - Nếu đang sửa tin đã duyệt (`APPROVED`), hiện alert thông báo quy tắc nghiệp vụ: *"Thay đổi thông tin hoặc hình ảnh sẽ đưa tin về trạng thái Chờ duyệt để kiểm tra lại."*
 - Bố cục form chia 4 nhóm trực quan (`max-width: 840px`):
   1. **Thông tin cơ bản:** `title` (tối đa 150 ký tự), `areaId` (select từ `areas`), `address` (tối đa 255 ký tự).
@@ -173,13 +173,13 @@ Toàn bộ trang Module C sử dụng lại khung `.tf-workspace` + dark `admin-
 #### C1. Dashboard (`GET /admin/dashboard` → `admin/dashboard.jsp` qua `DashboardServlet`)
 - `activeWorkspaceNav = "dashboard"`.
 - **4 KPI Cards (`.tf-grid--4`):** Số liệu thật từ `StatsBO`: `Tổng người dùng (hoạt động / khóa)`, `Tin chờ duyệt` (nhấn để đi thẳng tới `/admin/rooms?status=PENDING`), `Tin đã duyệt`, `Khu vực & Tiện nghi`.
-- **2 Khối biểu đồ (`StatsBO`):** `Phân bố phòng theo khu vực` và `Tin đăng theo tháng` (vẽ bằng Chart.js host local trong `assets/js/` hoặc thanh CSS/SVG thuần không dùng CDN).
+- **2 Khối biểu đồ (`StatsBO`):** `Phân bố phòng theo khu vực` và `Tin đăng theo tháng` (dùng `stats`, vẽ CSS/SVG thuần, ghi nhãn và số liệu. Đủ 6 tháng và điền 0 tháng không có tin).
 - **Bảng `Tin chờ duyệt mới nhất`:** Hiển thị 5 tin `PENDING` gần nhất kèm thao tác nhanh `Xem`, `Duyệt`, `Từ chối` để Admin xử lý ngay từ Dashboard.
 
 #### C2. Quản lý người dùng (`GET /admin/users` → `admin/users.jsp`)
 - `activeWorkspaceNav = "users"`.
 - Thanh tìm kiếm & lọc ngang (`keyword`, `status`: Tất cả / `ACTIVE` / `LOCKED`).
-- Bảng trên desktop / card trên mobile: `Họ tên`, `Email`, `SĐT`, `Vai trò`, `Trạng thái`, `Ngày tạo`, `Thao tác` (`Khóa` POST `/admin/users/lock` hoặc `Mở khóa` POST `/admin/users/unlock` với `id` + `csrfToken`; khóa nút tự khóa chính mình theo quy tắc contract).
+- Bảng trên desktop / card trên mobile: `Họ tên`, `Email`, `SĐT`, `Vai trò`, `Trạng thái`, `Ngày tạo`, `Thao tác` (`Khóa` POST `/admin/users/lock` hoặc `Mở khóa` POST `/admin/users/unlock` với `id` + `csrfToken`; chỉ cho khóa tài khoản USER theo contract).
 
 #### C3. Duyệt & Quản lý tin (`GET /admin/rooms` → `admin/rooms.jsp`)
 - `activeWorkspaceNav = "rooms"`.
@@ -201,16 +201,10 @@ Toàn bộ trang Module C sử dụng lại khung `.tf-workspace` + dark `admin-
 
 ## 4. Phụ thuộc dữ liệu Backend cần phối hợp với Codex trước khi code Frontend
 
-Trước khi Antigravity triển khai JSP cho Module A/B/C, Codex cần xác nhận cách cung cấp các trường hiển thị sau trong Servlet / Bean (giữ nguyên rule `contract-change` nếu bổ sung thuộc tính trên `RoomBean`):
+Dùng các request attributes tại [contract tích hợp](MODULE_CONTRACTS.md#request-attributes-công-khai--planned).
 
-1. **Cho thẻ phòng (`home.jsp`, `rooms.jsp`, `my-rooms.jsp`, `favorites.jsp`, `admin/rooms.jsp`):**
-   - `areaName` (tên khu vực thay vì chỉ `areaId`) — qua field bổ sung trên `RoomBean` hoặc `Map<Integer, String> areaNames`.
-   - `coverImageId` (`room_images.id` của ảnh bìa hoặc ảnh đầu tiên theo `sort_order, id`) và `imageCount` (số ảnh của phòng để hiển thị badge `N ảnh` trên thẻ) — phòng chưa có ảnh trả `null`/`0`.
-   - `amenityNames` hoặc `Map<Integer, List<AmenityBean>>` nếu muốn gắn 2–3 tag tiện nghi ngắn trên card kết quả.
-   - `favoriteRoomIds` (`Set<Integer>`) khi User đã đăng nhập để tô sáng nút `Đã lưu` trên `/home`, `/rooms`, `/room`.
-2. **Cho trang chi tiết (`GET /room?id=`):**
-   - `ownerName` (họ tên người đăng từ bảng `users`) để hiển thị ở hộp liên hệ theo phong cách Nhà Tốt / Batdongsan.
-   - Che một phần `contactPhone` ở phía server hoặc truyền cờ để Guest không nhận số đầy đủ trong mã nguồn HTML trả về.
+1. **Card công khai và Favorite:** Dùng `RoomCardBean.areaName`, `coverImageId`, `imageCount`, `amenities`, `descriptionPreview` và các getter hiển thị còn lại. `favoriteRoomIds` rỗng đến khi tích hợp B. Chỉ bật form Favorite sau khi có API của B, chọn `returnTo` cố định và giữ bộ lọc hợp lệ. Dùng ảnh placeholder cho đến khi `/media` được tích hợp.
+2. **Chi tiết:** Dùng `ownerName`, `areaName`, `images`, `amenities`, `contactPhoneDisplay` và `showFullContactPhone`. Render số từ attribute đã lọc ở server. `ManagedRoomRowBean` phục vụ danh sách và preview riêng có quyền của B/C.
 3. **Cho kiểm duyệt & thao tác (Module B/C):**
    - Flash `flashSuccess` / `flashError` nhất quán sau mọi PRG `303`.
    - Với `user/room-form.jsp` (Module B): xử lý tách form ảnh (`POST .../images/cover`, `POST .../images/delete`) riêng khỏi form `multipart` chính để tránh lồng form HTML và giữ đúng 1 `csrfToken` mỗi form.

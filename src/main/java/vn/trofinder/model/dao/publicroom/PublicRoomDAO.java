@@ -1,0 +1,133 @@
+package vn.trofinder.model.dao.publicroom;
+
+import vn.trofinder.model.bean.AmenityBean;
+import vn.trofinder.model.bean.RoomBean;
+import vn.trofinder.model.bean.RoomImageBean;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public final class PublicRoomDAO {
+    private static final String PUBLIC_ROOMS = """
+            FROM rooms r
+            JOIN users u ON u.id = r.owner_id
+            JOIN areas a ON a.id = r.area_id
+            WHERE r.approval_status = 'APPROVED' AND u.status = 'ACTIVE'
+            """;
+    private static final String ROOM_COLUMNS = """
+            SELECT r.id, r.area_id, r.title, r.address, r.description, r.contact_phone,
+                   r.price, r.area_m2, r.availability, r.created_at, r.updated_at,
+                   a.name AS area_name, u.full_name AS owner_name
+            """;
+
+    public record RoomRow(RoomBean room, String areaName, String ownerName) {
+    }
+
+    public List<RoomRow> findByIds(Connection connection, List<Integer> ids) throws SQLException {
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        return findRooms(connection, ROOM_COLUMNS + PUBLIC_ROOMS + " AND r.id IN (" + placeholders(ids) + ")", ids);
+    }
+
+    public Map<Integer, List<RoomImageBean>> findImages(Connection connection, List<Integer> ids) throws SQLException {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        String sql = """
+                SELECT id, room_id, is_cover, sort_order
+                FROM room_images WHERE room_id IN (%s)
+                ORDER BY room_id, is_cover DESC, sort_order, id
+                """.formatted(placeholders(ids));
+        Map<Integer, List<RoomImageBean>> images = new HashMap<>();
+        try (var statement = prepare(connection, sql, ids);
+             var rows = statement.executeQuery()) {
+            while (rows.next()) {
+                var image = new RoomImageBean();
+                image.setId(rows.getInt("id"));
+                image.setRoomId(rows.getInt("room_id"));
+                image.setCover(rows.getBoolean("is_cover"));
+                image.setSortOrder(rows.getInt("sort_order"));
+                images.computeIfAbsent(image.getRoomId(), ignored -> new ArrayList<>()).add(image);
+            }
+        }
+        return images;
+    }
+
+    public Map<Integer, List<AmenityBean>> findAmenities(Connection connection, List<Integer> ids) throws SQLException {
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+        String sql = """
+                SELECT ra.room_id, a.id, a.name
+                FROM room_amenities ra JOIN amenities a ON a.id = ra.amenity_id
+                WHERE ra.room_id IN (%s)
+                ORDER BY ra.room_id, a.name, a.id
+                """.formatted(placeholders(ids));
+        Map<Integer, List<AmenityBean>> amenities = new HashMap<>();
+        try (var statement = prepare(connection, sql, ids);
+             var rows = statement.executeQuery()) {
+            while (rows.next()) {
+                amenities.computeIfAbsent(rows.getInt("room_id"), ignored -> new ArrayList<>())
+                        .add(new AmenityBean(rows.getInt("id"), rows.getString("name")));
+            }
+        }
+        return amenities;
+    }
+
+    private List<RoomRow> findRooms(Connection connection, String sql, List<?> parameters) throws SQLException {
+        List<RoomRow> rooms = new ArrayList<>();
+        try (var statement = prepare(connection, sql, parameters);
+             var rows = statement.executeQuery()) {
+            while (rows.next()) {
+                rooms.add(mapRoom(rows));
+            }
+        }
+        return rooms;
+    }
+
+    private RoomRow mapRoom(ResultSet row) throws SQLException {
+        var room = new RoomBean();
+        room.setId(row.getInt("id"));
+        room.setAreaId(row.getInt("area_id"));
+        room.setTitle(row.getString("title"));
+        room.setAddress(row.getString("address"));
+        room.setDescription(row.getString("description"));
+        room.setContactPhone(row.getString("contact_phone"));
+        room.setPrice(row.getInt("price"));
+        room.setAreaM2(row.getBigDecimal("area_m2"));
+        room.setAvailability(RoomBean.Availability.valueOf(row.getString("availability")));
+        room.setCreatedAt(row.getObject("created_at", LocalDateTime.class));
+        room.setUpdatedAt(row.getObject("updated_at", LocalDateTime.class));
+        return new RoomRow(room, row.getString("area_name"), row.getString("owner_name"));
+    }
+
+    private static String placeholders(List<?> values) {
+        return String.join(",", Collections.nCopies(values.size(), "?"));
+    }
+
+    private PreparedStatement prepare(Connection connection, String sql, List<?> parameters) throws SQLException {
+        PreparedStatement statement = connection.prepareStatement(sql);
+        try {
+            for (int i = 0; i < parameters.size(); i++) {
+                statement.setObject(i + 1, parameters.get(i));
+            }
+            return statement;
+        } catch (SQLException error) {
+            try {
+                statement.close();
+            } catch (SQLException closeError) {
+                error.addSuppressed(closeError);
+            }
+            throw error;
+        }
+    }
+}
