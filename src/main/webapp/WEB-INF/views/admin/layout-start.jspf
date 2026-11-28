@@ -1,0 +1,17 @@
+<%@ page pageEncoding="UTF-8" %>
+<c:set var="pageTitle" value="${adminTitle} | TroFinder" scope="request"/>
+<!doctype html>
+<html lang="vi">
+<head><jsp:include page="/WEB-INF/views/layout/head.jsp"/></head>
+<body class="tf-workspace-body" data-tf-page="account" data-tf-role="ADMIN" data-tf-admin-view="${requestScope.activeWorkspaceNav}">
+<a href="#main-content" class="tf-skip-link">Chuyển đến nội dung chính</a>
+<div class="tf-workspace">
+    <jsp:include page="/WEB-INF/views/layout/admin-sidebar.jsp"/>
+    <div class="tf-workspace-main">
+        <jsp:include page="/WEB-INF/views/layout/workspace-topbar.jsp"/>
+        <main id="main-content" class="tf-workspace-content tf-stack-md">
+            <h2><c:out value="${adminTitle}"/></h2>
+            <c:if test="${not empty flashSuccess}"><p role="status" class="tf-alert tf-alert--success"><c:out value="${flashSuccess}"/></p></c:if>
+            <c:forEach var="error" items="${fieldErrors}">
+                <p role="alert" class="tf-alert tf-alert--danger" data-tf-field-error="<c:out value='${error.key}'/>"><c:out value="${error.value}"/></p>
+            </c:forEach>

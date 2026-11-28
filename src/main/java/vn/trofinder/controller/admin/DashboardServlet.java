@@ -5,18 +5,26 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import vn.trofinder.util.CsrfUtil;
+import vn.trofinder.model.bo.admin.StatsBO;
+import vn.trofinder.util.WebUtil;
 
 import java.io.IOException;
+import java.sql.SQLException;
 
 @WebServlet("/admin/dashboard")
 public final class DashboardServlet extends HttpServlet {
+    private final StatsBO stats = new StatsBO();
+
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws IOException, ServletException {
-        // Module C extends this handler when the dashboard is implemented.
-        request.setAttribute("accountArea", "Admin");
-        request.setAttribute(CsrfUtil.TOKEN, CsrfUtil.ensureToken(request.getSession(false)));
-        request.getRequestDispatcher("/WEB-INF/views/auth/account-check.jsp").forward(request, response);
+        try {
+            var dashboard = stats.load();
+            request.setAttribute("stats", dashboard.stats());
+            request.setAttribute("pendingRooms", dashboard.pendingRooms());
+            AdminView.forward(request, response, "dashboard", "dashboard");
+        } catch (SQLException error) {
+            WebUtil.databaseError(response, error);
+        }
     }
 }

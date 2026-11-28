@@ -3,12 +3,13 @@ param(
     [Parameter(Mandatory = $true)][string]$MariaDbBin,
     [switch]$ModuleA,
     [switch]$ModuleB,
+    [switch]$ModuleC,
     [ValidateSet('outside', 'webroot')][string]$SharedMedia,
     [ValidateSet('deferred', 'enabled')][string]$PublicFavorite
 )
 
 $ErrorActionPreference = 'Stop'
-if ($SharedMedia -and ($ModuleA -or $ModuleB -or $PublicFavorite)) {
+if ($SharedMedia -and ($ModuleA -or $ModuleB -or $ModuleC -or $PublicFavorite)) {
     throw 'Run SharedMedia in a separate disposable instance from module regression.'
 }
 $root = Split-Path -Parent $PSScriptRoot
@@ -158,12 +159,12 @@ db.password=$appPassword
     $env:TROFINDER_DB_CONFIG = $configPath
     $appBase = if ($SharedMedia) { 'qa-deploy' } else { 'webapps' }
     $deploy = Join-Path $base "$appBase\trofinder"
-    if ($SharedMedia -eq 'outside' -or $ModuleB) {
+    if ($SharedMedia -eq 'outside' -or $ModuleB -or $ModuleC) {
         $env:TROFINDER_MEDIA_ROOT = Join-Path $run 'media'
     } elseif ($SharedMedia -eq 'webroot') {
         $env:TROFINDER_MEDIA_ROOT = Join-Path $deploy 'media'
     }
-    if ($ModuleB) {
+    if ($ModuleB -or $ModuleC) {
         New-Item -ItemType Directory -Path $env:TROFINDER_MEDIA_ROOT | Out-Null
     }
     New-Item -ItemType Directory -Path "$base\conf", "$base\logs", "$base\temp", "$base\$appBase" | Out-Null
@@ -262,6 +263,15 @@ db.password=$appPassword
         $rootCheck = Join-Path $root 'qa\TASK-009-F\StorageRootCheck.java'
         & $java '-Dfile.encoding=UTF-8' '-Djava.awt.headless=true' -cp "$root\target\classes;$driver" $rootCheck $env:TROFINDER_MEDIA_ROOT $deploy
         if ($LASTEXITCODE -ne 0) { throw 'Storage root checks failed.' }
+    }
+
+    if ($ModuleC) {
+        $fixture = Join-Path $root 'qa\TASK-012A\fixture.sql'
+        Get-Content -Raw -Encoding UTF8 -LiteralPath $fixture | & $mysql @mysqlOptions trofinder
+        if ($LASTEXITCODE -ne 0) { throw 'Module C fixture import failed on the isolated database.' }
+        $qaSource = Join-Path $root 'qa\TASK-012A\AdminCheck.java'
+        & $java '-Dfile.encoding=UTF-8' '-Djava.awt.headless=true' -cp "$root\target\classes;$driver" $qaSource 'http://127.0.0.1:18081/trofinder' $env:TROFINDER_MEDIA_ROOT
+        if ($LASTEXITCODE -ne 0) { throw 'Module C checks failed.' }
     }
 
     $tomcatError = [string](Get-Content -LiteralPath "$run\tomcat-stderr.log" -Raw)

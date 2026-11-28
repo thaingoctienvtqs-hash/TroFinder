@@ -22,7 +22,7 @@ Chủ trì Foundation là A. Chạy Maven và harness theo [README.md](../README
 | RT-01–04 | Deploy Tomcat 10.1 | GET context, kiểm tra JSTL/UTF-8, JSP dưới WEB-INF, trang 404 và log Tomcat | PASS | [runtime.txt](../qa/TASK-001/runtime.txt) | A |
 | FUT-01 | Search và hiển thị công khai | Thử giá/lọc/sort/page, tin chưa duyệt/tài khoản khóa bị ẩn | NOT TESTED · PLANNED | [Contract](MODULE_CONTRACTS.md) | A |
 | FUT-02 | Ownership, upload/media, yêu thích | Sửa/xóa tin người khác bị chặn. Tệp loại sai/quá hạn mức bị từ chối. Kiểm tra quyền media và dọn tệp | NOT TESTED · PLANNED | [Contract](MODULE_CONTRACTS.md) | B |
-| FUT-03 | Kiểm duyệt, khóa và catalog | Thử revision cũ, từ chối có lý do, khóa User, chặn xóa area đang dùng | NOT TESTED · PLANNED | [Contract](MODULE_CONTRACTS.md) | C |
+| FUT-03 | Kiểm duyệt, khóa và catalog | Thử revision cũ, từ chối có lý do, khóa User, chặn xóa area đang dùng | PASS · TASK-012A | [runtime.txt](../qa/TASK-012A/runtime.txt) | C |
 | FUT-04 | Responsive và máy thứ hai | Kiểm tra 360/768/1280 và lặp build/deploy trên máy thành viên | NOT TESTED | [Thiết kế](../PROJECT_DESIGN.md) | A/B/C |
 
 PASS nghĩa là đã chạy và đạt, FAIL là đã chạy và chưa đạt, NOT TESTED là chưa chạy, BLOCKED là thiếu điều kiện cụ thể.
@@ -84,7 +84,7 @@ Lần deploy đầu thất bại ở form đăng ký vì JSP tắt session ngầ
 | A07-UPLOAD | B thử form lớn nhất với 5 ảnh và toàn bộ tiện nghi trên Connector mặc định Tomcat 10.1.61. | PLANNED B |
 | A07-CLEAN | B kiểm dọn idempotent sau commit và đối chiếu thủ công có khoảng chờ. | PLANNED B |
 | A07-FAV | B kiểm POST/CSRF/303 cho bốn mã đích, giữ Search hợp lệ và fallback đích sai. | PLANNED B |
-| A07-ADMIN | C kiểm khóa ADMIN trả 403 và thống kê đủ 6 tháng, tháng trống là 0. | PLANNED C |
+| A07-ADMIN | C kiểm khóa ADMIN trả 403 và thống kê đủ 6 tháng, tháng trống là 0. | PASS · C02-01, C06-01 |
 
 Kiểm thử với payload khai thác SQL có thể thực thi là NOT TESTED. Chạy Clean Delivery Test tại mốc tích hợp A/B/C và trên ZIP cuối cùng trước khi nộp. [Bằng chứng TASK-007](../qa/TASK-007/README.md)
 
@@ -98,4 +98,17 @@ Chạy `Verify-Foundation.ps1 -ModuleB` sau Maven để kiểm lại Foundation 
 | Kho ảnh và multipart | 5 ảnh và toàn bộ tiện nghi, JPEG/PNG, type và kích thước, CSRF, lỗi body, file tạm, cover/fallback, cleanup sau rollback hoặc commit. |
 | Media và Favorite | Quyền đọc theo DB, file thiếu, chuyển kho, cache, API xóa chung, trang Favorite ẩn dữ liệu tin ẩn và redirect cố định. |
 | TASK-010B · UI User & công khai | `publicFavoriteForms=true`, gallery/lightbox `/media?id=…`, preview/upload/edit/delete 5 ảnh, `409` revision, Favorite công khai và chế độ No-JS đều PASS trên instance cô lập. [Bằng chứng TASK-010B](../qa/TASK-010B/README.md) |
-| Chờ mốc tiếp theo | Tích hợp Module C, bộ demo hoàn chỉnh, Eclipse/WTP sau tích hợp và Clean Delivery Test. |
+| Chờ mốc tiếp theo | Review Module C, bộ demo hoàn chỉnh, Eclipse/WTP sau tích hợp và Clean Delivery Test. |
+
+## TASK-012A · Module C
+
+| ID | Kiểm thử trên Tomcat + MariaDB cô lập | Trạng thái |
+|---|---|---|
+| C01-01 | Guest/User/Admin, bảo vệ route ghi và CSRF thiếu/sai/lặp/query. | PASS |
+| C02-01–02 | Tìm literal, lọc/phân trang, khóa ADMIN 403, khóa/mở User, phiên cũ, Search/Detail/Media/Favorite. | PASS |
+| C03-01–02 | Duyệt/từ chối, preview Admin, visibility, lý do, revision và trạng thái cũ, hai Admin và chủ tin cạnh tranh. | PASS |
+| C04-01 | Dùng BO xóa chung, CASCADE, dọn ảnh sau commit, giữ tệp ngoài kho, sửa/xóa cạnh tranh. | PASS |
+| C05-01–02 | Ghi hai danh mục, ràng buộc UNIQUE/FK, trùng tên đồng thời, gán/xóa cạnh tranh và đồng bộ view A/B. | PASS |
+| C06-01 | Đối chiếu 7 KPI, biểu đồ theo khu vực, đủ 6 tháng có tháng 0 và 5 tin PENDING mới nhất với SQL độc lập. | PASS |
+
+Regression Foundation, A, B, Storage, Shared Media và Public Favorite ở chế độ enabled đều PASS. Kiểm thử Eclipse/WTP cho bản Admin, giao diện thương mại TASK-012B và Clean Delivery Test còn NOT TESTED. [Lệnh chạy và log TASK-012A](../qa/TASK-012A/README.md)

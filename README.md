@@ -2,7 +2,7 @@
 
 TroFinder là đồ án Công nghệ Web, đề tài 14 về website tìm kiếm nhà trọ của nhóm ba thành viên tại Đại học Bách khoa – Đại học Đà Nẵng. MVP dùng JSP–Servlet MVC, cơ sở dữ liệu với Guest/User/Admin và các nghiệp vụ xem, thêm, cập nhật, xóa, tìm kiếm.
 
-**Trạng thái** · Foundation v0.2 đã được chấp nhận trong phạm vi Foundation (`607e558`). UI Foundation V02 (`TASK-004` / `TASK-004-F`) đã được **ACCEPTED (8.8/10)** và tích hợp vào `develop`, giữ nguyên toàn bộ backend Foundation, schema/seed, Bean dùng chung, API đọc danh mục và servlet placeholder của C. Moderation và dashboard nghiệp vụ vẫn PLANNED. [Bằng chứng môi trường TASK-002](qa/TASK-002/README.md) · [Bằng chứng UI Foundation TASK-004](qa/TASK-004/README.md).
+**Trạng thái** · Foundation v0.2 đã được chấp nhận trong phạm vi Foundation (`607e558`). UI Foundation V02 (`TASK-004` / `TASK-004-F`) đã được **ACCEPTED (8.8/10)** và tích hợp vào `develop`. [Bằng chứng môi trường TASK-002](qa/TASK-002/README.md) · [Bằng chứng UI Foundation TASK-004](qa/TASK-004/README.md).
 
 **TASK-002 & TASK-005 · LOCAL SMOKE TEST ACCEPTED.** Smoke test đã PASS trên Eclipse/WTP với Tomcat 10.1.61, cổng 8082, context `/trofinder` và XAMPP MariaDB 10.4.32 (đã xác nhận UI Foundation V02 chạy live trên cổng 8082 ở TASK-005). Lỗi checksum Aria khi cấp quyền theo schema vẫn còn. Tài khoản ứng dụng đã chạy với quyền cấp trên từng bảng TroFinder. [Bằng chứng TASK-002](qa/TASK-002/README.md) · [Bằng chứng TASK-004](qa/TASK-004/README.md)
 
@@ -14,7 +14,9 @@ TroFinder là đồ án Công nghệ Web, đề tài 14 về website tìm kiếm
 
 **TASK-010A · Backend Favorite công khai đã tích hợp.** Home, Search và Detail lấy trạng thái lưu theo lô cho User ACTIVE. [Contract bàn giao TASK-010B](docs/TEAM_HANDOVER.md#favorite-công-khai--task-010b) · [Kiểm thử TASK-010A](qa/TASK-010A/README.md)
 
-**TASK-010B · Giao diện khu vực User & tích hợp công khai (`feature/user-workspace-ui`).** Kích hoạt `publicFavoriteForms=true` trong `web.xml`, hiển thị ảnh thật `/media?id=…` kèm gallery/lightbox và nút Lưu tin trên Home/Search/Detail, và hoàn thiện giao diện thương mại cho `/user/rooms`, `/user/rooms/create`, `/user/rooms/edit`, `/user/favorites`, `/user/profile` (đang review). [Bằng chứng TASK-010B](qa/TASK-010B/README.md)
+**TASK-010B / TASK-010B-F · Giao diện khu vực User & tích hợp công khai đã vào `develop`.** Kích hoạt `publicFavoriteForms=true` trong `web.xml`, hiển thị ảnh thật `/media?id=…` kèm gallery/lightbox và nút Lưu tin trên Home/Search/Detail, và hoàn thiện giao diện thương mại cho `/user/rooms`, `/user/rooms/create`, `/user/rooms/edit`, `/user/favorites`, `/user/profile`. [Bằng chứng TASK-010B](qa/TASK-010B/README.md)
+
+**TASK-012A · Module C backend trên `feature/admin`.** Dashboard đọc số liệu MariaDB. Admin có thể khóa/mở tài khoản, duyệt/từ chối/xóa tin, xem ảnh qua MediaServlet và quản lý khu vực, tiện nghi. JSP kỹ thuật dùng layout V02. TASK-012B phụ trách giao diện Admin thương mại. TASK-011 dataset và importer tiếp tục DEFERRED. [Kiểm thử TASK-012A](qa/TASK-012A/README.md) · [Bàn giao TASK-012B](docs/TEAM_HANDOVER.md#module-c--task-012b)
 
 | Thành phần | Phiên bản dùng trong Foundation |
 |---|---|
@@ -49,6 +51,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Verify-Foundat
 Thêm `-ModuleA` vào lệnh script để chạy thêm JDBC và HTTP cho Module A sau regression Foundation. Dùng `-ModuleB` để chạy Foundation, A và B trên cùng instance thử nghiệm với kho ảnh riêng. Chạy Favorite công khai với `-PublicFavorite deferred` hoặc `-PublicFavorite enabled` trong instance riêng cho từng chế độ. Fixture QA tách khỏi seed. [Lệnh kiểm thử Favorite](qa/TASK-010A/README.md)
 
 Chọn JDK 17 cho `JAVA_HOME` và đặt Maven trên PATH hoặc gọi `mvn.cmd` bằng đường dẫn riêng. Script dùng một thư mục mới trong `runtime/task001`, MariaDB 13306 và Tomcat 18081 trên loopback. Script dừng hai tiến trình do nó tạo sau khi kiểm tra. ExecutionPolicy truyền cho tiến trình con.
+
+Dùng `-ModuleB -PublicFavorite enabled -ModuleC` để chạy chuỗi Foundation, A, B, Storage, Public Favorite và C trên WAR tích hợp. Chạy `-SharedMedia outside` và `-SharedMedia webroot` riêng. [Lệnh và log kiểm thử](qa/TASK-012A/README.md)
 
 Máy mới có thể dùng Maven và Tomcat sẵn có hoặc giải nén hai bản ZIP dưới đây vào `runtime/tools` để dùng nguyên lệnh mẫu. [Maven 3.9.16 ZIP](https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.zip), [Tomcat 10.1.61 ZIP](https://repo.maven.apache.org/maven2/org/apache/tomcat/tomcat/10.1.61/tomcat-10.1.61.zip).
 

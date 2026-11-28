@@ -1,0 +1,18 @@
+<%@ page pageEncoding="UTF-8" %>
+<nav aria-label="Phân trang" class="tf-cluster" data-tf-admin-page="${page.pageNo}" data-tf-admin-total="${page.total}">
+    <c:if test="${page.pageNo > 1}">
+        <c:url var="previousUrl" value="${listRoute}">
+            <c:if test="${not empty keyword}"><c:param name="keyword" value="${keyword}"/></c:if>
+            <c:param name="status" value="${status}"/><c:param name="page" value="${page.pageNo - 1}"/>
+        </c:url>
+        <a href="<c:out value='${previousUrl}'/>">Trang trước</a>
+    </c:if>
+    <span>Trang ${page.pageNo} · ${page.total} kết quả</span>
+    <c:if test="${page.total > page.pageNo * page.pageSize}">
+        <c:url var="nextUrl" value="${listRoute}">
+            <c:if test="${not empty keyword}"><c:param name="keyword" value="${keyword}"/></c:if>
+            <c:param name="status" value="${status}"/><c:param name="page" value="${page.pageNo + 1}"/>
+        </c:url>
+        <a href="<c:out value='${nextUrl}'/>">Trang sau</a>
+    </c:if>
+</nav>

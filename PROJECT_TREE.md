@@ -17,7 +17,7 @@ TroFinder/
 │   ├── seed.sql
 │   └── migrations/002_restrict_amenity_delete.sql
 ├── docs/
-│   ├── MODULE_CONTRACTS.md        # Contract A/B/C và điều chỉnh TASK-007
+│   ├── MODULE_CONTRACTS.md        # Contract A/B/C và trạng thái triển khai
 │   ├── PROJECT_DESIGN.md          # Rà soát TASK-001
 │   ├── TEAM_ASSIGNMENT.md         # WBS và hướng dẫn riêng A/B/C
 │   ├── TEAM_HANDOVER.md           # Setup local, bàn giao UI và thứ tự tích hợp
@@ -81,13 +81,19 @@ TroFinder/
 │   ├── build.txt
 │   ├── runtime.txt
 │   └── screenshots/               # Ảnh trước/sau TASK-010B desktop và mobile (đã lọc secret)
+├── qa/TASK-012A/
+│   ├── AdminCheck.java            # Kiểm thử HTTP, JDBC và tranh chấp Admin
+│   ├── fixture.sql
+│   ├── README.md
+│   ├── build.txt
+│   └── runtime.txt
 ├── scripts/
 │   └── Verify-Foundation.ps1
 └── src/
     ├── main/
     │   ├── java/vn/trofinder/
     │   │   ├── controller/
-    │   │   │   ├── admin/DashboardServlet.java
+    │   │   │   ├── admin/        # DashboardServlet, AdminUserServlet, AdminRoomServlet, AdminCatalogServlet, AdminView
     │   │   │   ├── auth/
     │   │   │   │   ├── AccountCheckServlet.java
     │   │   │   │   ├── LoginServlet.java
@@ -105,11 +111,13 @@ TroFinder/
     │   │   │   ├── CharacterEncodingFilter.java
     │   │   │   └── CsrfFilter.java
     │   │   ├── model/
-    │   │   │   ├── bean/          # User, Room, RoomImage, Area, Amenity, RoomFilter, PageResult, RoomCard, ManagedRoomRow
+    │   │   │   ├── bean/          # User, Room, RoomImage, Area, Amenity, RoomFilter, PageResult, RoomCard, ManagedRoomRow, AdminStats
+    │   │   │   ├── bo/admin/      # StatsBO, AdminUserBO, AdminRoomBO, AdminCatalogBO, AdminWrite, AdminException
     │   │   │   ├── bo/auth/AuthBO.java
     │   │   │   ├── bo/catalog/CatalogBO.java
     │   │   │   ├── bo/publicroom/    # PublicRoomBO, ContactPhone
     │   │   │   ├── bo/user/       # ProfileBO, MyRoomBO, RoomImageStore, UserRoomException, FavoriteBO
+    │   │   │   ├── dao/admin/     # AdminStatsDAO, AdminUserDAO, AdminRoomDAO, AdminCatalogDAO, AdminSql
     │   │   │   ├── dao/auth/AuthDAO.java
     │   │   │   ├── dao/catalog/CatalogDAO.java
     │   │   │   ├── dao/publicroom/PublicRoomDAO.java  # Search loại số liên hệ trước LIKE
@@ -139,6 +147,7 @@ TroFinder/
     │           │   ├── user-page.tag
     │           │   └── user-field-errors.tag
     │           ├── views/
+    │           │   ├── admin/     # dashboard, users, rooms, catalog và các JSP fragment
     │           │   ├── auth/account-check.jsp
     │           │   ├── error/status.jsp
     │           │   ├── layout/
@@ -178,6 +187,6 @@ Bảng dưới ghi nơi sở hữu theo module. Nghiệp vụ C vẫn PLANNED. B
 |---|---|---|
 | A | `feature/core-search-shared`, `feature/core-search` | A giữ schema, config mẫu, Maven, filter, util, Bean, auth, catalog đọc, layout và asset chung. Phần Search thêm `RoomCardBean`, Servlet trong `controller.publicroom`, BO/DAO trong `model.bo.publicroom` và `model.dao.publicroom`, View trong `WEB-INF/views/public/`. |
 | B | `feature/user-room` | `controller.user`, `model.bo.user`, `model.dao.user`, `WEB-INF/views/user/` và asset riêng. B sở hữu `MediaServlet` map `/media`, Favorite và BO xóa tin dùng chung. |
-| C | `feature/admin` | Mở rộng `controller.admin.DashboardServlet` hiện có, thêm Servlet cùng package, BO/DAO trong `model.bo.admin` và `model.dao.admin`, View trong `WEB-INF/views/admin/` và asset riêng. |
+| C | `feature/admin` | `controller.admin`, `model.bo.admin`, `model.dao.admin`, `model.bean.AdminStatsBean`, View kỹ thuật trong `WEB-INF/views/admin/` và QA trong `qa/TASK-012A/`. |
 
 [Hướng dẫn từng module](docs/TEAM_ASSIGNMENT.md) · [Thứ tự tích hợp](docs/TEAM_HANDOVER.md#thứ-tự-tích-hợp)

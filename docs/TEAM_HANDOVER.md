@@ -52,6 +52,19 @@ Antigravity dùng `public/home.jsp`, `public/rooms.jsp`, `public/room-detail.jsp
 
 [Contract redirect và request attributes](MODULE_CONTRACTS.md#đích-303-favorite) · [Regression TASK-010A](../qa/TASK-010A/README.md)
 
+### Module C → TASK-012B
+
+Sau khi TASK-012A được review và tích hợp, Antigravity dùng `WEB-INF/views/admin/` và layout V02 để làm UI Admin. Giữ `data-tf-page="account"`, `data-tf-role="ADMIN"`, `data-tf-admin-view`, sidebar/topbar và `aria-current="page"` theo `activeWorkspaceNav`. `csrfToken` và `flashSuccess` đến từ request. Giữ thông báo, empty state và khả năng thao tác bằng bàn phím.
+
+| View GET | Dữ liệu và thao tác cần giữ | Marker QA |
+|---|---|---|
+| `/admin/dashboard` | `stats` dùng các getter `long`, hai Map theo thứ tự và `pendingRooms` tối đa 5 tin. Dùng nhãn và số liệu văn bản cùng biểu đồ HTML/CSS/SVG. | `data-tf-stat` mang tên KPI. `data-tf-stat-area`/`data-tf-stat-month` mang nhãn và `data-tf-stat-count` mang số. `data-tf-pending-room` mang ID. |
+| `/admin/users` | `users: List<UserBean>` dùng `id,fullName,email,role,status,createdAt`. `page: PageResult<UserBean>`. Giữ `keyword,status` trong phân trang. POST `/lock` hoặc `/unlock` dưới route danh sách, gửi `id`. Ẩn nút khóa với ADMIN. | `data-tf-admin-user`, `data-tf-admin-page`, `data-tf-admin-total`. |
+| `/admin/rooms` | `rooms: List<ManagedRoomRowBean>` dùng `id,title,address,description,ownerName,areaName,price,areaM2,approvalStatus,availability,rejectReason,contentRevision`. `page: PageResult<ManagedRoomRowBean>`. Giữ `status` trong phân trang. `roomAmenities[room.id]`, `roomImages[room.id]` dùng `name` tiện nghi và `id` ảnh. Preview dùng `/media?id=…`. POST `/approve` và `/reject` gửi `id,contentRevision`, từ chối thêm `reason`. POST `/delete` gửi `id`. | `data-tf-admin-room`, `data-tf-admin-image`, marker phân trang như Users. |
+| `/admin/catalog/areas` và `/admin/catalog/amenities` | `catalog` là `areas` hoặc `amenities`, `items` có `id,name`. POST `/create` gửi `name`, `/update` gửi `id,name`, `/delete` gửi `id`. Các action nằm dưới route tương ứng. | `data-tf-catalog-item` mang ID. |
+
+Form POST dùng URL-encoded, mỗi form có một `csrfToken` trong body. Giữ HTTP 400/403/404/409 ở các phản hồi lỗi. `data-tf-field-error` dùng các khóa `name`, `id` và `reason` theo `fieldErrors`. Trùng tên và xóa danh mục đang dùng trả 409. Revision cũ hoặc tin vừa được xử lý trả 409. Thành công trả 303 về danh sách và hiển thị flash một lần. Khi thay View chạy lại Foundation và các ca C01–C06. [Contract Admin](MODULE_CONTRACTS.md#dashboard-và-dữ-liệu-quản-trị--implemented-c) · [QA TASK-012A](../qa/TASK-012A/README.md)
+
 ### Bàn giao kho ảnh và chuẩn bị demo
 
 Tạo thư mục riêng có quyền đọc/ghi cho Tomcat và đặt `TROFINDER_MEDIA_ROOT` tới đường dẫn tuyệt đối trên máy đang dùng. Có thể dùng JVM property `trofinder.media.root`. Kho phải nằm ngoài webroot thực tế, `webapps` và `wtpwebapps`. Với JVM độc lập gọi BO thao tác ảnh, đặt thêm `-Dtrofinder.web.root` tới webroot đã triển khai hoặc thư mục chứa WAR đang deploy. Kho ảnh kiểm tra cùng quy tắc khi đọc, ghi, publish và dọn file. DB chỉ lưu basename UUID. Khi chuyển máy, ngừng ghi vào bản demo, sao chép DB demo tương ứng cùng các file đã commit sang môi trường demo riêng, giữ tên file và cấu hình lại root. `.staging` dùng tạm và có thể tạo lại. [Mẫu cấu hình](../config/media.properties.example) · [Kiểm thử TASK-009-F](../qa/TASK-009-F/README.md)

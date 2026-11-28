@@ -30,8 +30,10 @@
             </span>
         </a>
 
-        <span class="tf-sidebar__section-label tf-mt-4">Module C · Chưa triển khai</span>
-        <div class="tf-side-item is-planned" aria-disabled="true">
+        <span class="tf-sidebar__section-label tf-mt-4">Quản lý</span>
+        <a href="<c:url value='/admin/users'/>"
+           class="tf-side-item ${requestScope.activeWorkspaceNav == 'users' ? 'is-active' : ''}"
+           <c:if test="${requestScope.activeWorkspaceNav == 'users'}">aria-current="page"</c:if>>
             <span class="tf-side-item__label">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -41,9 +43,10 @@
                 </svg>
                 <span>Người dùng</span>
             </span>
-            <span class="tf-side-tag">PLANNED</span>
-        </div>
-        <div class="tf-side-item is-planned" aria-disabled="true">
+        </a>
+        <a href="<c:url value='/admin/rooms'/>"
+           class="tf-side-item ${requestScope.activeWorkspaceNav == 'rooms' ? 'is-active' : ''}"
+           <c:if test="${requestScope.activeWorkspaceNav == 'rooms'}">aria-current="page"</c:if>>
             <span class="tf-side-item__label">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path d="M9 11l3 3L22 4"></path>
@@ -51,9 +54,10 @@
                 </svg>
                 <span>Duyệt tin phòng</span>
             </span>
-            <span class="tf-side-tag">PLANNED</span>
-        </div>
-        <div class="tf-side-item is-planned" aria-disabled="true">
+        </a>
+        <a href="<c:url value='/admin/catalog/areas'/>"
+           class="tf-side-item ${requestScope.activeWorkspaceNav == 'catalog' ? 'is-active' : ''}"
+           <c:if test="${requestScope.activeWorkspaceNav == 'catalog'}">aria-current="page"</c:if>>
             <span class="tf-side-item__label">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
@@ -62,8 +66,7 @@
                 </svg>
                 <span>Khu vực &amp; Tiện nghi</span>
             </span>
-            <span class="tf-side-tag">PLANNED</span>
-        </div>
+        </a>
     </div>
 
     <div class="tf-sidebar__footer">
