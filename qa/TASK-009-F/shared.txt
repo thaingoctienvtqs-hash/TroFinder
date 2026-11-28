@@ -1,0 +1,19 @@
+TASK-009-F · 2026-11-28 (UTC+07:00)
+Branch: feature/user-room-shared (PR #4)
+Build: mvn -B -ntp clean verify · BUILD SUCCESS, 8 PASS, 0 FAIL, 0 SKIP.
+WAR entries checked: MediaDeployment.class present, MyRoomServlet.class absent.
+Tomcat 10.1.61 and MariaDB 10.4.32. Both final smoke runs exited 0.
+Earlier attempts encountered disposable MariaDB startup, Aria write or connection errors before Media.
+
+Mode: outside
+PASS S09-01 Disposable MariaDB/Tomcat and custom expanded deployment path
+PASS S09-02 JPEG/PNG exact MIME, body, private no-store and nosniff
+PASS S09-03 Private photo permissions for Guest, owner, Admin and another User
+PASS S09-04 Missing file and missing metadata return 404
+PASS S09-05 Authorized images are served from a separate filesystem directory
+PASS RT-04 Tomcat deployed without unexpected errors; expected database diagnostic was sanitized
+Mode: webroot
+PASS S09-01 Disposable MariaDB/Tomcat and custom expanded deployment path
+PASS S09-06 Misconfigured media under the actual custom webroot is refused; fixtures preserved
+PASS RT-04 Tomcat deployed without unexpected errors; expected database diagnostic was sanitized
+SHA256=64A873050FE16E27BCCC170AE633F384C2652C8AC0128CD1837501FBD529EF2D
