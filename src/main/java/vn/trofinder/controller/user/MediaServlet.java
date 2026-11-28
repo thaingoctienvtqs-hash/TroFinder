@@ -39,7 +39,8 @@ public final class MediaServlet extends HttpServlet {
 
         RoomImageStore.LocalImage image;
         try {
-            image = rooms.openImage((UserBean) request.getAttribute(WebUtil.LOGGED_USER), imageId);
+            image = rooms.openImage((UserBean) request.getAttribute(WebUtil.LOGGED_USER), imageId,
+                    getServletContext().getRealPath("/"));
         } catch (SQLException error) {
             WebUtil.databaseError(response, error);
             return;
@@ -52,6 +53,7 @@ public final class MediaServlet extends HttpServlet {
             return;
         }
         try (var local = image) {
+            response.setCharacterEncoding(null);
             response.setContentType(local.contentType());
             local.input().transferTo(response.getOutputStream());
         }

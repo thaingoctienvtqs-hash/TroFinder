@@ -10,7 +10,8 @@ TroFinder/
 ├── README.md
 ├── pom.xml
 ├── config/
-│   └── db.properties.example
+│   ├── db.properties.example
+│   └── media.properties.example
 ├── database/
 │   ├── schema.sql
 │   ├── seed.sql
@@ -58,6 +59,11 @@ TroFinder/
 │   ├── README.md
 │   ├── runtime.txt
 │   └── screenshots/               # Ảnh trước/sau desktop và mobile TASK-008
+├── qa/TASK-009/
+│   ├── ModuleBCheck.java
+│   ├── fault-fixture.sql
+│   ├── README.md
+│   └── runtime.txt
 ├── scripts/
 │   └── Verify-Foundation.ps1
 └── src/
@@ -70,11 +76,12 @@ TroFinder/
     │   │   │   │   ├── LoginServlet.java
     │   │   │   │   ├── LogoutServlet.java
     │   │   │   │   └── RegisterServlet.java
-    │   │   │   └── publicroom/
-    │   │   │       ├── HomeServlet.java
-    │   │   │       ├── PublicRoomQuery.java
-    │   │   │       ├── RoomDetailServlet.java
-    │   │   │       └── RoomSearchServlet.java
+    │   │   │   ├── publicroom/
+    │   │   │   │   ├── HomeServlet.java
+    │   │   │   │   ├── PublicRoomQuery.java
+    │   │   │   │   ├── RoomDetailServlet.java
+    │   │   │   │   └── RoomSearchServlet.java
+    │   │   │   └── user/         # ProfileServlet, MyRoomServlet, MediaServlet, FavoriteServlet, UserView
     │   │   ├── filter/
     │   │   │   ├── AuthFilter.java
     │   │   │   ├── CharacterEncodingFilter.java
@@ -84,9 +91,11 @@ TroFinder/
     │   │   │   ├── bo/auth/AuthBO.java
     │   │   │   ├── bo/catalog/CatalogBO.java
     │   │   │   ├── bo/publicroom/    # PublicRoomBO, ContactPhone
+    │   │   │   ├── bo/user/       # ProfileBO, MyRoomBO, RoomImageStore, UserRoomException, FavoriteBO
     │   │   │   ├── dao/auth/AuthDAO.java
     │   │   │   ├── dao/catalog/CatalogDAO.java
-    │   │   │   └── dao/publicroom/PublicRoomDAO.java  # Search loại số liên hệ trước LIKE
+    │   │   │   ├── dao/publicroom/PublicRoomDAO.java  # Search loại số liên hệ trước LIKE
+    │   │   │   └── dao/user/      # ProfileDAO, MyRoomDAO, FavoriteDAO
     │   │   └── util/
     │   │       ├── CsrfUtil.java
     │   │       ├── DBUtil.java
@@ -107,7 +116,9 @@ TroFinder/
     │       └── WEB-INF/
     │           ├── tags/
     │           │   ├── room-card.tag
-    │           │   └── search-page-link.tag
+    │           │   ├── search-page-link.tag
+    │           │   ├── user-page.tag
+    │           │   └── user-field-errors.tag
     │           ├── views/
     │           │   ├── auth/account-check.jsp
     │           │   ├── error/status.jsp
@@ -123,6 +134,7 @@ TroFinder/
     │           │   │   ├── user-account-shell.jsp
     │           │   │   ├── user-sidebar.jsp
     │           │   │   └── workspace-topbar.jsp
+    │           │   ├── user/      # profile, my-rooms, room-form và favorites
     │           │   └── public/
     │           │       ├── home.jsp
     │           │       ├── login.jsp
@@ -141,7 +153,7 @@ TroFinder/
 
 ## Vị trí theo module
 
-Bảng dưới ghi nơi sở hữu theo module. Nghiệp vụ B/C vẫn PLANNED.
+Bảng dưới ghi nơi sở hữu theo module. Nghiệp vụ C vẫn PLANNED. Backend B và các view kỹ thuật đang review.
 
 | Chủ | Nhánh dự kiến | Vị trí |
 |---|---|---|

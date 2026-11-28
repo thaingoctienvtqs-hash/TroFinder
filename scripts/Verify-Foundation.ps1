@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory = $true)][string]$TomcatHome,
     [Parameter(Mandatory = $true)][string]$MariaDbBin,
-    [switch]$ModuleA
+    [switch]$ModuleA,
+    [switch]$ModuleB
 )
 
 $ErrorActionPreference = 'Stop'
@@ -51,6 +52,7 @@ $temp = Join-Path $run 'mariadb-temp'
 $base = Join-Path $run 'tomcat'
 $configPath = Join-Path $run 'qa-db.properties'
 $oldConfig = $env:TROFINDER_DB_CONFIG
+$oldMedia = $env:TROFINDER_MEDIA_ROOT
 $oldOutputEncoding = $OutputEncoding
 $utf8 = New-Object Text.UTF8Encoding($false)
 $OutputEncoding = $utf8
@@ -149,6 +151,10 @@ db.user=trofinder_qa
 db.password=$appPassword
 "@, $utf8)
     $env:TROFINDER_DB_CONFIG = $configPath
+    if ($ModuleB) {
+        $env:TROFINDER_MEDIA_ROOT = Join-Path $run 'media'
+        New-Item -ItemType Directory -Path $env:TROFINDER_MEDIA_ROOT | Out-Null
+    }
     New-Item -ItemType Directory -Path "$base\conf", "$base\logs", "$base\temp", "$base\webapps" | Out-Null
     Copy-Item -Path "$TomcatHome\conf\*" -Destination "$base\conf"
     [IO.File]::WriteAllText("$base\conf\server.xml", @'
@@ -193,13 +199,22 @@ db.password=$appPassword
     & $java '-Dfile.encoding=UTF-8' -cp "$root\target\classes;$driver" $qaSource 'http://127.0.0.1:18081/trofinder'
     if ($LASTEXITCODE -ne 0) { throw 'Foundation checks failed.' }
 
-    if ($ModuleA) {
+    if ($ModuleA -or $ModuleB) {
         $fixture = Join-Path $root 'qa\TASK-007\fixture.sql'
         Get-Content -Raw -Encoding UTF8 -LiteralPath $fixture | & $mysql @mysqlOptions trofinder
         if ($LASTEXITCODE -ne 0) { throw 'Module A fixture import failed on the isolated database.' }
         $qaSource = Join-Path $root 'qa\TASK-007\PublicRoomCheck.java'
         & $java '-Dfile.encoding=UTF-8' -cp "$root\target\classes;$driver" $qaSource 'http://127.0.0.1:18081/trofinder'
         if ($LASTEXITCODE -ne 0) { throw 'Module A checks failed.' }
+    }
+
+    if ($ModuleB) {
+        $fixture = Join-Path $root 'qa\TASK-009\fault-fixture.sql'
+        Get-Content -Raw -Encoding UTF8 -LiteralPath $fixture | & $mysql @mysqlOptions trofinder
+        if ($LASTEXITCODE -ne 0) { throw 'Module B fault fixture import failed on the isolated database.' }
+        $qaSource = Join-Path $root 'qa\TASK-009\ModuleBCheck.java'
+        & $java '-Dfile.encoding=UTF-8' '-Djava.awt.headless=true' -cp "$root\target\classes;$driver" $qaSource 'http://127.0.0.1:18081/trofinder' $env:TROFINDER_MEDIA_ROOT "$base\work"
+        if ($LASTEXITCODE -ne 0) { throw 'Module B checks failed.' }
     }
 
     $tomcatError = [string](Get-Content -LiteralPath "$run\tomcat-stderr.log" -Raw)
@@ -224,5 +239,6 @@ db.password=$appPassword
         if (!$db.WaitForExit(5000)) { $db.Kill() }
     }
     $env:TROFINDER_DB_CONFIG = $oldConfig
+    $env:TROFINDER_MEDIA_ROOT = $oldMedia
     $OutputEncoding = $oldOutputEncoding
 }

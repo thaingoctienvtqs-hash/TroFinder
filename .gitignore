@@ -4,6 +4,7 @@
 !/config/db.properties.example
 /runtime/
 /uploads/
+/trofinder-media/
 /backups/
 /releases/
 *.log

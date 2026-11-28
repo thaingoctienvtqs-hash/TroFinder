@@ -36,6 +36,19 @@ Mỗi người bàn giao route và shape dữ liệu cho Antigravity trước kh
 
 Antigravity dùng `public/home.jsp`, `public/rooms.jsp`, `public/room-detail.jsp` và các tag kỹ thuật đang render dữ liệu thật. Duy trì `data-tf-page`, `data-tf-room-id`, `data-tf-result-total`, `data-tf-detail-id`, `data-tf-contact-phone` để chạy lại regression. Dùng `PageResult.items/pageNo/pageSize/total` để tính điều hướng. Khi phân trang, giữ tham số đã validate và từng giá trị `amenityId`; khi áp dụng bộ lọc mới thì bắt đầu lại từ trang 1. Render empty state cho danh sách, album và tiện nghi. Dùng `contactPhoneDisplay` và `showFullContactPhone` cho liên hệ. Giữ placeholder ảnh và chưa render action Favorite đến khi tích hợp B. [Getter, params và mã lỗi](MODULE_CONTRACTS.md#request-attributes-công-khai--implemented) · [Bằng chứng Module A](../qa/TASK-007/README.md)
 
+### Module B → TASK-010
+
+- `/user/profile` nhận `profile`, `fieldErrors`, `submittedName`, `submittedPhone`, `flashSuccess`. Form URL-encoded gửi `fullName`, `phone` và các trường mật khẩu trong contract. Chỉ render họ tên/số đã nhập trên lỗi. Giữ một token mỗi form.
+- `/user/rooms` nhận `rooms: List<ManagedRoomRowBean>`. Dùng `approvalStatus`, `availability`, `rejectReason`, `contentRevision`, `coverImageId`. Create/Edit nhận `room`, `areas`, `amenities`, `selectedAmenityIds`, `images` và `fieldErrors`. Các form chính dùng multipart. Các form ảnh tách riêng và gửi `id,imageId,contentRevision,csrfToken`. Asset đi qua `/media?id=…`, dùng fallback khi thiếu hoặc 404.
+- `/user/favorites` nhận `rooms` và `hiddenFavoriteRoomIds`. Dòng ẩn chỉ hiện thông báo và nút bỏ lưu. Dùng POST URL-encoded và các đích cố định trong contract. Ở phía công khai, A nối API batch sau review shared. Antigravity bật nút lưu và ảnh thật khi integration sẵn sàng, rồi chạy lại regression A/B.
+- Giữ `data-tf-page`, lỗi `data-tf-field-error`, một form logout và `activeWorkspaceNav=profile|my-rooms|favorites`. 400 cho dữ liệu sai, 403 cho sai quyền hoặc token, 404 cho tài nguyên thiếu, 409 yêu cầu tải lại form, 413 cho upload vượt giới hạn, 303 cho thành công.
+
+### Bàn giao kho ảnh và chuẩn bị demo
+
+Tạo thư mục riêng có quyền đọc/ghi cho Tomcat và đặt `TROFINDER_MEDIA_ROOT` tới đường dẫn tuyệt đối trên máy đang dùng. Có thể dùng JVM property `trofinder.media.root`. DB chỉ lưu basename UUID. Khi chuyển máy, ngừng ghi vào bản demo, sao chép DB demo tương ứng cùng các file đã commit sang môi trường demo riêng, giữ tên file và cấu hình lại root. `.staging` dùng tạm và có thể tạo lại. [Mẫu cấu hình](../config/media.properties.example)
+
+Bước tạo demo chạy sau nghiệm thu B. Dùng `MyRoomBO.create` hoặc form thật để tái sử dụng validation, transaction và kho ảnh. Tra ID khu vực và tiện nghi từ danh mục tại đích. Dùng mô hình review của C để có đủ trạng thái và cập nhật `RENTED` qua action availability. Giữ dữ liệu minh họa và manifest nguồn ảnh riêng với seed và fixture QA. Manifest ghi file hoặc khóa tin, nguồn, tác giả/công cụ tạo, giấy phép hoặc quyền sử dụng. Chỉ dùng ảnh tạo riêng, ảnh nhóm chụp hoặc có quyền sử dụng. Giữ dữ liệu người dùng hiện tại ngoài quy trình import demo.
+
 ## Thứ tự tích hợp
 
 1. **A và C có thể bắt đầu cùng B.** A bàn giao `RoomCardBean`, `ManagedRoomRowBean` và API đọc card theo ID qua PR `contract-change` để B/C review sớm. A làm Home/Search/Detail từ schema và seed. C làm dashboard, danh mục và danh sách duyệt từ dữ liệu hiện có. UI dùng ảnh thay thế và giữ thao tác phụ thuộc ở trạng thái chờ.
