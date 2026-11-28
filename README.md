@@ -12,7 +12,9 @@ TroFinder là đồ án Công nghệ Web, đề tài 14 về website tìm kiếm
 
 **TASK-009 / TASK-009-F · Module B đã tích hợp.** Có hồ sơ, quản lý tin, ảnh JPEG/PNG local và Favorite với view kỹ thuật. [Bàn giao Module B](docs/TEAM_HANDOVER.md#module-b--task-010) · [Bằng chứng TASK-009-F](qa/TASK-009-F/README.md)
 
-**TASK-010A · Backend Favorite công khai đang review.** Home, Search và Detail lấy trạng thái lưu theo lô cho User ACTIVE. Form công khai và bật token cho các form thuộc TASK-010B. [Contract bàn giao TASK-010B](docs/TEAM_HANDOVER.md#favorite-công-khai--task-010b) · [Kiểm thử TASK-010A](qa/TASK-010A/README.md)
+**TASK-010A · Backend Favorite công khai đã tích hợp.** Home, Search và Detail lấy trạng thái lưu theo lô cho User ACTIVE. [Contract bàn giao TASK-010B](docs/TEAM_HANDOVER.md#favorite-công-khai--task-010b) · [Kiểm thử TASK-010A](qa/TASK-010A/README.md)
+
+**TASK-010B · Giao diện khu vực User & tích hợp công khai (`feature/user-workspace-ui`).** Kích hoạt `publicFavoriteForms=true` trong `web.xml`, hiển thị ảnh thật `/media?id=…` kèm gallery/lightbox và nút Lưu tin trên Home/Search/Detail, và hoàn thiện giao diện thương mại cho `/user/rooms`, `/user/rooms/create`, `/user/rooms/edit`, `/user/favorites`, `/user/profile` (đang review). [Bằng chứng TASK-010B](qa/TASK-010B/README.md)
 
 | Thành phần | Phiên bản dùng trong Foundation |
 |---|---|

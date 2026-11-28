@@ -11,3 +11,6 @@
     <link rel="stylesheet" href="<c:url value='/assets/css/public.css'/>">
 </c:if>
 <script src="<c:url value='/assets/js/common.js'/>" charset="UTF-8" defer></script>
+<c:if test="${requestScope.useWorkspaceJs}">
+    <script src="<c:url value='/assets/js/user-workspace.js'/>" charset="UTF-8" defer></script>
+</c:if>

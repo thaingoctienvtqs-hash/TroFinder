@@ -39,63 +39,179 @@
             <span class="tf-breadcrumb__current"><c:out value="${room.title}"/></span>
         </nav>
 
+        <c:set var="detailFav" value="${requestScope.favoriteRoomIds != null and requestScope.favoriteRoomIds.contains(room.id)}"/>
+        <c:set var="mainImage" value="${null}"/>
+        <c:set var="mainImageIndex" value="0"/>
+        <c:if test="${not empty images}">
+            <c:set var="mainImage" value="${images[0]}"/>
+            <c:forEach items="${images}" var="imgItem" varStatus="st">
+                <c:if test="${imgItem.cover}">
+                    <c:set var="mainImage" value="${imgItem}"/>
+                    <c:set var="mainImageIndex" value="${st.index}"/>
+                </c:if>
+            </c:forEach>
+        </c:if>
+
         <div class="tf-pub-detail-grid">
             <article class="tf-pub-detail-main">
-                <section class="tf-pub-gallery" aria-label="Hình ảnh phòng trọ">
-                    <div class="tf-pub-gallery__stage">
-                        <div class="tf-pub-gallery__badge-row">
-                            <c:choose>
-                                <c:when test="${room.availability == 'AVAILABLE'}">
-                                    <span class="tf-badge tf-badge--success">Còn phòng</span>
-                                </c:when>
-                                <c:otherwise>
-                                    <span class="tf-badge tf-badge--accent">Đã cho thuê</span>
-                                </c:otherwise>
-                            </c:choose>
-                            <span class="tf-badge tf-badge--neutral"><c:out value="${imageCount}"/> ảnh đính kèm</span>
-                        </div>
+                <section class="tf-pub-gallery" aria-label="Hình ảnh phòng trọ" <c:if test="${not empty images}">data-tf-gallery</c:if>>
+                    <c:choose>
+                        <c:when test="${empty images}">
+                            <div class="tf-pub-gallery__stage">
+                                <div class="tf-pub-gallery__badge-row">
+                                    <c:choose>
+                                        <c:when test="${room.availability == 'AVAILABLE'}">
+                                            <span class="tf-badge tf-badge--success">Còn phòng</span>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <span class="tf-badge tf-badge--accent">Đã cho thuê</span>
+                                        </c:otherwise>
+                                    </c:choose>
+                                    <span class="tf-badge tf-badge--neutral">0 ảnh đính kèm</span>
+                                </div>
 
-                        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="3" y="5" width="18" height="14" rx="2"></rect>
-                            <circle cx="8.5" cy="10.5" r="1.5"></circle>
-                            <path d="M21 15l-5-5L5 19"></path>
-                        </svg>
+                                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                                    <circle cx="8.5" cy="10.5" r="1.5"></circle>
+                                    <path d="M21 15l-5-5L5 19"></path>
+                                </svg>
 
-                        <c:choose>
-                            <c:when test="${empty images}">
                                 <p class="tf-room-card__thumb-label">
                                     <strong>Chưa có ảnh.</strong> Chủ tin hiện chưa tải lên hình ảnh cho phòng này.
                                 </p>
-                            </c:when>
-                            <c:otherwise>
-                                <p class="tf-room-card__thumb-label">
-                                    Tin đăng có <strong><c:out value="${imageCount}"/> ảnh</strong> đính kèm từ chủ trọ. Liên hệ chủ tin để nhận ảnh chi tiết và hẹn xem phòng trực tiếp.
-                                </p>
-                            </c:otherwise>
-                        </c:choose>
-                    </div>
+                            </div>
+                        </c:when>
+                        <c:otherwise>
+                            <c:url value="/media" var="mainImageUrl">
+                                <c:param name="id" value="${mainImage.id}"/>
+                            </c:url>
+                            <div class="tf-pub-gallery__stage tf-pub-gallery__stage--photo tf-media-frame" data-tf-gallery-stage data-tf-media-frame>
+                                <div class="tf-pub-gallery__badge-row">
+                                    <div class="tf-cluster" style="gap: 0.4rem;">
+                                        <c:choose>
+                                            <c:when test="${room.availability == 'AVAILABLE'}">
+                                                <span class="tf-badge tf-badge--success">Còn phòng</span>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <span class="tf-badge tf-badge--accent">Đã cho thuê</span>
+                                            </c:otherwise>
+                                        </c:choose>
+                                        <span class="tf-badge tf-badge--primary" data-tf-gallery-cover-badge <c:if test="${not mainImage.cover}">hidden</c:if>>Ảnh chính</span>
+                                    </div>
+                                    <span class="tf-badge tf-badge--neutral"><c:out value="${imageCount}"/> ảnh đính kèm</span>
+                                </div>
 
-                    <c:if test="${not empty images}">
-                        <div class="tf-pub-gallery__thumbs" aria-label="Thông tin ảnh từ chủ tin">
-                            <c:forEach items="${images}" var="img" varStatus="st">
-                                <span class="tf-pub-gallery__slot ${img.cover ? 'tf-pub-gallery__slot--cover' : ''}">
-                                    Ảnh #<c:out value="${st.count}"/>
-                                    <c:if test="${img.cover}"> · Ảnh chính</c:if>
-                                </span>
-                            </c:forEach>
-                        </div>
-                    </c:if>
+                                <img class="tf-pub-gallery__main-img tf-media-img"
+                                     src="${mainImageUrl}"
+                                     alt="Ảnh ${mainImageIndex + 1} của <c:out value='${room.title}'/>"
+                                     data-tf-gallery-main data-tf-media-img>
+
+                                <div class="tf-pub-gallery__fallback-panel" aria-hidden="true">
+                                    <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                                        <circle cx="8.5" cy="10.5" r="1.5"></circle>
+                                        <path d="M21 15l-5-5L5 19"></path>
+                                    </svg>
+                                    <p class="tf-text-sm"><strong>Ảnh tạm thời không tải được.</strong> Vui lòng chọn ảnh khác hoặc liên hệ chủ tin.</p>
+                                </div>
+
+                                <c:if test="${imageCount > 1}">
+                                    <button type="button" class="tf-gallery-nav tf-gallery-nav--prev" data-tf-gallery-prev aria-label="Ảnh trước">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                            <path d="M15 18l-6-6 6-6"></path>
+                                        </svg>
+                                    </button>
+                                    <button type="button" class="tf-gallery-nav tf-gallery-nav--next" data-tf-gallery-next aria-label="Ảnh tiếp theo">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                            <path d="M9 18l6-6-6-6"></path>
+                                        </svg>
+                                    </button>
+                                </c:if>
+
+                                <div class="tf-gallery-stage-footer">
+                                    <span class="tf-gallery-counter" data-tf-gallery-counter><c:out value="${mainImageIndex + 1}"/> / <c:out value="${imageCount}"/></span>
+                                    <button type="button" class="tf-gallery-zoom-btn" data-tf-gallery-zoom aria-label="Xem ảnh kích thước lớn">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path>
+                                        </svg>
+                                        Phóng to
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="tf-pub-gallery__thumb-strip" role="group" aria-label="Danh sách ảnh phòng trọ" data-tf-gallery-thumbs>
+                                <c:forEach items="${images}" var="img" varStatus="st">
+                                    <c:url value="/media" var="thumbUrl">
+                                        <c:param name="id" value="${img.id}"/>
+                                    </c:url>
+                                    <c:set var="thumbAlt">Ảnh <c:out value="${st.count}"/> của <c:out value="${room.title}"/></c:set>
+                                    <c:set var="thumbCaption">Ảnh <c:out value="${st.count}"/> / <c:out value="${imageCount}"/><c:if test="${img.cover}"> · Ảnh chính</c:if></c:set>
+                                    <button type="button"
+                                            class="tf-gallery-thumb-btn tf-media-frame ${img.id == mainImage.id ? 'is-active' : ''}"
+                                            data-tf-gallery-thumb
+                                            data-tf-media-frame
+                                            data-index="${st.index}"
+                                            data-src="${thumbUrl}"
+                                            data-alt="${thumbAlt}"
+                                            data-caption="${thumbCaption}"
+                                            data-cover="${img.cover ? 'true' : 'false'}"
+                                            aria-label="Chọn <c:out value='${thumbCaption}'/>"
+                                            aria-pressed="${img.id == mainImage.id ? 'true' : 'false'}"
+                                            <c:if test="${img.id == mainImage.id}">aria-current="true"</c:if>>
+                                        <img class="tf-media-img" src="${thumbUrl}" alt="" loading="lazy" data-tf-media-img>
+                                        <span class="tf-gallery-thumb-btn__fallback">Ảnh #<c:out value="${st.count}"/></span>
+                                        <c:if test="${img.cover}">
+                                            <span class="tf-gallery-thumb-btn__tag">Chính</span>
+                                        </c:if>
+                                    </button>
+                                </c:forEach>
+                            </div>
+                        </c:otherwise>
+                    </c:choose>
                 </section>
 
                 <section class="tf-pub-detail-card">
-                    <h1 class="tf-pub-detail-title"><c:out value="${room.title}"/></h1>
-                    <p class="tf-pub-detail-address">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path d="M12 21s-6-4.35-6-10a6 6 0 1 1 12 0c0 5.65-6 10-6 10z"></path>
-                            <circle cx="12" cy="11" r="2.2"></circle>
-                        </svg>
-                        <span><c:out value="${room.address}"/> · <c:out value="${areaName}"/></span>
-                    </p>
+                    <div class="tf-pub-detail-head-row">
+                        <div class="tf-pub-detail-head-main">
+                            <h1 class="tf-pub-detail-title"><c:out value="${room.title}"/></h1>
+                            <p class="tf-pub-detail-address">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M12 21s-6-4.35-6-10a6 6 0 1 1 12 0c0 5.65-6 10-6 10z"></path>
+                                    <circle cx="12" cy="11" r="2.2"></circle>
+                                </svg>
+                                <span><c:out value="${room.address}"/> · <c:out value="${areaName}"/></span>
+                            </p>
+                        </div>
+
+                        <div class="tf-pub-detail-save-slot">
+                            <c:choose>
+                                <c:when test="${not empty requestScope.csrfToken and requestScope.loggedUser.role == 'USER'}">
+                                    <form method="post" action="<c:url value='/user/favorites/toggle'/>" class="tf-fav-inline-form">
+                                        <input type="hidden" name="csrfToken" value="<c:out value='${requestScope.csrfToken}'/>">
+                                        <input type="hidden" name="roomId" value="${room.id}">
+                                        <input type="hidden" name="returnTo" value="detail">
+                                        <button type="submit" class="tf-fav-btn tf-fav-btn--detail ${detailFav ? 'is-favorited' : ''}" aria-pressed="${detailFav ? 'true' : 'false'}">
+                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                                            </svg>
+                                            <c:choose>
+                                                <c:when test="${detailFav}">Đã lưu</c:when>
+                                                <c:otherwise>Lưu tin</c:otherwise>
+                                            </c:choose>
+                                        </button>
+                                    </form>
+                                </c:when>
+                                <c:when test="${empty requestScope.loggedUser}">
+                                    <a href="<c:url value='/login'/>" class="tf-fav-btn tf-fav-btn--guest tf-fav-btn--detail">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                                        </svg>
+                                        Đăng nhập để lưu tin
+                                    </a>
+                                </c:when>
+                            </c:choose>
+                        </div>
+                    </div>
 
                     <div class="tf-pub-metrics">
                         <div class="tf-pub-metric">
@@ -291,6 +407,44 @@
             </c:otherwise>
         </c:choose>
     </div>
+
+    <c:if test="${not empty images}">
+        <div id="tf-gallery-lightbox" class="tf-lightbox" role="dialog" aria-modal="true" aria-labelledby="tf-lightbox-title" hidden>
+            <h2 id="tf-lightbox-title" class="tf-sr-only">Xem ảnh phòng trọ kích thước lớn</h2>
+            <div class="tf-lightbox__bar">
+                <div class="tf-lightbox__meta">
+                    <span class="tf-lightbox__counter" data-tf-lightbox-counter>1 / <c:out value="${imageCount}"/></span>
+                    <span class="tf-lightbox__caption" data-tf-lightbox-caption><c:out value="${room.title}"/></span>
+                </div>
+                <button type="button" class="tf-lightbox__close" data-tf-lightbox-close aria-label="Đóng xem ảnh">Đóng ×</button>
+            </div>
+            <div class="tf-lightbox__stage" data-tf-lightbox-stage>
+                <c:if test="${imageCount > 1}">
+                    <button type="button" class="tf-gallery-nav tf-gallery-nav--prev" data-tf-lightbox-prev aria-label="Ảnh trước">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                            <path d="M15 18l-6-6 6-6"></path>
+                        </svg>
+                    </button>
+                </c:if>
+                <img class="tf-lightbox__img" src="<c:url value='/media'><c:param name='id' value='${mainImage.id}'/></c:url>" alt="<c:out value='${room.title}'/>" data-tf-lightbox-img>
+                <div class="tf-lightbox__fallback" data-tf-lightbox-fallback aria-hidden="true">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                        <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                        <circle cx="8.5" cy="10.5" r="1.5"></circle>
+                        <path d="M21 15l-5-5L5 19"></path>
+                    </svg>
+                    <p>Ảnh này hiện không tải được từ máy chủ.</p>
+                </div>
+                <c:if test="${imageCount > 1}">
+                    <button type="button" class="tf-gallery-nav tf-gallery-nav--next" data-tf-lightbox-next aria-label="Ảnh tiếp theo">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                            <path d="M9 18l6-6-6-6"></path>
+                        </svg>
+                    </button>
+                </c:if>
+            </div>
+        </div>
+    </c:if>
 </main>
 
 <jsp:include page="/WEB-INF/views/layout/footer.jsp"/>

@@ -192,18 +192,22 @@ class PublicRoomCheck {
                 "A07-23 Guest/User/Admin detail and no shared cache");
         check(List.of(guest, admin).stream().map(HttpResponse::body).allMatch(body ->
                         body.contains("data-tf-contact-phone=\"masked\"") && body.contains("090****")
-                                && noContactOrStorageLeak(body) && noPublicControls(body)),
-                "A07-24 Masked Guest/Admin responses and stored phone variants absent");
-        check(user.body().contains("data-tf-contact-phone=\"full\"") && user.body().contains("href=\"tel:0900000041\""),
-                "A07-25 Active User gets full valid phone");
+                                && noContactOrStorageLeak(body) && noFavoriteFormLeak(body)
+                                && body.contains("/media?id=")),
+                "A07-24 Masked Guest/Admin responses, real media src, and stored phone variants absent");
+        check(user.body().contains("data-tf-contact-phone=\"full\"") && user.body().contains("href=\"tel:0900000041\"")
+                        && user.body().contains("/user/favorites/toggle") && user.body().contains("/media?id="),
+                "A07-25 Active User gets full valid phone, media, and favorite toggle");
         var invalid = get("/room?id=" + invalidPhone, null);
         var cards = get("/rooms?keyword=QA007-01", null);
         check(invalid.statusCode() == 200 && cards.statusCode() == 200
-                        && noContactOrStorageLeak(cards.body()) && noPublicControls(cards.body())
-                        && noContactOrStorageLeak(invalid.body()) && noPublicControls(invalid.body())
+                        && noContactOrStorageLeak(cards.body()) && noFavoriteFormLeak(cards.body())
+                        && cards.body().contains("/media?id=")
+                        && noContactOrStorageLeak(invalid.body()) && noFavoriteFormLeak(invalid.body())
+                        && invalid.body().contains("/media?id=")
                         && !invalid.body().contains("data-tf-contact-phone")
                         && !invalid.body().contains("12x"),
-                "A07-26 Contact and storage data protected; Media and Favorite controls remain deferred in public views");
+                "A07-26 Contact and storage data protected; Media rendered and Favorite forms restricted to Active User");
     }
 
     private static boolean noContactOrStorageLeak(String xml) {
@@ -212,8 +216,8 @@ class PublicRoomCheck {
                 .noneMatch(xml::contains);
     }
 
-    private static boolean noPublicControls(String body) {
-        return !body.contains("/media?") && !body.contains("/user/favorites/toggle");
+    private static boolean noFavoriteFormLeak(String body) {
+        return !body.contains("/user/favorites/toggle");
     }
 
     private static void checkSearchPrivacy(int legacyRoom, int longHouseNumberRoom) throws Exception {

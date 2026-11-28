@@ -800,13 +800,15 @@ textarea {
 }
 
 .tf-field--invalid .tf-input,
-.tf-field--invalid .tf-select {
+.tf-field--invalid .tf-select,
+.tf-field--invalid .tf-textarea {
   border-color: var(--tf-danger);
   background-color: #FFFDFD;
 }
 
 .tf-field--invalid .tf-input:focus,
-.tf-field--invalid .tf-select:focus {
+.tf-field--invalid .tf-select:focus,
+.tf-field--invalid .tf-textarea:focus {
   box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16);
 }
 
@@ -863,6 +865,26 @@ textarea {
 
 .tf-rule-item.is-error .tf-rule-dot {
   background: var(--tf-danger);
+}
+
+/* Shared /media Image Frame + Broken Image Fallback Primitive */
+.tf-media-frame {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #EFF6FF 0%, #E2E8F0 100%);
+}
+
+.tf-media-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.tf-media-frame.is-media-fallback .tf-media-img {
+  display: none;
 }
 
 /* Empty & Error States */

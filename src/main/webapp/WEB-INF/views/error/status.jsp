@@ -41,6 +41,11 @@
                         Phương thức HTTP không được hỗ trợ cho đường dẫn này. Vui lòng thao tác lại từ giao diện của ứng dụng.
                     </p>
                 </c:when>
+                <c:when test="${errorStatus == 409}">
+                    <p class="tf-text-muted">
+                        Thông tin tin đăng đã được cập nhật trước đó (xung đột phiên bản). Vui lòng tải lại danh sách tin để làm mới dữ liệu.
+                    </p>
+                </c:when>
                 <c:otherwise>
                     <p class="tf-text-muted">
                         Hệ thống tạm thời gặp sự cố khi xử lý yêu cầu. Vui lòng thử lại sau hoặc quay về trang chủ.

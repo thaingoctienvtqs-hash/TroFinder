@@ -1,0 +1,56 @@
+﻿[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------------< vn.trofinder:trofinder >-----------------------
+[INFO] Building trofinder 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ war ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ trofinder ---
+[INFO] Deleting <WORKSPACE>\target
+[INFO] 
+[INFO] --- resources:3.4.0:resources (default-resources) @ trofinder ---
+[INFO] skip non existing resourceDirectory <WORKSPACE>\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ trofinder ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 47 source files with javac [debug release 17] to target\classes
+[INFO] 
+[INFO] --- resources:3.4.0:testResources (default-testResources) @ trofinder ---
+[INFO] skip non existing resourceDirectory <WORKSPACE>\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ trofinder ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 4 source files with javac [debug release 17] to target\test-classes
+[INFO] 
+[INFO] --- surefire:3.5.2:test (default-test) @ trofinder ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running vn.trofinder.model.bean.SharedBeansTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.058 s -- in vn.trofinder.model.bean.SharedBeansTest
+[INFO] Running vn.trofinder.model.bo.auth.AuthBOTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.295 s -- in vn.trofinder.model.bo.auth.AuthBOTest
+[INFO] Running vn.trofinder.model.bo.publicroom.ContactPhoneTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in vn.trofinder.model.bo.publicroom.ContactPhoneTest
+[INFO] Running vn.trofinder.util.PasswordUtilTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.602 s -- in vn.trofinder.util.PasswordUtilTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- war:3.4.0:war (default-war) @ trofinder ---
+[INFO] Packaging webapp
+[INFO] Assembling webapp [trofinder] in [<WORKSPACE>\target\trofinder]
+[INFO] Processing war project
+[INFO] Copying webapp resources [<WORKSPACE>\src\main\webapp]
+[INFO] Building war: <WORKSPACE>\target\trofinder.war
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  4.948 s
+[INFO] Finished at: 2026-11-28T16:13:49+07:00
+[INFO] ------------------------------------------------------------------------

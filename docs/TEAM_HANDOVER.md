@@ -40,7 +40,7 @@ Antigravity dùng `public/home.jsp`, `public/rooms.jsp`, `public/room-detail.jsp
 
 - `/user/profile` nhận `profile`, `fieldErrors`, `submittedName`, `submittedPhone`, `flashSuccess`. Form URL-encoded gửi `fullName`, `phone` và các trường mật khẩu trong contract. Chỉ render họ tên/số đã nhập trên lỗi. Giữ một token mỗi form.
 - `/user/rooms` nhận `rooms: List<ManagedRoomRowBean>`. Dùng `approvalStatus`, `availability`, `rejectReason`, `contentRevision`, `coverImageId`. Create/Edit nhận `room`, `areas`, `amenities`, `selectedAmenityIds`, `images` và `fieldErrors`. Các form chính dùng multipart. Các form ảnh tách riêng và gửi `id,imageId,contentRevision,csrfToken`. Asset đi qua `/media?id=…`, dùng fallback khi thiếu hoặc 404.
-- `/user/favorites` nhận `rooms` và `hiddenFavoriteRoomIds`. Dòng ẩn chỉ hiện thông báo và nút bỏ lưu. Dùng POST URL-encoded và các đích cố định trong contract. Backend dữ liệu lưu phòng công khai ở TASK-010A. Antigravity nối form và ảnh ở TASK-010B rồi chạy lại regression A/B.
+- `/user/favorites` nhận `rooms` và `hiddenFavoriteRoomIds`. Dòng ẩn chỉ hiện thông báo và nút bỏ lưu. Dùng POST URL-encoded và các đích cố định trong contract. Backend dữ liệu lưu phòng công khai đã tích hợp ở TASK-010A; UI khu vực User, ảnh thật `/media` và form Favorite công khai nối ở TASK-010B (`feature/user-workspace-ui`, đang review). [Bằng chứng TASK-010B](../qa/TASK-010B/README.md)
 - Giữ `data-tf-page`, lỗi `data-tf-field-error`, một form logout và `activeWorkspaceNav=profile|my-rooms|favorites`. 400 cho dữ liệu sai, 403 cho sai quyền hoặc token, 404 cho tài nguyên thiếu, 409 yêu cầu tải lại form, 413 cho upload vượt giới hạn, 303 cho thành công.
 
 ### Favorite công khai · TASK-010B

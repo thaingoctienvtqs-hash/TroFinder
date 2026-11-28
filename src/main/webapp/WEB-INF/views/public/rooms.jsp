@@ -377,7 +377,7 @@
                     <c:otherwise>
                         <div class="tf-pub-room-list">
                             <c:forEach items="${rooms}" var="card">
-                                <tf:room-card card="${card}" layout="row"/>
+                                <tf:room-card card="${card}" layout="row" returnTo="search" filter="${filter}" pageNo="${page.pageNo}"/>
                             </c:forEach>
                         </div>
                     </c:otherwise>
