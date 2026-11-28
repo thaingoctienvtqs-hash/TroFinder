@@ -8,10 +8,13 @@
                 Xin chào, <c:out value="${requestScope.loggedUser.fullName}"/>.
             </h2>
             <p class="tf-card__subtitle">
-                Thông tin tài khoản được đọc trực tiếp từ phiên đã xác thực trên máy chủ.
+                Quản lý thông tin tài khoản, tin đăng cho thuê và danh sách phòng đã lưu của bạn.
             </p>
         </div>
-        <a href="<c:url value='/home'/>" class="tf-btn tf-btn--secondary tf-btn--sm">Trang chủ</a>
+        <div class="tf-cluster">
+            <a href="<c:url value='/user/rooms/create'/>" class="tf-btn tf-btn--primary tf-btn--sm">Đăng tin mới</a>
+            <a href="<c:url value='/home'/>" class="tf-btn tf-btn--secondary tf-btn--sm">Trang chủ</a>
+        </div>
     </div>
 
     <div class="tf-kv-grid">
@@ -31,12 +34,16 @@
         </div>
         <div class="tf-kv-item">
             <div class="tf-kv-item__label">Vai trò</div>
-            <div class="tf-kv-item__value"><c:out value="${requestScope.loggedUser.role}"/></div>
+            <div class="tf-kv-item__value">
+                <c:out value="${requestScope.loggedUser.role == 'USER' ? 'Thành viên' : requestScope.loggedUser.role}"/>
+            </div>
         </div>
         <div class="tf-kv-item">
             <div class="tf-kv-item__label">Trạng thái tài khoản</div>
             <div class="tf-kv-item__value">
-                <span class="tf-badge tf-badge--success"><c:out value="${requestScope.loggedUser.status}"/></span>
+                <span class="tf-badge tf-badge--success">
+                    <c:out value="${requestScope.loggedUser.status == 'ACTIVE' ? 'Đang hoạt động' : requestScope.loggedUser.status}"/>
+                </span>
             </div>
         </div>
     </div>
@@ -56,7 +63,7 @@
                 <a class="tf-btn tf-btn--secondary tf-btn--sm" href="<c:url value='/user/profile'/>">Mở hồ sơ</a>
             </div>
             <p class="tf-text-sm tf-text-muted">
-                Cập nhật họ tên, số điện thoại liên hệ và đổi mật khẩu theo route <code>/user/profile</code>.
+                Cập nhật họ tên, số điện thoại liên hệ và bảo mật mật khẩu đăng nhập của bạn.
             </p>
         </article>
 
@@ -66,17 +73,17 @@
                 <a class="tf-btn tf-btn--secondary tf-btn--sm" href="<c:url value='/user/rooms'/>">Mở danh sách tin</a>
             </div>
             <p class="tf-text-sm tf-text-muted">
-                Đăng tin mới, tải ảnh phòng, theo dõi trạng thái duyệt và chuyển trạng thái còn/hết phòng tại <code>/user/rooms</code>.
+                Đăng tin mới, tải ảnh phòng trọ, theo dõi kiểm duyệt và cập nhật trạng thái Còn phòng / Đã cho thuê.
             </p>
         </article>
 
         <article class="tf-card tf-stack-sm">
             <div class="tf-between">
                 <h3 class="tf-card__title">Danh sách yêu thích</h3>
-                <a class="tf-btn tf-btn--secondary tf-btn--sm" href="<c:url value='/user/favorites'/>">Mở danh sách phòng đã lưu</a>
+                <a class="tf-btn tf-btn--secondary tf-btn--sm" href="<c:url value='/user/favorites'/>">Mở phòng đã lưu</a>
             </div>
             <p class="tf-text-sm tf-text-muted">
-                Lưu và quản lý các phòng trọ quan tâm để so sánh nhanh tại <code>/user/favorites</code>.
+                Lưu giữ và so sánh nhanh các phòng trọ phù hợp mà bạn đang quan tâm.
             </p>
         </article>
     </div>

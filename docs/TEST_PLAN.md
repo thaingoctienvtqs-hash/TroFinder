@@ -97,4 +97,5 @@ Chạy `Verify-Foundation.ps1 -ModuleB` sau Maven để kiểm lại Foundation 
 | Hồ sơ và tin của User | Role, phiên, mật khẩu, ownership, trạng thái, revision đồng thời, FK, dữ liệu liên hệ, xóa CASCADE. |
 | Kho ảnh và multipart | 5 ảnh và toàn bộ tiện nghi, JPEG/PNG, type và kích thước, CSRF, lỗi body, file tạm, cover/fallback, cleanup sau rollback hoặc commit. |
 | Media và Favorite | Quyền đọc theo DB, file thiếu, chuyển kho, cache, API xóa chung, trang Favorite ẩn dữ liệu tin ẩn và redirect cố định. |
-| Chờ mốc tích hợp | Favorite trên trang công khai, UI TASK-010, bộ demo hoàn chỉnh, Eclipse/WTP và Clean Delivery Test. |
+| TASK-010B · UI User & công khai | `publicFavoriteForms=true`, gallery/lightbox `/media?id=…`, preview/upload/edit/delete 5 ảnh, `409` revision, Favorite công khai và chế độ No-JS đều PASS trên instance cô lập. [Bằng chứng TASK-010B](../qa/TASK-010B/README.md) |
+| Chờ mốc tiếp theo | Tích hợp Module C, bộ demo hoàn chỉnh, Eclipse/WTP sau tích hợp và Clean Delivery Test. |

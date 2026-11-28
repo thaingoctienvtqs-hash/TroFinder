@@ -4,11 +4,16 @@
 <fmt:setLocale value="vi_VN"/>
 <%@ attribute name="card" required="true" type="vn.trofinder.model.bean.RoomCardBean" %>
 <%@ attribute name="layout" required="false" type="java.lang.String" %>
+<%@ attribute name="returnTo" required="false" type="java.lang.String" %>
+<%@ attribute name="filter" required="false" type="vn.trofinder.model.bean.RoomFilterBean" %>
+<%@ attribute name="pageNo" required="false" type="java.lang.Integer" %>
+<%@ attribute name="favorited" required="false" type="java.lang.Boolean" %>
+<c:set var="isFav" value="${favorited != null ? favorited : (requestScope.favoriteRoomIds != null and requestScope.favoriteRoomIds.contains(card.id))}"/>
 <c:url value="/room" var="detailUrl">
     <c:param name="id" value="${card.id}"/>
 </c:url>
 <article class="tf-room-card tf-room-card--commercial ${layout == 'row' ? 'tf-room-card--row' : ''}" data-tf-room-id="${card.id}">
-    <a href="${detailUrl}" class="tf-room-card__thumb" aria-label="Xem chi tiết <c:out value='${card.title}'/>">
+    <a href="${detailUrl}" class="tf-room-card__thumb tf-media-frame" data-tf-media-frame aria-label="Xem chi tiết <c:out value='${card.title}'/>">
         <div class="tf-room-card__thumb-badges">
             <c:choose>
                 <c:when test="${card.availability == 'AVAILABLE'}">
@@ -19,6 +24,12 @@
                 </c:otherwise>
             </c:choose>
         </div>
+        <c:if test="${card.coverImageId != null}">
+            <c:url value="/media" var="coverUrl">
+                <c:param name="id" value="${card.coverImageId}"/>
+            </c:url>
+            <img class="tf-media-img" src="${coverUrl}" alt="Ảnh phòng <c:out value='${card.title}'/>" loading="lazy" data-tf-media-img>
+        </c:if>
         <div class="tf-room-card__thumb-art" aria-hidden="true">
             <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 10.5L12 3l9 7.5"></path>
@@ -80,13 +91,54 @@
 
         <div class="tf-room-card__footer">
             <span class="tf-room-card__district-tag"><c:out value="${card.areaName}"/></span>
-            <a href="${detailUrl}" class="tf-room-card__cta">
-                Xem chi tiết
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                    <path d="M5 12h14"></path>
-                    <path d="M13 6l6 6-6 6"></path>
-                </svg>
-            </a>
+            <div class="tf-room-card__actions">
+                <c:choose>
+                    <c:when test="${not empty requestScope.csrfToken and requestScope.loggedUser.role == 'USER' and not empty returnTo}">
+                        <form method="post" action="<c:url value='/user/favorites/toggle'/>" class="tf-fav-inline-form">
+                            <input type="hidden" name="csrfToken" value="<c:out value='${requestScope.csrfToken}'/>">
+                            <input type="hidden" name="roomId" value="${card.id}">
+                            <input type="hidden" name="returnTo" value="<c:out value='${returnTo}'/>">
+                            <c:if test="${returnTo == 'search' and filter != null}">
+                                <c:if test="${not empty filter.keyword}"><input type="hidden" name="keyword" value="<c:out value='${filter.keyword}'/>"></c:if>
+                                <c:if test="${filter.areaId != null}"><input type="hidden" name="areaId" value="${filter.areaId}"></c:if>
+                                <c:if test="${filter.minPrice != null}"><input type="hidden" name="minPrice" value="${filter.minPrice}"></c:if>
+                                <c:if test="${filter.maxPrice != null}"><input type="hidden" name="maxPrice" value="${filter.maxPrice}"></c:if>
+                                <c:if test="${filter.minArea != null}"><input type="hidden" name="minArea" value="${filter.minArea}"></c:if>
+                                <c:if test="${filter.maxArea != null}"><input type="hidden" name="maxArea" value="${filter.maxArea}"></c:if>
+                                <c:if test="${filter.includeRented}"><input type="hidden" name="includeRented" value="true"></c:if>
+                                <c:forEach items="${filter.amenityIds}" var="aid"><input type="hidden" name="amenityId" value="${aid}"></c:forEach>
+                                <c:if test="${not empty filter.sort}"><input type="hidden" name="sort" value="<c:out value='${filter.sort}'/>"></c:if>
+                                <c:if test="${pageNo != null and pageNo >= 1}"><input type="hidden" name="page" value="${pageNo}"></c:if>
+                            </c:if>
+                            <button type="submit" class="tf-fav-btn ${isFav ? 'is-favorited' : ''}" aria-pressed="${isFav ? 'true' : 'false'}">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                                </svg>
+                                <c:choose>
+                                    <c:when test="${returnTo == 'favorites'}">Bỏ lưu</c:when>
+                                    <c:when test="${isFav}">Đã lưu</c:when>
+                                    <c:otherwise>Lưu tin</c:otherwise>
+                                </c:choose>
+                            </button>
+                        </form>
+                    </c:when>
+                    <c:when test="${empty requestScope.loggedUser and returnTo != 'favorites'}">
+                        <a href="<c:url value='/login'/>" class="tf-fav-btn tf-fav-btn--guest">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                            </svg>
+                            Lưu tin
+                        </a>
+                    </c:when>
+                </c:choose>
+                <a href="${detailUrl}" class="tf-room-card__cta">
+                    Xem chi tiết
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                        <path d="M5 12h14"></path>
+                        <path d="M13 6l6 6-6 6"></path>
+                    </svg>
+                </a>
+            </div>
         </div>
     </div>
 </article>

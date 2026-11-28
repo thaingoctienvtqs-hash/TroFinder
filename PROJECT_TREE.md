@@ -75,6 +75,12 @@ TroFinder/
 │   ├── PublicFavoriteCheck.java
 │   ├── README.md
 │   └── runtime.txt
+├── qa/TASK-010B/
+│   ├── browser/                   # Script Chrome CDP có tham số độc lập máy để tái lập kiểm thử
+│   ├── README.md
+│   ├── build.txt
+│   ├── runtime.txt
+│   └── screenshots/               # Ảnh trước/sau TASK-010B desktop và mobile (đã lọc secret)
 ├── scripts/
 │   └── Verify-Foundation.ps1
 └── src/
@@ -124,7 +130,8 @@ TroFinder/
     │       │   │   └── favicon.svg
     │       │   └── js/
     │       │       ├── common.js
-    │       │       └── public.js
+    │       │       ├── public.js
+    │       │       └── user-workspace.js
     │       └── WEB-INF/
     │           ├── tags/
     │           │   ├── room-card.tag

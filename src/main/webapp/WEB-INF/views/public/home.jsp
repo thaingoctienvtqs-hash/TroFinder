@@ -174,7 +174,7 @@
                 <c:when test="${not empty latestRooms}">
                     <div class="tf-grid tf-grid--3">
                         <c:forEach items="${latestRooms}" var="card">
-                            <tf:room-card card="${card}" layout="grid"/>
+                            <tf:room-card card="${card}" layout="grid" returnTo="home"/>
                         </c:forEach>
                     </div>
                 </c:when>

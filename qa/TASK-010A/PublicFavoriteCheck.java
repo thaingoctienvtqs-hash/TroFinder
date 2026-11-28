@@ -64,7 +64,8 @@ class PublicFavoriteCheck {
                 attributes("/rooms?keyword=QA007&page=100", signedIn, Set.of(), false);
                 require(header(get(detail, signedIn), "Cache-Control").equals("private, no-store"), "Detail cache");
                 pass("F10A-02 Home, Search and Detail isolate by user and visible IDs; empty page has no token");
-                pass("F10A-03 CSRF request attribute matches " + args[1] + " form readiness; HTML remains deferred");
+                pass("F10A-03 CSRF request attribute matches " + args[1] + " form readiness"
+                        + (enabled ? "; public Favorite forms active" : "; HTML remains deferred"));
 
                 attributes("/room?id=" + rented, signedIn, Set.of(rented), enabled);
                 attributes("/rooms?keyword=" + enc("đã cho thuê"), signedIn, Set.of(), false);
@@ -120,8 +121,13 @@ class PublicFavoriteCheck {
         require(ids.equals(expectedIds), "Wrong Favorite set for " + route);
         require(header(response, "X-QA-Favorite-Csrf").equals(expectedToken ? "valid" : "absent"),
                 "Wrong Favorite CSRF state for " + route);
-        require(!response.body().contains(TOGGLE) && (session == null || !response.body().contains(session.token())),
-                "Premature public form render or token exposed in markup");
+        if (expectedToken) {
+            require(response.body().contains(TOGGLE) && session != null && response.body().contains(session.token()),
+                    "Missing public Favorite form or CSRF token on " + route);
+        } else {
+            require(!response.body().contains(TOGGLE) && (session == null || !response.body().contains(session.token())),
+                    "Premature public form render or token exposed in markup");
+        }
         if (session != null) {
             require(header(response, "Cache-Control").contains("no-store"), "Signed-in page lost no-store");
         }

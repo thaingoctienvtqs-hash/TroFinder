@@ -10,14 +10,14 @@
             </svg>
         </button>
         <div>
-            <h1 class="tf-topbar__title">Khu vực <c:out value="${requestScope.accountArea}"/></h1>
+            <h1 class="tf-topbar__title"><c:out value="${requestScope.loggedUser.role == 'USER' ? 'Khu vực cá nhân' : (requestScope.loggedUser.role == 'ADMIN' ? 'Bảng điều khiển quản trị' : requestScope.accountArea)}"/></h1>
         </div>
     </div>
 
     <div class="tf-topbar__right">
         <span class="tf-user-pill">
             <span class="tf-badge ${requestScope.loggedUser.role == 'ADMIN' ? 'tf-badge--accent' : 'tf-badge--primary'}">
-                <c:out value="${requestScope.loggedUser.role}"/>
+                <c:out value="${requestScope.loggedUser.role == 'USER' ? 'Thành viên' : (requestScope.loggedUser.role == 'ADMIN' ? 'Quản trị viên' : requestScope.loggedUser.role)}"/>
             </span>
             <span class="tf-user-pill__name"><c:out value="${requestScope.loggedUser.fullName}"/></span>
         </span>

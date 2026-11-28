@@ -233,16 +233,39 @@
   }
 
   function initRegisterGuidance() {
-    var password = document.getElementById("reg-password");
-    var confirmation = document.getElementById("reg-confirmation");
-    var ruleLength = document.getElementById("tf-rule-length");
-    var ruleNonBlank = document.getElementById("tf-rule-nonblank");
-    var ruleMatch = document.getElementById("tf-rule-match");
-    if (!password || !confirmation || !ruleLength || !ruleNonBlank || !ruleMatch) {
-      return;
+    var guides = document.querySelectorAll("[data-tf-pwd-guide]");
+    var pairs = [];
+
+    guides.forEach(function (guide) {
+      var pwdId = guide.getAttribute("data-pwd-id");
+      var confId = guide.getAttribute("data-conf-id");
+      pairs.push({
+        password: pwdId ? document.getElementById(pwdId) : null,
+        confirmation: confId ? document.getElementById(confId) : null,
+        ruleLength: guide.querySelector("[data-tf-rule='length']"),
+        ruleNonBlank: guide.querySelector("[data-tf-rule='nonblank']"),
+        ruleMatch: guide.querySelector("[data-tf-rule='match']"),
+        idleWhenEmpty: guide.getAttribute("data-idle-empty") === "true"
+      });
+    });
+
+    var regPassword = document.getElementById("reg-password");
+    var regConfirmation = document.getElementById("reg-confirmation");
+    if (regPassword && regConfirmation) {
+      pairs.push({
+        password: regPassword,
+        confirmation: regConfirmation,
+        ruleLength: document.getElementById("tf-rule-length"),
+        ruleNonBlank: document.getElementById("tf-rule-nonblank"),
+        ruleMatch: document.getElementById("tf-rule-match"),
+        idleWhenEmpty: true
+      });
     }
 
     function updateRule(el, state) {
+      if (!el) {
+        return;
+      }
       el.classList.remove("is-met", "is-error");
       if (state === "met") {
         el.classList.add("is-met");
@@ -251,30 +274,73 @@
       }
     }
 
-    function refresh() {
-      var pwd = password.value || "";
-      var conf = confirmation.value || "";
-
-      if (pwd.length === 0) {
-        updateRule(ruleLength, "idle");
-        updateRule(ruleNonBlank, "idle");
-      } else {
-        var validLen = pwd.length >= 12 && pwd.length <= 128;
-        var nonBlank = pwd.trim().length > 0;
-        updateRule(ruleLength, validLen ? "met" : "error");
-        updateRule(ruleNonBlank, nonBlank ? "met" : "error");
+    pairs.forEach(function (pair) {
+      if (!pair.password || !pair.confirmation || !pair.ruleLength || !pair.ruleNonBlank || !pair.ruleMatch) {
+        return;
       }
 
-      if (conf.length === 0) {
-        updateRule(ruleMatch, "idle");
-      } else {
-        updateRule(ruleMatch, pwd === conf && pwd.length > 0 ? "met" : "error");
-      }
-    }
+      function refresh() {
+        var pwd = pair.password.value || "";
+        var conf = pair.confirmation.value || "";
 
-    password.addEventListener("input", refresh);
-    confirmation.addEventListener("input", refresh);
-    refresh();
+        if (pwd.length === 0) {
+          updateRule(pair.ruleLength, "idle");
+          updateRule(pair.ruleNonBlank, "idle");
+        } else {
+          var validLen = pwd.length >= 12 && pwd.length <= 128;
+          var nonBlank = pwd.trim().length > 0;
+          updateRule(pair.ruleLength, validLen ? "met" : "error");
+          updateRule(pair.ruleNonBlank, nonBlank ? "met" : "error");
+        }
+
+        if (conf.length === 0) {
+          updateRule(pair.ruleMatch, "idle");
+        } else {
+          updateRule(pair.ruleMatch, pwd === conf && pwd.length > 0 ? "met" : "error");
+        }
+      }
+
+      pair.password.addEventListener("input", refresh);
+      pair.confirmation.addEventListener("input", refresh);
+      refresh();
+    });
+  }
+
+  function initMediaFallbacks() {
+    var images = document.querySelectorAll("img[data-tf-media-img]");
+    images.forEach(function (img) {
+      var frame = img.closest("[data-tf-media-frame]");
+      if (!frame) {
+        return;
+      }
+
+      function markBroken() {
+        frame.classList.add("is-media-fallback");
+        img.hidden = true;
+        img.setAttribute("aria-hidden", "true");
+      }
+
+      function markLoaded() {
+        if (img.naturalWidth > 0) {
+          frame.classList.remove("is-media-fallback");
+          img.hidden = false;
+          img.removeAttribute("aria-hidden");
+        } else {
+          markBroken();
+        }
+      }
+
+      if (img.complete) {
+        if (img.naturalWidth === 0) {
+          markBroken();
+        } else {
+          markLoaded();
+        }
+      }
+
+      img.addEventListener("error", markBroken);
+      img.addEventListener("load", markLoaded);
+    });
   }
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -282,5 +348,6 @@
     initSidebarDrawer();
     initPasswordToggles();
     initRegisterGuidance();
+    initMediaFallbacks();
   });
 })();
