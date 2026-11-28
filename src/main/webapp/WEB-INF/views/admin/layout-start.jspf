@@ -1,5 +1,7 @@
 <%@ page pageEncoding="UTF-8" %>
 <c:set var="pageTitle" value="${adminTitle} | TroFinder" scope="request"/>
+<c:set var="useAdminCss" value="true" scope="request"/>
+<c:set var="useAdminJs" value="true" scope="request"/>
 <!doctype html>
 <html lang="vi">
 <head><jsp:include page="/WEB-INF/views/layout/head.jsp"/></head>
@@ -10,8 +12,30 @@
     <div class="tf-workspace-main">
         <jsp:include page="/WEB-INF/views/layout/workspace-topbar.jsp"/>
         <main id="main-content" class="tf-workspace-content tf-stack-md">
-            <h2><c:out value="${adminTitle}"/></h2>
-            <c:if test="${not empty flashSuccess}"><p role="status" class="tf-alert tf-alert--success"><c:out value="${flashSuccess}"/></p></c:if>
+            <div class="tf-admin-page-head">
+                <div>
+                    <h2 class="tf-admin-page-head__title"><c:out value="${adminTitle}"/></h2>
+                    <c:if test="${not empty adminSubtitle}">
+                        <p class="tf-admin-page-head__sub"><c:out value="${adminSubtitle}"/></p>
+                    </c:if>
+                </div>
+            </div>
+            <c:if test="${not empty flashSuccess}">
+                <p role="status" class="tf-alert tf-alert--success">
+                    <svg class="tf-alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M8.5 12.5l2.5 2.5 4.5-5"></path>
+                    </svg>
+                    <span class="tf-alert__body"><c:out value="${flashSuccess}"/></span>
+                </p>
+            </c:if>
             <c:forEach var="error" items="${fieldErrors}">
-                <p role="alert" class="tf-alert tf-alert--danger" data-tf-field-error="<c:out value='${error.key}'/>"><c:out value="${error.value}"/></p>
+                <p role="alert" class="tf-alert tf-alert--danger" data-tf-field-error="<c:out value='${error.key}'/>">
+                    <svg class="tf-alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    <span class="tf-alert__body"><c:out value="${error.value}"/></span>
+                </p>
             </c:forEach>

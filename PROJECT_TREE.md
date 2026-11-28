@@ -87,6 +87,12 @@ TroFinder/
 │   ├── README.md
 │   ├── build.txt
 │   └── runtime.txt
+├── qa/TASK-012B/
+│   ├── browser/                   # Script Chrome CDP độc lập máy cho UI Admin & E2E
+│   ├── README.md
+│   ├── build.txt
+│   ├── runtime.txt
+│   └── screenshots/               # Ảnh BEFORE/AFTER Admin desktop và mobile (đã lọc secret)
 ├── scripts/
 │   └── Verify-Foundation.ps1
 └── src/
@@ -133,13 +139,15 @@ TroFinder/
     │       │   │   ├── tokens.css
     │       │   │   ├── common.css
     │       │   │   ├── workspace.css
-    │       │   │   └── public.css
+    │       │   │   ├── public.css
+    │       │   │   └── admin-workspace.css
     │       │   ├── images/
     │       │   │   └── favicon.svg
     │       │   └── js/
     │       │       ├── common.js
     │       │       ├── public.js
-    │       │       └── user-workspace.js
+    │       │       ├── user-workspace.js
+    │       │       └── admin-workspace.js
     │       └── WEB-INF/
     │           ├── tags/
     │           │   ├── room-card.tag
@@ -187,6 +195,6 @@ Bảng dưới ghi nơi sở hữu theo module. Nghiệp vụ C vẫn PLANNED. B
 |---|---|---|
 | A | `feature/core-search-shared`, `feature/core-search` | A giữ schema, config mẫu, Maven, filter, util, Bean, auth, catalog đọc, layout và asset chung. Phần Search thêm `RoomCardBean`, Servlet trong `controller.publicroom`, BO/DAO trong `model.bo.publicroom` và `model.dao.publicroom`, View trong `WEB-INF/views/public/`. |
 | B | `feature/user-room` | `controller.user`, `model.bo.user`, `model.dao.user`, `WEB-INF/views/user/` và asset riêng. B sở hữu `MediaServlet` map `/media`, Favorite và BO xóa tin dùng chung. |
-| C | `feature/admin` | `controller.admin`, `model.bo.admin`, `model.dao.admin`, `model.bean.AdminStatsBean`, View kỹ thuật trong `WEB-INF/views/admin/` và QA trong `qa/TASK-012A/`. |
+| C | `feature/admin`, `feature/admin-workspace-ui` | `controller.admin`, `model.bo.admin`, `model.dao.admin`, `model.bean.AdminStatsBean`, View trong `WEB-INF/views/admin/`, asset `admin-workspace.css`/`admin-workspace.js` và QA trong `qa/TASK-012A/`, `qa/TASK-012B/`. |
 
 [Hướng dẫn từng module](docs/TEAM_ASSIGNMENT.md) · [Thứ tự tích hợp](docs/TEAM_HANDOVER.md#thứ-tự-tích-hợp)

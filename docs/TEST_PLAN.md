@@ -111,4 +111,15 @@ Chạy `Verify-Foundation.ps1 -ModuleB` sau Maven để kiểm lại Foundation 
 | C05-01–02 | Ghi hai danh mục, ràng buộc UNIQUE/FK, trùng tên đồng thời, gán/xóa cạnh tranh và đồng bộ view A/B. | PASS |
 | C06-01 | Đối chiếu 7 KPI, biểu đồ theo khu vực, đủ 6 tháng có tháng 0 và 5 tin PENDING mới nhất với SQL độc lập. | PASS |
 
-Regression Foundation, A, B, Storage, Shared Media và Public Favorite ở chế độ enabled đều PASS. Kiểm thử Eclipse/WTP cho bản Admin, giao diện thương mại TASK-012B và Clean Delivery Test còn NOT TESTED. [Lệnh chạy và log TASK-012A](../qa/TASK-012A/README.md)
+Regression Foundation, A, B, Storage, Shared Media và Public Favorite ở chế độ enabled đều PASS. [Lệnh chạy và log TASK-012A](../qa/TASK-012A/README.md)
+
+## TASK-012B · Giao diện quản trị (Module C UI)
+
+| Hạng mục | Kiểm thử trên Tomcat 10.1.61 + MariaDB 10.4.32 cô lập | Trạng thái |
+|---|---|---|
+| Build & JS syntax | `node --check` cho 4 tệp JS + `mvn -B -ntp clean verify` (8 unit test, đóng gói WAR) | PASS · [build.txt](../qa/TASK-012B/build.txt) |
+| Full Regression + Shared Media | `Verify-Foundation` (`-ModuleB -PublicFavorite enabled -ModuleC`, `-SharedMedia outside`, `-SharedMedia webroot`): 189 dòng `PASS` | PASS · [runtime.txt](../qa/TASK-012B/runtime.txt) |
+| Browser E2E (`E2E-C01..E2E-C07`) | Dashboard KPI/charts 0-fill, User filter/pagination/ADMIN guard/lock, Room album/Lightbox/approve/reject 400/stale 409/delete, đồng bộ Public & `/user/rooms`, Catalog CRUD/409, responsive `360..1440px`, Escape/focus & chế độ No-JS | PASS · [runtime.txt](../qa/TASK-012B/runtime.txt) |
+| Eclipse/WTP Admin & Clean Delivery | Kiểm thử deploy Eclipse/WTP bản Admin và Clean Delivery Test trên máy khác | NOT TESTED |
+
+[Tài liệu và bằng chứng TASK-012B](../qa/TASK-012B/README.md) · [Ảnh chụp](../qa/TASK-012B/screenshots/)

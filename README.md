@@ -16,7 +16,9 @@ TroFinder là đồ án Công nghệ Web, đề tài 14 về website tìm kiếm
 
 **TASK-010B / TASK-010B-F · Giao diện khu vực User & tích hợp công khai đã vào `develop`.** Kích hoạt `publicFavoriteForms=true` trong `web.xml`, hiển thị ảnh thật `/media?id=…` kèm gallery/lightbox và nút Lưu tin trên Home/Search/Detail, và hoàn thiện giao diện thương mại cho `/user/rooms`, `/user/rooms/create`, `/user/rooms/edit`, `/user/favorites`, `/user/profile`. [Bằng chứng TASK-010B](qa/TASK-010B/README.md)
 
-**TASK-012A · Module C backend trên `feature/admin`.** Dashboard đọc số liệu MariaDB. Admin có thể khóa/mở tài khoản, duyệt/từ chối/xóa tin, xem ảnh qua MediaServlet và quản lý khu vực, tiện nghi. JSP kỹ thuật dùng layout V02. TASK-012B phụ trách giao diện Admin thương mại. TASK-011 dataset và importer tiếp tục DEFERRED. [Kiểm thử TASK-012A](qa/TASK-012A/README.md) · [Bàn giao TASK-012B](docs/TEAM_HANDOVER.md#module-c--task-012b)
+**TASK-012A · Module C backend đã tích hợp vào `develop`.** Dashboard đọc số liệu MariaDB. Admin có thể khóa/mở tài khoản, duyệt/từ chối/xóa tin, xem ảnh qua MediaServlet và quản lý khu vực, tiện nghi. [Kiểm thử TASK-012A](qa/TASK-012A/README.md) · [Bàn giao TASK-012B](docs/TEAM_HANDOVER.md#module-c--task-012b)
+
+**TASK-012B · Giao diện quản trị thương mại đang chờ review trên `feature/admin-workspace-ui`.** Hoàn thiện Dashboard (7 KPI phân nhóm Thành viên/Hệ thống, biểu đồ CSS theo khu vực và đủ 6 tháng, hàng đợi chờ duyệt), bảng/thẻ responsive Quản lý người dùng kèm xác nhận khóa, duyệt tin phòng với album ảnh thật `/media?id=…`, Lightbox bàn phím/No-JS, từ chối 500 ký tự, xác nhận xóa vĩnh viễn và Danh mục Khu vực/Tiện nghi. TASK-011 dataset tiếp tục DEFERRED. [Bằng chứng TASK-012B](qa/TASK-012B/README.md)
 
 | Thành phần | Phiên bản dùng trong Foundation |
 |---|---|
