@@ -16,6 +16,14 @@ public final class RoomImageStore {
     public static final long MAX_IMAGE_BYTES = 5L * 1024 * 1024;
     public static final long MAX_REQUEST_BYTES = 26L * 1024 * 1024;
     public static final int MAX_IMAGES = 5;
+    private static volatile Deployment webDeployment;
+
+    private record Deployment(String realPath) { }
+
+    /** Called at context startup so servlet and BO calls use the same deployed root. */
+    public static void registerWebDeployment(String realPath) {
+        webDeployment = new Deployment(realPath);
+    }
 
     public record LocalImage(InputStream input, String contentType) implements AutoCloseable {
         @Override
@@ -38,19 +46,58 @@ public final class RoomImageStore {
                 throw new IOException("TroFinder media root must be an absolute path.");
             }
             Path canonical = root.toRealPath();
-            String base = System.getProperty("catalina.base");
-            if (base != null) {
-                Path webapps = Path.of(base).resolve("webapps").toFile().getCanonicalFile().toPath();
-                if (canonical.startsWith(webapps) || webapps.startsWith(canonical)) {
-                    throw new IOException("TroFinder media root must be separate from Tomcat webapps.");
-                }
-            }
             if (!Files.isDirectory(canonical)) {
                 throw new IOException("TroFinder media root is unavailable.");
             }
+            checkDeployment(root.normalize(), canonical);
             return canonical;
         } catch (InvalidPathException error) {
             throw new IOException("TroFinder media root is invalid.");
+        }
+    }
+
+    private void checkDeployment(Path configured, Path media) throws IOException {
+        Deployment deployment = webDeployment;
+        String webRoot = deployment == null ? System.getProperty("trofinder.web.root") : deployment.realPath();
+        if (deployment == null && (webRoot == null || webRoot.isBlank())) {
+            throw new IOException("A standalone JVM must specify trofinder.web.root.");
+        }
+        if (webRoot != null) {
+            Path deployed = Path.of(webRoot);
+            if (!deployed.isAbsolute() || !Files.isDirectory(deployed)) {
+                throw new IOException("TroFinder web root must name an existing absolute directory.");
+            }
+            requireSeparate(configured, media, deployed);
+        }
+        requireSeparate(configured, media, Path.of("src", "main", "webapp"));
+        requireSeparate(configured, media, Path.of("target", "trofinder"));
+        for (String property : new String[]{"catalina.base", "catalina.home"}) {
+            String container = System.getProperty(property);
+            if (container != null && !container.isBlank()) {
+                requireSeparate(configured, media, Path.of(container, "webapps"));
+                requireSeparate(configured, media, Path.of(container, "wtpwebapps"));
+            }
+        }
+        if (inWtp(configured) || inWtp(media)) {
+            throw new IOException("TroFinder media root must be outside Eclipse WTP deployments.");
+        }
+    }
+
+    private static boolean inWtp(Path path) {
+        for (Path component : path) {
+            if (component.toString().equalsIgnoreCase("wtpwebapps")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void requireSeparate(Path configured, Path media, Path web) throws IOException {
+        Path absolute = web.toAbsolutePath().normalize();
+        Path canonical = Files.exists(web) ? web.toRealPath() : absolute;
+        if (configured.startsWith(absolute) || absolute.startsWith(configured)
+                || media.startsWith(canonical) || canonical.startsWith(media)) {
+            throw new IOException("TroFinder media root must be separate from the deployed web application.");
         }
     }
 

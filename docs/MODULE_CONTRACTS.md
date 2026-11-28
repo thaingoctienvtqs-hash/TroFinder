@@ -31,7 +31,8 @@ Bản chuẩn có đủ nullability, defaults, khóa và chỉ mục tại [sche
 
 ### Ảnh · PLANNED
 
-- B sở hữu `MediaServlet` và xử lý file. URL `GET /media?id=<room_images.id>` tra metadata và quyền qua DB. Ảnh ngoài điều kiện công khai chỉ cho owner User ACTIVE hoặc Admin ACTIVE. Thiếu quyền, DB row không có hoặc file không có thì 404. Dùng chính sách cache `private, no-store` để việc ẩn/khóa cập nhật ở request tiếp theo.
+- B sở hữu `MediaServlet` và xử lý file. URL `GET /media?id=<room_images.id>` tra metadata và quyền qua DB. Ảnh ngoài điều kiện công khai chỉ cho owner User ACTIVE hoặc Admin ACTIVE. Thiếu quyền, DB row không có hoặc file không có thì 404. Dùng chính sách cache `private, no-store` để việc ẩn/khóa cập nhật ở request tiếp theo. MIME nhị phân là `image/jpeg` hoặc `image/png`.
+- Kho ảnh kiểm tra đường dẫn thật trước thao tác filesystem. Tomcat cung cấp webroot thực tế khi khởi tạo ứng dụng. Khi gọi BO từ JVM riêng, cấu hình thêm `-Dtrofinder.web.root` trỏ tới thư mục webroot triển khai hoặc thư mục chứa WAR đang deploy. Kho đặt ngoài các thư mục này, `webapps` chuẩn và `wtpwebapps` của Eclipse.
 - Kho ảnh ngoài WAR/webroot, cấu hình riêng theo máy. Tên tệp UUID với phần mở rộng suy ra từ loại đã xác minh. Giới hạn tối đa 5 ảnh/tin, 5 MiB/ảnh, kích cỡ ảnh và tổng request. Kiểm tra nội dung thật, decode có giới hạn. Chỉ hỗ trợ loại có bộ giải mã đã kiểm chứng, ưu tiên JPEG/PNG. WebP PLANNED nếu chọn được bộ giải mã phù hợp. Phản hồi ảnh có Content-Type rõ ràng và `X-Content-Type-Options: nosniff`.
 - Multipart theo mục riêng bên dưới. Kho ảnh chính chỉ nhận file sau khi request vượt qua kiểm tra quyền, CSRF và validation file.
 - Khi thêm/đổi ảnh, validate và stage bên ngoài kho phục vụ. Trong transaction lấy khóa phòng, ghi metadata và chuyển file mới sang tên cuối cùng trước commit. Rollback đã xác nhận thì dọn file mới. Khi kết quả commit chưa rõ, đối chiếu DB trước khi xóa. Media chỉ truy cập ảnh qua metadata đã commit.

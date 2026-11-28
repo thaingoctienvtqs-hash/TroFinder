@@ -52,6 +52,7 @@ public final class MediaServlet extends HttpServlet {
             return;
         }
         try (var local = image) {
+            response.setCharacterEncoding(null);
             response.setContentType(local.contentType());
             local.input().transferTo(response.getOutputStream());
         }

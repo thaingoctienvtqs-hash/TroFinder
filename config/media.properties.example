@@ -2,3 +2,6 @@
 # Example layout: a directory called trofinder-media next to the project checkout.
 # Use your own absolute path to a pre-created folder outside WAR/Tomcat webapps.
 # Give the Tomcat account read/write access. Copy this directory with the matching database.
+# Tomcat detects the actual deployment automatically, including Eclipse WTP.
+# A standalone Java process using storage must also set -Dtrofinder.web.root
+# to the real expanded webroot (or the directory holding the deployed packed WAR).
