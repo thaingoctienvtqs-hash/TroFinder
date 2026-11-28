@@ -1,8 +1,11 @@
-TASK-007 · Kết quả chạy ngày 2026-11-28 (UTC+07:00)
+TASK-007-F · Kết quả chạy ngày 2026-11-28 (UTC+07:00)
 Maven 3.9.16 · JDK 17 · MariaDB 10.4.32 · Tomcat 10.1.61
-Maven: BUILD SUCCESS · 8 tests, 0 failures, 0 errors, 0 skipped.
-Verify-Foundation.ps1 -ModuleA: exit 0 · 39 Foundation PASS lines (38 distinct IDs), 26 Module A PASS.
-Excerpt: only PASS lines from the final run. Raw paths, native diagnostics and local config are omitted.
+Trước sửa: PASS A07-11 Search address trên checkpoint 0ab07bc. Assertion cũ yêu cầu tìm thấy phòng
+bằng từ khóa chứa một đoạn số liên hệ tổng hợp trong địa chỉ dù HTML đã che số.
+PR #1 tại 7cd86d4: BUILD SUCCESS · 8 tests, 0 failures, 0 errors, 0 skipped.
+PR #2 với bản sửa: BUILD SUCCESS · 8 tests, 0 failures, 0 errors, 0 skipped.
+Verify-Foundation.ps1 -ModuleA: exit 0 · 39 Foundation PASS lines (38 distinct IDs), 29 Module A PASS.
+Bản trích giữ các dòng PASS của lần chạy cuối. Bỏ đường dẫn máy, lỗi JDBC kỳ vọng và config local.
 
 PASS BUILD-02 WAR structure and dependency scopes
 PASS DB-00 Fresh isolated schema imported; seed rerun succeeded
@@ -52,7 +55,7 @@ PASS A07-07 Both Home routes serve Guest without a session
 PASS A07-08 Latest six available rooms, deterministic order and real area chips
 PASS A07-09 Guest default search, nine per page and AVAILABLE count
 PASS A07-10 Vietnamese keyword
-PASS A07-11 Search address
+PASS A07-11 Search address with a house number
 PASS A07-12 Literal %, _ and escape character
 PASS A07-13 Bound apostrophe remains search data
 PASS A07-14 Separate area, amenity, price and area-size filters
@@ -68,4 +71,7 @@ PASS A07-23 Guest/User/Admin detail and no shared cache
 PASS A07-24 Masked Guest/Admin responses and stored phone variants absent
 PASS A07-25 Active User gets full valid phone
 PASS A07-26 Cards redact contact repeats, invalid phone omitted, Media/Favorite absent
+PASS A07-27 Legacy phone variants and fragments excluded before count/list; house numbers still match
+PASS A07-28 SQL punctuation handled as data or rejected; visibility and seven table checksums unchanged
+PASS A07-29 All six seed room titles/addresses contain no digits
 PASS RT-04 Tomcat deployed without unexpected errors; expected database diagnostic was sanitized

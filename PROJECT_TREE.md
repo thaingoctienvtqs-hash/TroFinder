@@ -81,7 +81,7 @@ TroFinder/
     │   │   │   ├── bo/publicroom/    # PublicRoomBO, ContactPhone
     │   │   │   ├── dao/auth/AuthDAO.java
     │   │   │   ├── dao/catalog/CatalogDAO.java
-    │   │   │   └── dao/publicroom/PublicRoomDAO.java
+    │   │   │   └── dao/publicroom/PublicRoomDAO.java  # Search loại số liên hệ trước LIKE
     │   │   └── util/
     │   │       ├── CsrfUtil.java
     │   │       ├── DBUtil.java

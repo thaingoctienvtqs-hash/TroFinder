@@ -10,8 +10,8 @@ INSERT INTO rooms (owner_id, area_id, title, description, price, area_m2, addres
                    approval_status, availability, created_at)
 SELECT @owner_id, IF(f.n = 12, @seed_area, @qa_area),
        CONCAT('QA007-', LPAD(f.n, 2, '0'), CASE f.n
-           WHEN 1 THEN ' Phòng dấu %_! và ''cửa sổ'''
-           WHEN 2 THEN ' Phòng dấu XY!'
+           WHEN 1 THEN ' Phòng dấu %_! và ''cửa sổ'' (+84) 900 000 041'
+           WHEN 2 THEN ' Phòng dấu XY! 12x'
            ELSE ' Phòng kiểm thử'
        END),
        CASE f.n
@@ -20,7 +20,11 @@ SELECT @owner_id, IF(f.n = 12, @seed_area, @qa_area),
            ELSE 'Mô tả fixture.'
        END,
        IF(f.n < 3, 1700000, 1700000 + f.n * 10000), IF(f.n < 3, 28.5, 15.0 + f.n),
-       IF(f.n = 1, 'Đường QA007-0900 000 041', 'Địa chỉ QA007'),
+       CASE f.n
+           WHEN 1 THEN 'Số 123/45 Đường QA007-0900 000 041'
+           WHEN 3 THEN 'Số 1234/5678 Đường QA007'
+           ELSE 'Địa chỉ QA007'
+       END,
        CASE f.n WHEN 1 THEN '0900000041' WHEN 2 THEN '12x' ELSE '0000000000' END,
        'APPROVED', 'AVAILABLE', '2030-01-01 00:00:00'
 FROM (

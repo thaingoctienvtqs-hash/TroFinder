@@ -16,6 +16,8 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.regex.Pattern;
 
 class PublicRoomCheck {
@@ -35,8 +37,8 @@ class PublicRoomCheck {
             check(db.getMetaData().getURL().startsWith("jdbc:mariadb://127.0.0.1:13306/trofinder")
                             && db.getMetaData().getDatabaseProductVersion().contains("MariaDB"),
                     "A07-01 MariaDB loopback guard");
-            int first = id(db, "rooms", "title", "QA007-01 Phòng dấu %_! và 'cửa sổ'");
-            int second = id(db, "rooms", "title", "QA007-02 Phòng dấu XY!");
+            int first = id(db, "rooms", "title", "QA007-01 Phòng dấu %_! và 'cửa sổ' (+84) 900 000 041");
+            int second = id(db, "rooms", "title", "QA007-02 Phòng dấu XY! 12x");
             int noImage = id(db, "rooms", "title", "QA007-03 Phòng kiểm thử");
             int newest = id(db, "rooms", "title", "QA007-12 Phòng kiểm thử");
             int rented = id(db, "rooms", "title", "Phòng đã cho thuê");
@@ -52,6 +54,9 @@ class PublicRoomCheck {
             checkHome(newest, area, rented, pending, rejected, locked);
             checkSearch(first, second, newest, rented, area, wifi, parking);
             checkDetail(first, second, noImage, rented, pending, rejected, locked);
+            checkSearchPrivacy(first, noImage);
+            checkSearchInputs(db);
+            auditSeed(db);
         }
     }
 
@@ -107,8 +112,8 @@ class PublicRoomCheck {
                 "A07-09 Guest default search, nine per page and AVAILABLE count");
         check(ids("/rooms?keyword=" + enc("cửa sổ")).equals(List.of(first)),
                 "A07-10 Vietnamese keyword");
-        check(ids("/rooms?keyword=" + enc("QA007-0900")).equals(List.of(first)),
-                "A07-11 Search address");
+        check(ids("/rooms?keyword=" + enc("Số 123/45 Đường QA007")).equals(List.of(first)),
+                "A07-11 Search address with a house number");
         check(ids("/rooms?keyword=" + enc("%")).equals(List.of(first))
                         && ids("/rooms?keyword=" + enc("_")).equals(List.of(first))
                         && ids("/rooms?keyword=" + enc("%_!")).equals(List.of(first))
@@ -201,6 +206,72 @@ class PublicRoomCheck {
         return List.of("0900000041", "0900.000-041", "0900 000 041", "900 000 041", "0084-900-000-041",
                         "qa007-fallback", "/media?", "/user/favorites/toggle", "href=\"tel:").stream()
                 .noneMatch(xml::contains);
+    }
+
+    private static void checkSearchPrivacy(int legacyRoom, int longHouseNumberRoom) throws Exception {
+        for (String keyword : List.of("0900000041", "+84", "900 000 041", "000 041",
+                "QA007-0900", "12x")) {
+            var reply = get("/rooms?keyword=" + enc(keyword), null);
+            checkStatus(reply, 200);
+            if (total(reply.body()) != 0 || !roomIds(reply.body()).isEmpty()) {
+                throw new AssertionError("Legacy contact matched the public count or list");
+            }
+        }
+        check(ids("/rooms?keyword=" + enc("QA007-01")).equals(List.of(legacyRoom))
+                        && ids("/rooms?keyword=" + enc("1234/5678")).equals(List.of(longHouseNumberRoom)),
+                "A07-27 Legacy phone variants and fragments excluded before count/list; house numbers still match");
+    }
+
+    private static void checkSearchInputs(Connection db) throws Exception {
+        var before = checksums(db);
+        for (String keyword : List.of("QA007'/*", "QA007; )", "'cửa sổ' /* QA007 */")) {
+            var result = get("/rooms?includeRented=true&keyword=" + enc(keyword), null);
+            checkStatus(result, 200);
+            if (total(result.body()) != 0 || !roomIds(result.body()).isEmpty()) {
+                throw new AssertionError("Malformed keyword changed filter semantics");
+            }
+        }
+        for (String parameter : List.of("sort", "areaId", "minPrice", "maxPrice", "minArea", "maxArea",
+                "amenityId", "page")) {
+            checkStatus(get("/rooms?" + parameter + "=" + enc("1'/*"), null), 400);
+        }
+        for (String keyword : List.of("Phòng chờ duyệt", "Phòng chờ bổ sung", "Phòng của tài khoản khóa")) {
+            if (!ids("/rooms?includeRented=true&keyword=" + enc(keyword)).isEmpty()) {
+                throw new AssertionError("Keyword query exposed a hidden room");
+            }
+        }
+        check(before.equals(checksums(db)),
+                "A07-28 SQL punctuation handled as data or rejected; visibility and seven table checksums unchanged");
+    }
+
+    private static Map<String, Long> checksums(Connection db) throws SQLException {
+        var result = new TreeMap<String, Long>();
+        try (var query = db.createStatement(); var rows = query.executeQuery("""
+                CHECKSUM TABLE users, areas, amenities, rooms, room_images, room_amenities, favorites EXTENDED
+                """)) {
+            while (rows.next()) {
+                String table = rows.getString(1);
+                long checksum = rows.getLong(2);
+                if (rows.wasNull()) {
+                    throw new SQLException("Missing test table checksum");
+                }
+                result.put(table, checksum);
+            }
+        }
+        if (result.size() != 7) {
+            throw new SQLException("Expected checksums for the seven TroFinder tables");
+        }
+        return result;
+    }
+
+    private static void auditSeed(Connection db) throws SQLException {
+        try (var statement = db.createStatement(); var rows = statement.executeQuery("""
+                SELECT COUNT(*), SUM(title REGEXP '[0-9]' OR address REGEXP '[0-9]')
+                FROM rooms WHERE title NOT LIKE 'QA007-%'
+                """)) {
+            check(rows.next() && rows.getInt(1) == 6 && rows.getInt(2) == 0,
+                    "A07-29 All six seed room titles/addresses contain no digits");
+        }
     }
 
     private static long readCardsQueries(Connection db, List<Integer> ids) throws SQLException {
