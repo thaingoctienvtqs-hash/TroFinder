@@ -23,9 +23,9 @@ Chạy `mvn -B -ntp clean verify`. Sao chép `target/trofinder.war` vào `webapp
 
 TASK-002/TASK-005 xác nhận chạy local qua Eclipse/WTP trên máy trưởng nhóm. Khi nhận RC1, dùng workspace và instance DB riêng để thử cài mới. Các sự cố Aria và XML Catalog thuộc ghi chú môi trường TASK-002. [Cài đặt từng bước](INSTALLATION.md) · [Kết quả Clean Delivery Test](TEST_PLAN.md#clean-delivery-test)
 
-## Bàn giao UI cho Antigravity
+## Bàn giao giao diện
 
-Mỗi người bàn giao route và shape dữ liệu cho Antigravity trước khi nối view. Tái sử dụng layout JSP dưới `WEB-INF/views/layout/`, `tokens.css`, `common.css`, `workspace.css` và `common.js` của V02. A review component dùng chung, B/C sở hữu view và asset riêng của module. Giữ lưu ý QA về chuyển focus khi thu hẹp viewport của sidebar. [QA UI Foundation V02](../qa/TASK-004/README.md)
+Mỗi người bàn giao route và cấu trúc dữ liệu trước khi nối view. Tái sử dụng layout JSP dưới `WEB-INF/views/layout/`, `tokens.css`, `common.css`, `workspace.css` và `common.js` của V02. A review component dùng chung, B/C sở hữu view và asset riêng của module. Giữ lưu ý QA về chuyển focus khi thu hẹp viewport của sidebar. [QA UI Foundation V02](../qa/TASK-004/README.md)
 
 - Giữ JSP ở đường dẫn Servlet forward, dùng `session="false"`, `requestScope`, `<c:url>` và escape dữ liệu động qua `<c:out>`. Giữ marker, tên input, action, phản hồi HTTP và quy tắc quyền trong [web contract](MODULE_CONTRACTS.md#web-contract).
 - Mỗi form POST có đúng một `csrfToken`. Dùng URL-encoded cho logout, Favorite và thao tác thông thường. Bật multipart theo acceptance criteria của B và filter đã review. Giữ form quản lý ảnh tách khỏi form edit.
@@ -34,7 +34,7 @@ Mỗi người bàn giao route và shape dữ liệu cho Antigravity trước kh
 
 ### Module A → TASK-008
 
-Antigravity dùng `public/home.jsp`, `public/rooms.jsp`, `public/room-detail.jsp` và các tag kỹ thuật đang render dữ liệu thật. Duy trì `data-tf-page`, `data-tf-room-id`, `data-tf-result-total`, `data-tf-detail-id`, `data-tf-contact-phone` để chạy lại regression. Dùng `PageResult.items/pageNo/pageSize/total` để tính điều hướng. Khi phân trang, giữ tham số đã validate và từng giá trị `amenityId`; khi áp dụng bộ lọc mới thì bắt đầu lại từ trang 1. Render empty state cho danh sách, album và tiện nghi. Dùng `contactPhoneDisplay` và `showFullContactPhone` cho liên hệ. Giữ placeholder ảnh và chưa render action Favorite đến khi tích hợp B. [Getter, params và mã lỗi](MODULE_CONTRACTS.md#request-attributes-công-khai--implemented) · [Bằng chứng Module A](../qa/TASK-007/README.md)
+Dùng `public/home.jsp`, `public/rooms.jsp`, `public/room-detail.jsp` và các tag kỹ thuật đang render dữ liệu thật. Duy trì `data-tf-page`, `data-tf-room-id`, `data-tf-result-total`, `data-tf-detail-id`, `data-tf-contact-phone` để chạy lại regression. Dùng `PageResult.items/pageNo/pageSize/total` để tính điều hướng. Khi phân trang, giữ tham số đã validate và từng giá trị `amenityId`. Khi áp dụng bộ lọc mới, bắt đầu lại từ trang 1. Render empty state cho danh sách, album và tiện nghi. Dùng `contactPhoneDisplay` và `showFullContactPhone` cho liên hệ. Hành vi Media và Favorite theo API đã tích hợp của B. [Getter, params và mã lỗi](MODULE_CONTRACTS.md#request-attributes-công-khai--implemented) · [Bằng chứng Module A](../qa/TASK-007/README.md)
 
 ### Module B → TASK-010
 
@@ -54,7 +54,7 @@ Antigravity dùng `public/home.jsp`, `public/rooms.jsp`, `public/room-detail.jsp
 
 ### Module C → TASK-012B
 
-Sau khi TASK-012A được review và tích hợp, Antigravity dùng `WEB-INF/views/admin/` và layout V02 để làm UI Admin. Giữ `data-tf-page="account"`, `data-tf-role="ADMIN"`, `data-tf-admin-view`, sidebar/topbar và `aria-current="page"` theo `activeWorkspaceNav`. `csrfToken` và `flashSuccess` đến từ request. Giữ thông báo, empty state và khả năng thao tác bằng bàn phím.
+Giao diện Admin dùng `WEB-INF/views/admin/` và layout V02. Giữ `data-tf-page="account"`, `data-tf-role="ADMIN"`, `data-tf-admin-view`, sidebar/topbar và `aria-current="page"` theo `activeWorkspaceNav`. `csrfToken` và `flashSuccess` đến từ request. Giữ thông báo, empty state và khả năng thao tác bằng bàn phím.
 
 | View GET | Dữ liệu và thao tác cần giữ | Marker QA |
 |---|---|---|

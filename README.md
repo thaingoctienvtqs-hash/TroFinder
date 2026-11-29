@@ -92,10 +92,10 @@ Các tài khoản local/test đều dùng mật khẩu ứng dụng công khai `
 
 A phụ trách nền tảng, auth và tìm kiếm (40% dự kiến). B phụ trách User và tin phòng (30%). C phụ trách Admin và kiểm duyệt (30%). Nhánh hiện có gồm `main` (baseline `foundation-v0.2`), `develop` (đã tích hợp UI Foundation V02 từ `feature/ui-foundation`), và các nhánh module dự kiến tách từ `develop`: `feature/core-search` (A), `feature/user-room` (B) và `feature/admin` (C).
 
-- [Thiết kế gốc](PROJECT_DESIGN.md) và [rà soát TASK-001](docs/PROJECT_DESIGN.md)
+- [Thiết kế kỹ thuật giai đoạn đầu](PROJECT_DESIGN.md) và [rà soát TASK-001](docs/PROJECT_DESIGN.md)
 - [Contract A/B/C](docs/MODULE_CONTRACTS.md) và [WBS](docs/TEAM_ASSIGNMENT.md)
-- [Cây thư mục](PROJECT_TREE.md), [quy tắc cộng tác](AGENTS.md) và [kế hoạch kiểm thử](docs/TEST_PLAN.md)
+- [Cây thư mục](PROJECT_TREE.md) và [kế hoạch kiểm thử](docs/TEST_PLAN.md)
 - [Bàn giao local, thứ tự tích hợp và PR](docs/TEAM_HANDOVER.md) và [bằng chứng regression](qa/TASK-001-F/README.md)
-- [Bàn giao UI Foundation](docs/TEAM_HANDOVER.md#bàn-giao-ui-cho-antigravity) · [Định hướng thiết kế sản phẩm UI](docs/UI_PRODUCT_DIRECTION.md) · [Bằng chứng UI Foundation](qa/TASK-004/README.md)
+- [Bàn giao giao diện](docs/TEAM_HANDOVER.md#bàn-giao-giao-diện) · [Định hướng thiết kế sản phẩm UI](docs/UI_PRODUCT_DIRECTION.md) · [Bằng chứng UI Foundation](qa/TASK-004/README.md)
 
 **Điều kiện nộp bài.** Đối chiếu Clean Delivery Test theo đúng artifact sẽ nộp. Kết quả CLI của RC1, Eclipse/WTP và máy khác được ghi riêng. [Tiêu chí và bằng chứng](docs/TEST_PLAN.md#clean-delivery-test)

@@ -1,4 +1,6 @@
 /target/
+/AGENTS.md
+/CLAUDE.md
 /config/db.properties
 /config/db.*.properties
 !/config/db.properties.example

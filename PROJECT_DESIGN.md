@@ -471,26 +471,11 @@ Chưa biết deadline nên dùng giai đoạn tương đối.
 
 ---
 
-## 9. GitHub và phối hợp AI
+## 9. Quy trình Git và review
 
-**GitHub:**
-- `main` luôn build được. Nhánh `feature/<module>-<mô-tả>` (vd. `feature/search-filter`). Không push thẳng `main`.
-- Mỗi PR có người khác trong nhóm review, mô tả: module, AI nào hỗ trợ, ai đã test.
-- `CODEOWNERS` theo bảng sở hữu file. `db.properties`, thư mục upload, `target/` nằm trong `.gitignore`.
-- Merge `main` vào nhánh mình trước khi tạo PR.
-
-**Phối hợp AI:**
-
-| Công cụ | Phạm vi | Không làm |
-|---|---|---|
-| ChatGPT | Giám sát, phản biện, QA | Sửa source trực tiếp |
-| Claude | Kiến trúc, review độc lập | Sửa file ngoài module được giao |
-| Codex | Servlet, BO, DAO, Bean, SQL | JSP/CSS |
-| Antigravity | JSP, HTML, CSS, JS | SQL/DAO |
-
-Mỗi phiên AI phải đọc `README.md`, `AGENTS.md`, `docs/MODULE_CONTRACTS.md` và chỉ làm trên nhánh của người phụ trách, một AI một module tại một thời điểm. Người phụ trách phải hiểu và chạy thử được mọi đoạn code AI viết.
-
-**Tài liệu:** giữ 8 file (`README.md`, `AGENTS.md`, `CLAUDE.md`, `PROJECT_TREE.md`, `docs/PROJECT_DESIGN.md`, `docs/TEAM_ASSIGNMENT.md`, `docs/MODULE_CONTRACTS.md`, `docs/TEST_PLAN.md`), nhưng `CLAUDE.md` chỉ là một dòng trỏ tới `AGENTS.md` (nguồn duy nhất cho quy tắc AI). `PROJECT_TREE.md` cập nhật trong cùng PR khi thêm/xóa file.
+- Nhánh tính năng tách từ `develop`. Mỗi PR vào `develop` ghi phạm vi module, thay đổi contract và kết quả kiểm thử để thành viên khác review. Nhánh `main` dành cho các mốc đã nghiệm thu.
+- Thành viên phụ trách kiểm thử phần mình sở hữu và cập nhật cây thư mục khi cấu trúc thay đổi. Các thay đổi dùng chung theo quy tắc bàn giao A/B/C. [Quy trình tích hợp](docs/TEAM_HANDOVER.md) · [Hợp đồng module](docs/MODULE_CONTRACTS.md)
+- Giữ cấu hình database thật, kho ảnh local và output build ngoài Git.
 
 ---
 
@@ -526,7 +511,7 @@ Mỗi phiên AI phải đọc `README.md`, `AGENTS.md`, `docs/MODULE_CONTRACTS.m
 | P1 trễ làm chặn B/C | Giữ P1 nhỏ, B/C làm mockup trước |
 | Upload lỗi trên máy khác (đường dẫn, quyền) | Đường dẫn cấu hình, hướng dẫn trong README, test T17 |
 | Xung đột merge ở file chung | Quy tắc sở hữu file, `CODEOWNERS` |
-| AI sinh code lệch kiến trúc | `AGENTS.md`, review PR bắt buộc |
+| Mã mới lệch kiến trúc MVC | Đối chiếu contract và review PR |
 | Quá tải vì thêm tính năng | Cắt theo MoSCoW, WON'T cố định |
 | Seed/demo hỏng giờ chót | Script reset DB một lệnh, rehearsal trước |
 | Mất font/CDN khi demo | Host font và Chart.js cục bộ |
