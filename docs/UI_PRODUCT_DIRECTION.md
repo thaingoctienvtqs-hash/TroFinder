@@ -1,6 +1,6 @@
 # TroFinder — Định hướng Thiết kế Sản phẩm & Bố cục Module A / B / C
 
-**Trạng thái:** TÀI LIỆU ĐỊNH HƯỚNG THIẾT KẾ (Chưa sửa source V02; triển khai frontend từng module sau khi Codex hoàn thành backend và xác nhận contract).  
+**Trạng thái định hướng thiết kế.** Phần giao diện từng module dựa trên backend và contract của module đó.
 **Cơ sở kế thừa:** Design system và UI Foundation V02 (`tokens.css`, `common.css`, `workspace.css`, `common.js`, `WEB-INF/views/layout/*`) đã qua kiểm thử và giữ nguyên nhận diện thương hiệu TroFinder (`#2563EB`, `#0F172A`, `#F8FAFC`, `#FFFFFF`, `#10B981`, `#F59E0B`).
 
 ---
@@ -199,7 +199,7 @@ Toàn bộ trang Module C sử dụng lại khung `.tf-workspace` + dark `admin-
 
 ---
 
-## 4. Phụ thuộc dữ liệu Backend cần phối hợp với Codex trước khi code Frontend
+## 4. Dữ liệu backend cần cho giao diện
 
 Dùng các request attributes tại [contract tích hợp](MODULE_CONTRACTS.md#request-attributes-công-khai--implemented).
 

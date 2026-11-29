@@ -3,9 +3,7 @@
 ```text
 TroFinder/
 ├── .gitignore
-├── AGENTS.md
-├── CLAUDE.md
-├── PROJECT_DESIGN.md              # Thiết kế gốc của Claude
+├── PROJECT_DESIGN.md              # Thiết kế kỹ thuật giai đoạn đầu
 ├── PROJECT_TREE.md
 ├── README.md
 ├── pom.xml
@@ -205,16 +203,16 @@ TroFinder/
 
 `target/` chứa WAR do Maven tạo. `runtime/` và `releases/` chứa công cụ, instance thử nghiệm, bản gốc log và gói review; tất cả đều được Git ignore, cùng với `config/db.properties`, workspace Eclipse, metadata dự án và launch/server config local. Danh sách 68 file baseline nằm tại [baseline-files.txt](qa/TASK-002/baseline-files.txt); trạng thái tích hợp UI Foundation V02 trên `develop` giữ nguyên toàn bộ mã Java/SQL/Maven của baseline và bổ sung lớp View/Assets/QA/UI direction.
 
-## Tệp local và bố cục gói RC1
+## Tệp local và bố cục gói bàn giao
 
 | Vị trí | Mục đích và phạm vi bàn giao |
 |---|---|
-| `src/`, `pom.xml` | Mã ứng dụng, unit test và Maven. Có trong ZIP. |
-| `database/`, `config/*.example` | Schema, seed, migration và mẫu cài. Có trong ZIP. |
-| `docs/`, `scripts/`, `qa/` | Tài liệu, runner và fixture tái lập. QA lịch sử có ảnh chụp giữ ở repo. |
-| `dist/trofinder.war` | Chỉ xuất hiện trong gói RC1. Maven xuất WAR ở `target/` trong checkout. |
-| `demo-media/` | Thư mục trống trong RC1, tương ứng seed không có metadata ảnh. |
-| `delivery/`, `releases/` | ZIP RC1 và các gói review local. |
+| `src/`, `pom.xml` | Mã ứng dụng, unit test và Maven. Có trong RC2. |
+| `database/`, `config/*.example` | Schema, seed, migration và mẫu cài. Có trong RC2. |
+| `docs/` | RC2 dùng hướng dẫn cài đặt, sử dụng, kiến trúc, hợp đồng module và bàn giao kỹ thuật. |
+| `scripts/`, `qa/` | Runner, fixture và bằng chứng kiểm thử lưu trong repo. |
+| `dist/trofinder.war` | WAR trong gói bàn giao. Maven xuất WAR ở `target/` trong checkout. |
+| `delivery/`, `releases/` | ZIP bàn giao và các gói review local. |
 | `runtime/`, `runtime/tools/` | Kho local, datadir QA, log và công cụ đã tải. |
 | `config/db.properties`, Eclipse workspace, `.settings/`, `.metadata/`, Maven cache | Cấu hình hoặc cache thuộc máy cài đặt. |
 | `backups/` hoặc backup ở ngoài checkout | Sao lưu local. |

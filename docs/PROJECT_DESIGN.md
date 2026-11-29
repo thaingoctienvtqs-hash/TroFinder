@@ -1,6 +1,6 @@
 # Rà soát thiết kế TroFinder
 
-Bản đề xuất của Claude được giữ tại [PROJECT_DESIGN.md](../PROJECT_DESIGN.md). Bản này ghi kết luận TASK-001 tính đến 27/11/2026. Kiến trúc và contract đang chờ review của nhóm.
+Bản đề xuất kỹ thuật giai đoạn đầu nằm tại [PROJECT_DESIGN.md](../PROJECT_DESIGN.md). Bản này ghi kết luận TASK-001 tính đến 27/11/2026. Kiến trúc và contract đang chờ review của nhóm.
 
 Thiết kế đáp ứng cấu trúc JSP–Servlet MVC và phân quyền Guest, User, Admin. Khi hoàn thành MVP, nghiệp vụ xem, thêm, cập nhật, xóa và tìm kiếm được thể hiện qua phòng và tài khoản. TASK-001 kiểm chứng đăng ký, xác thực, phân quyền và triển khai WAR. Maven, Jakarta Tags/JSTL, Filter, PBKDF2, CSRF, JDBC transaction và các annotation Servlet là kỹ thuật bổ sung cần giải trình khi bảo vệ. Đối chiếu môn học dựa trên yêu cầu đã cung cấp. Rubric và các hạn chế dùng thư viện của giảng viên còn chờ xác nhận.
 
