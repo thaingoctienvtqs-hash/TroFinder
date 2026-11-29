@@ -22,6 +22,8 @@ TroFinder là đồ án Công nghệ Web, đề tài 14 về website tìm kiếm
 
 **TASK-013 · Tích hợp A/B/C trên `feature/system-integration`.** HTTP 409 do `sendError` dùng trang lỗi TroFinder. Form từ chối sai giữ tin, tab, trang, lý do và revision đã gửi. Kiểm thử E01–E09 chạy trên MariaDB và Tomcat cô lập. [Kiểm thử và audit bàn giao](qa/TASK-013/README.md)
 
+**TASK-015 · Hoàn thiện giao diện & UX thương mại (`feature/final-ui-polish` — PENDING REVIEW).** Nâng cấp dropzone tải ảnh (`room-form.jsp`, `workspace.css`, `user-workspace.js`) với icon trung tâm, bộ đếm/cảnh báo giới hạn 5/5 ảnh, lưới thẻ xem trước và album ảnh đã lưu 3 cột cân đối trên desktop, chuẩn hóa văn phong tiếng Việt trên `login.jsp` / `register.jsp`, và căn dòng giá/diện tích trong `my-rooms.jsp`. [Bằng chứng QA và ảnh BEFORE/AFTER](qa/TASK-015/README.md)
+
 | Thành phần | Phiên bản dùng trong Foundation |
 |---|---|
 | Java | Temurin JDK 17.0.21 |

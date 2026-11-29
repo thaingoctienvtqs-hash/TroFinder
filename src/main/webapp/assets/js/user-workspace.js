@@ -118,6 +118,7 @@
     var previewsEl = zone.querySelector("[data-tf-upload-previews]");
     var feedbackEl = zone.querySelector("[data-tf-upload-feedback]");
     var countEl = zone.querySelector("[data-tf-upload-count]");
+    var selectedEl = zone.querySelector("[data-tf-upload-selected]");
     if (!input || !previewsEl) {
       return;
     }
@@ -127,6 +128,10 @@
       existingCount = 0;
     }
     var maxRemaining = Math.max(0, MAX_IMAGES_PER_ROOM - existingCount);
+    if (maxRemaining <= 0 || input.disabled) {
+      zone.classList.add("is-limit-reached");
+      return;
+    }
 
     function probeInputFilesWritable() {
       if (typeof DataTransfer !== "function") {
@@ -178,6 +183,7 @@
 
     function applyNativeFallbackUI() {
       canSyncInput = false;
+      zone.classList.remove("is-enhanced", "is-dragover");
       zone.classList.add("is-native-fallback");
       if (dropArea) {
         dropArea.classList.remove("is-dragover");
@@ -187,7 +193,10 @@
       }
     }
 
-    if (!canSyncInput) {
+    if (canSyncInput) {
+      zone.classList.add("is-enhanced");
+      zone.classList.remove("is-native-fallback");
+    } else {
       applyNativeFallbackUI();
     }
 
@@ -216,8 +225,21 @@
       revokeActiveUrls();
       previewsEl.innerHTML = "";
 
+      var remainAfter = Math.max(0, maxRemaining - queuedFiles.length);
+      zone.classList.toggle("is-queue-full", maxRemaining > 0 && remainAfter === 0);
+
+      if (selectedEl) {
+        selectedEl.textContent = String(queuedFiles.length);
+      }
+
       if (countEl) {
-        countEl.textContent = "\u0110\u00E3 ch\u1ECDn " + String(queuedFiles.length) + " / " + String(maxRemaining) + " \u1EA3nh m\u1EDBi";
+        if (!queuedFiles.length) {
+          countEl.textContent = "C\u00F3 th\u1EC3 t\u1EA3i th\u00EAm t\u1ED1i \u0111a " + String(maxRemaining) + " \u1EA3nh (\u2264 5 MB/\u1EA3nh)";
+        } else if (remainAfter === 0) {
+          countEl.textContent = "\u0110\u00E3 ch\u1ECDn " + String(queuedFiles.length) + " / " + String(maxRemaining) + " \u1EA3nh m\u1EDBi (\u0111\u00E3 \u0111\u1EE7 5 / 5 \u1EA3nh)";
+        } else {
+          countEl.textContent = "\u0110\u00E3 ch\u1ECDn " + String(queuedFiles.length) + " / " + String(maxRemaining) + " \u1EA3nh m\u1EDBi \u00B7 c\u00F2n th\u00EAm \u0111\u01B0\u1EE3c " + String(remainAfter) + " \u1EA3nh";
+        }
       }
 
       if (!queuedFiles.length) {
@@ -231,6 +253,19 @@
         card.className = "tf-upload-preview-card";
         card.setAttribute("data-tf-upload-preview-item", "");
 
+        var frame = document.createElement("div");
+        frame.className = "tf-upload-preview-card__frame";
+
+        var statusPill = document.createElement("span");
+        statusPill.className = "tf-badge tf-badge--primary tf-upload-preview-card__pill";
+        statusPill.textContent = "Ch\u1EDD t\u1EA3i l\u00EAn";
+        frame.appendChild(statusPill);
+
+        var indexPill = document.createElement("span");
+        indexPill.className = "tf-upload-preview-card__index";
+        indexPill.textContent = "#" + String(index + 1);
+        frame.appendChild(indexPill);
+
         if (isAcceptedImageFile(file)) {
           var url = URL.createObjectURL(file);
           activeUrls.push(url);
@@ -238,20 +273,23 @@
           thumb.className = "tf-upload-preview-card__img";
           thumb.src = url;
           thumb.alt = file.name || ("\u1EA2nh m\u1EDBi #" + String(index + 1));
-          card.appendChild(thumb);
+          frame.appendChild(thumb);
         } else {
           var invalidThumb = document.createElement("div");
           invalidThumb.className = "tf-upload-preview-card__file-fallback";
           invalidThumb.textContent = "Kh\u00F4ng ph\u1EA3i JPG/PNG";
-          card.appendChild(invalidThumb);
+          frame.appendChild(invalidThumb);
         }
+        card.appendChild(frame);
 
         var meta = document.createElement("div");
         meta.className = "tf-upload-preview-card__meta";
 
+        var fileName = file.name || ("image-" + String(index + 1));
         var nameSpan = document.createElement("span");
         nameSpan.className = "tf-upload-preview-card__name";
-        nameSpan.textContent = file.name || ("image-" + String(index + 1));
+        nameSpan.textContent = fileName;
+        nameSpan.title = fileName;
 
         var sizeSpan = document.createElement("span");
         sizeSpan.className = "tf-upload-preview-card__size";
@@ -264,9 +302,9 @@
         if (canSyncInput) {
           var removeBtn = document.createElement("button");
           removeBtn.type = "button";
-          removeBtn.className = "tf-btn tf-btn--ghost tf-btn--sm tf-upload-preview-card__remove";
+          removeBtn.className = "tf-btn tf-btn--secondary tf-btn--sm tf-btn--full tf-upload-preview-card__remove";
           removeBtn.textContent = "B\u1ECF ch\u1ECDn";
-          removeBtn.setAttribute("aria-label", "B\u1ECF ch\u1ECDn \u1EA3nh " + (file.name || String(index + 1)));
+          removeBtn.setAttribute("aria-label", "B\u1ECF ch\u1ECDn \u1EA3nh " + fileName);
           removeBtn.addEventListener("click", function () {
             queuedFiles.splice(index, 1);
             if (!syncInputFiles()) {
@@ -369,6 +407,17 @@
     });
 
     if (dropArea && canSyncInput) {
+      dropArea.addEventListener("click", function (event) {
+        if (!canSyncInput || maxRemaining <= 0) {
+          return;
+        }
+        var target = event.target;
+        if (target && target.closest && target.closest('label[for="room-images-input"], #room-images-input, button, a')) {
+          return;
+        }
+        input.click();
+      });
+
       ["dragenter", "dragover"].forEach(function (type) {
         dropArea.addEventListener(type, function (event) {
           if (!canSyncInput) {
@@ -376,19 +425,26 @@
           }
           event.preventDefault();
           event.stopPropagation();
+          zone.classList.add("is-dragover");
           dropArea.classList.add("is-dragover");
         });
       });
 
-      ["dragleave", "drop"].forEach(function (type) {
-        dropArea.addEventListener(type, function (event) {
-          event.preventDefault();
-          event.stopPropagation();
-          dropArea.classList.remove("is-dragover");
-        });
+      dropArea.addEventListener("dragleave", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.relatedTarget && dropArea.contains(event.relatedTarget)) {
+          return;
+        }
+        zone.classList.remove("is-dragover");
+        dropArea.classList.remove("is-dragover");
       });
 
       dropArea.addEventListener("drop", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        zone.classList.remove("is-dragover");
+        dropArea.classList.remove("is-dragover");
         if (!canSyncInput) {
           return;
         }

@@ -191,6 +191,7 @@
             </c:if>
         </section>
 
+        <c:set var="remainingImageCount" value="${existingImageCount >= 5 ? 0 : (5 - existingImageCount)}"/>
         <section class="tf-room-form-section">
             <div class="tf-room-form-section__head">
                 <h3 class="tf-room-form-section__title">5. Thêm ảnh mới (JPG / PNG)</h3>
@@ -200,18 +201,65 @@
             </div>
 
             <div class="tf-upload-drop" data-tf-upload-zone data-existing-count="${existingImageCount}">
-                <div class="tf-upload-drop__head">
-                    <div>
-                        <label class="tf-label" for="room-images-input" data-tf-upload-label>Chọn hoặc kéo thả ảnh phòng vào đây</label>
-                        <p class="tf-help" data-tf-upload-count>
-                            Có thể tải thêm tối đa <c:out value="${5 - existingImageCount}"/> ảnh định dạng JPG hoặc PNG (≤ 5 MB/ảnh).
-                        </p>
-                    </div>
-                </div>
+                <c:choose>
+                    <c:when test="${existingImageCount >= 5}">
+                        <div class="tf-upload-limit-state" data-tf-upload-limit="true" role="status">
+                            <div class="tf-upload-limit-state__icon" aria-hidden="true">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                                    <circle cx="8.5" cy="10.5" r="1.5"></circle>
+                                    <path d="M21 15l-5-5L5 19"></path>
+                                </svg>
+                            </div>
+                            <p class="tf-upload-limit-state__title" data-tf-upload-label>Đã đạt giới hạn 5 / 5 ảnh cho tin này</p>
+                            <p class="tf-upload-limit-state__desc" data-tf-upload-count>
+                                Tin đăng đã đủ tối đa 5 ảnh. Hãy xóa bớt ít nhất 1 ảnh ở mục Ảnh hiện có bên dưới trước khi tải thêm ảnh mới.
+                            </p>
+                            <div class="tf-upload-stats" data-tf-upload-counters>
+                                <span class="tf-upload-stat">Hiện có: <strong>5 / 5 ảnh</strong></span>
+                                <span class="tf-upload-stat">Chờ tải lên: <strong data-tf-upload-selected>0</strong> ảnh</span>
+                                <span class="tf-upload-stat tf-upload-stat--limit">Còn thêm được: <strong>0</strong> ảnh</span>
+                            </div>
+                            <div data-tf-upload-drop hidden>
+                                <input id="room-images-input" class="tf-input tf-upload-input" name="images" type="file" accept="image/jpeg,image/png" multiple disabled>
+                            </div>
+                        </div>
+                    </c:when>
+                    <c:otherwise>
+                        <div class="tf-upload-hero" data-tf-upload-drop>
+                            <div class="tf-upload-hero__icon" aria-hidden="true">
+                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="17 8 12 3 7 8"></polyline>
+                                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                                </svg>
+                            </div>
+                            <div class="tf-upload-hero__copy">
+                                <label class="tf-upload-hero__title" for="room-images-input" data-tf-upload-label>Chọn hoặc kéo thả ảnh phòng vào đây</label>
+                                <p class="tf-upload-hero__hint">Hỗ trợ JPG, JPEG hoặc PNG · Tối đa 5 MB mỗi ảnh · Tổng tối đa 5 ảnh cho mỗi tin</p>
+                            </div>
+                            <div class="tf-upload-hero__controls">
+                                <label for="room-images-input" class="tf-btn tf-btn--primary tf-upload-hero__browse" data-tf-upload-browse>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                        <polyline points="17 8 12 3 7 8"></polyline>
+                                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                                    </svg>
+                                    <span>Chọn ảnh từ máy</span>
+                                </label>
+                                <input id="room-images-input" class="tf-input tf-upload-input" name="images" type="file" accept="image/jpeg,image/png" multiple>
+                            </div>
+                        </div>
 
-                <div data-tf-upload-drop>
-                    <input id="room-images-input" class="tf-input tf-upload-input" name="images" type="file" accept="image/jpeg,image/png" multiple>
-                </div>
+                        <div class="tf-upload-stats" data-tf-upload-counters>
+                            <span class="tf-upload-stat">Hiện có: <strong><c:out value="${existingImageCount}"/> / 5</strong> ảnh</span>
+                            <span class="tf-upload-stat">Đã chọn mới: <strong data-tf-upload-selected>0</strong> ảnh</span>
+                            <span class="tf-upload-stat tf-upload-stat--remain" data-tf-upload-count>
+                                Có thể tải thêm tối đa <c:out value="${remainingImageCount}"/> ảnh (≤ 5 MB/ảnh)
+                            </span>
+                        </div>
+                    </c:otherwise>
+                </c:choose>
 
                 <p class="tf-upload-feedback" data-tf-upload-feedback role="status" hidden></p>
                 <div class="tf-upload-previews" data-tf-upload-previews hidden></div>
@@ -242,28 +290,48 @@
 
             <div class="tf-existing-images-grid">
                 <c:forEach var="image" items="${images}" varStatus="st">
-                    <div class="tf-existing-image-card" data-tf-room-image="${image.id}">
+                    <div class="tf-existing-image-card ${image.cover ? 'is-cover' : ''}" data-tf-room-image="${image.id}">
                         <c:url var="imageUrl" value="/media">
                             <c:param name="id" value="${image.id}"/>
                         </c:url>
                         <div class="tf-existing-image-card__frame tf-media-frame" data-tf-media-frame>
-                            <c:if test="${image.cover}">
-                                <span class="tf-badge tf-badge--primary tf-existing-image-card__cover-pill">Ảnh bìa</span>
-                            </c:if>
+                            <c:choose>
+                                <c:when test="${image.cover}">
+                                    <span class="tf-badge tf-badge--primary tf-existing-image-card__cover-pill">Ảnh bìa</span>
+                                </c:when>
+                                <c:otherwise>
+                                    <span class="tf-badge tf-badge--neutral tf-existing-image-card__cover-pill tf-existing-image-card__saved-pill">Đã lưu</span>
+                                </c:otherwise>
+                            </c:choose>
+                            <span class="tf-existing-image-card__index">#<c:out value="${st.count}"/></span>
                             <img class="tf-media-img" src="<c:out value='${imageUrl}'/>" alt="Ảnh phòng #<c:out value='${st.count}'/>" width="240" height="150" loading="lazy" data-tf-media-img>
                             <span class="tf-ws-thumb__fallback tf-text-xs">Ảnh #<c:out value="${st.count}"/></span>
                         </div>
 
+                        <div class="tf-existing-image-card__meta">
+                            <span class="tf-existing-image-card__title">
+                                <c:out value="${image.cover ? 'Ảnh đại diện tin đăng' : 'Ảnh phòng #'.concat(st.count)}"/>
+                            </span>
+                            <span class="tf-existing-image-card__sub">
+                                <c:out value="${image.cover ? 'Hiển thị đầu tiên trên danh sách tìm phòng' : 'Đã lưu · Có thể đặt làm ảnh bìa'}"/>
+                            </span>
+                        </div>
+
                         <div class="tf-existing-image-card__actions">
-                            <c:if test="${not image.cover}">
-                                <form method="post" action="<c:url value='/user/rooms/images/cover'/>" data-tf-image-action-form>
-                                    <input type="hidden" name="csrfToken" value="<c:out value='${requestScope.csrfToken}'/>">
-                                    <input type="hidden" name="id" value="${room.id}">
-                                    <input type="hidden" name="contentRevision" value="${room.contentRevision}">
-                                    <input type="hidden" name="imageId" value="${image.id}">
-                                    <button type="submit" class="tf-btn tf-btn--secondary tf-btn--sm tf-btn--full">Đặt ảnh bìa</button>
-                                </form>
-                            </c:if>
+                            <c:choose>
+                                <c:when test="${not image.cover}">
+                                    <form method="post" action="<c:url value='/user/rooms/images/cover'/>" data-tf-image-action-form>
+                                        <input type="hidden" name="csrfToken" value="<c:out value='${requestScope.csrfToken}'/>">
+                                        <input type="hidden" name="id" value="${room.id}">
+                                        <input type="hidden" name="contentRevision" value="${room.contentRevision}">
+                                        <input type="hidden" name="imageId" value="${image.id}">
+                                        <button type="submit" class="tf-btn tf-btn--secondary tf-btn--sm tf-btn--full">Đặt ảnh bìa</button>
+                                    </form>
+                                </c:when>
+                                <c:otherwise>
+                                    <span class="tf-existing-image-card__cover-tag">Đang là ảnh bìa</span>
+                                </c:otherwise>
+                            </c:choose>
                             <form method="post" action="<c:url value='/user/rooms/images/delete'/>" data-tf-image-action-form>
                                 <input type="hidden" name="csrfToken" value="<c:out value='${requestScope.csrfToken}'/>">
                                 <input type="hidden" name="id" value="${room.id}">
