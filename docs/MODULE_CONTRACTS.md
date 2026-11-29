@@ -2,7 +2,7 @@
 
 **TASK-006 · Contract A/B/C đã chốt** trên baseline UI Foundation V02 tại `develop` (`2e35f066c0cf588d7470c6afb478bc7c051ad863`). IMPLEMENTED chỉ phần đã có mã. PLANNED là hợp đồng đã thống nhất cho phần sẽ triển khai. Thay đổi hợp đồng đi qua review A/B/C với PR `contract-change`.
 
-**TASK-012A.** A/B và các API Media, xóa tin, đọc danh mục đã tích hợp. Module C đã có backend và JSP kỹ thuật trên `feature/admin` để review. TASK-012B phụ trách giao diện Admin thương mại.
+**TASK-013.** Baseline `develop` đã tích hợp A/B/C, gồm UI Admin TASK-012B-F. TASK-013 bổ sung trang lỗi 409 và trạng thái form từ chối khi validation thất bại.
 
 ## Database · schema IMPLEMENTED
 
@@ -103,7 +103,7 @@ Mọi path tương đối với context. Filter chạy **Encoding → Auth → C
 | IMPLEMENTED B | POST `/user/rooms/images/delete`, `/user/rooms/images/cover` | Body URL-encoded `id,imageId,contentRevision,csrfToken` | 303 về form sửa. Revision cũ trả 409. |
 | IMPLEMENTED B | GET `/user/favorites`; POST `/user/favorites/toggle` | POST `roomId,csrfToken,returnTo` và tham số Search nếu cần trong body URL-encoded, action không có query | GET `rooms: List<RoomCardBean>` và `hiddenFavoriteRoomIds: List<Integer>`. Thành công 303 theo mệnh đề Favorite bên dưới. AJAX là cải tiến tùy chọn và giữ form POST làm fallback. |
 | IMPLEMENTED C | GET `/admin/users`. POST `/admin/users/lock`, `/admin/users/unlock` | GET `keyword,status,page`. POST `id,csrfToken` | `users: List<UserBean>`, `page: PageResult<UserBean>`, `keyword,status`. Đổi trạng thái thành công trả 303 về danh sách. Khóa ADMIN trả 403. |
-| IMPLEMENTED C | GET `/admin/rooms`. POST `/admin/rooms/approve`, `/admin/rooms/reject`, `/admin/rooms/delete` | GET `status,page`. POST `id,csrfToken`, thêm `contentRevision` khi duyệt/từ chối và `reason` khi từ chối | `rooms: List<ManagedRoomRowBean>`, `page: PageResult<ManagedRoomRowBean>`, `status,roomAmenities,roomImages`. Thành công 303 về danh sách. Trạng thái hoặc revision cũ trả 409. |
+| IMPLEMENTED C | GET `/admin/rooms`. POST `/admin/rooms/approve`, `/admin/rooms/reject`, `/admin/rooms/delete` | GET `status,page`. POST `id,csrfToken`, thêm `contentRevision` khi duyệt/từ chối và `reason` khi từ chối. Form từ chối gửi thêm `listStatus,listPage`. | `rooms: List<ManagedRoomRowBean>`, `page: PageResult<ManagedRoomRowBean>`, `status,roomAmenities,roomImages`. Thành công 303 về danh sách. Trạng thái hoặc revision cũ trả 409. |
 | IMPLEMENTED C | GET `/admin/catalog/areas`, `/admin/catalog/amenities`. POST `/create`, `/update`, `/delete` dưới từng route catalog | POST `name` khi tạo/sửa, `id` khi sửa/xóa và `csrfToken` | `catalog=areas` hoặc `amenities`, `items: List<AreaBean>` hoặc `List<AmenityBean>`, `fieldErrors: Map<String,String>`. Thành công 303 về catalog tương ứng. |
 
 Các POST PLANNED dùng `fieldErrors` khi forward lỗi form. Redirect có thể dùng flash `flashSuccess` hoặc `flashError` đọc và xóa đúng một lần. JavaScript validation có thể bổ sung cho UI, validation phía server là bắt buộc.
@@ -134,7 +134,8 @@ Search loại số liên hệ đã lưu và các biến thể theo contract kh�
 
 - **Danh sách.** Mỗi trang tối đa 10 dòng, mặc định trang 1. Tài khoản tìm literal theo tên hoặc email, `status=ALL|ACTIVE|LOCKED` mặc định ALL. Danh sách tin nhận `status=ALL|PENDING|APPROVED|REJECTED`, mặc định PENDING khi thiếu tham số. `roomAmenities: Map<Integer,List<AmenityBean>>` và `roomImages: Map<Integer,List<RoomImageBean>>` theo ID tin được nạp theo lô, không chứa đường dẫn ảnh. Preview PENDING/REJECTED nằm trong Admin và dùng `/media?id=…`. Route chi tiết công khai tiếp tục trả 404 cho các tin này.
 - **Action.** Mỗi POST nhận đúng một `csrfToken` trong body. Scalar lặp hoặc dữ liệu sai trả 400, quyền hoặc CSRF sai trả 403, ID hợp lệ nhưng thiếu trả 404, revision/trạng thái cũ hoặc xung đột dữ liệu trả 409. Lý do từ chối được bỏ khoảng trắng hai đầu, tối đa 500 ký tự. Duyệt đặt lý do về NULL. Duyệt/từ chối giữ nguyên availability và revision. Tên danh mục tối đa 100 ký tự; trùng tên theo collation và FK RESTRICT trả 409. Khi thành công, 303 về route danh sách và `flashSuccess` hiển thị một lần.
-- **Layout.** Request dùng `activeWorkspaceNav=dashboard|users|rooms|catalog`, `accountArea`, `loggedUser` và `csrfToken`. Lỗi form dùng `fieldErrors` với khóa `name` cho tên danh mục, `id` khi xóa danh mục đang được dùng, hoặc `reason` khi từ chối tin. [Marker và bàn giao UI](TEAM_HANDOVER.md#module-c--task-012b)
+- **Form từ chối.** `listStatus` nhận `PENDING` hoặc `ALL`, `listPage` là số nguyên dương. Có thể bỏ hai trường để dùng tab PENDING và trang 1. HTTP 400 do lý do sai cung cấp `rejectedRoomId,rejectRevision,rejectReasonInput,rejectReasonLength,rejectReasonError`. JSP mở đúng form, escape lý do tối đa 500 Unicode code point và giữ revision đã gửi. Nếu phân trang dịch do tin khác thay đổi, card lỗi được bổ sung ở đầu trang đã gửi. Tin thay đổi nội dung hoặc trạng thái nhận 409, tin đã bị xóa trả 404.
+- **Layout.** Request dùng `activeWorkspaceNav=dashboard|users|rooms|catalog`, `accountArea`, `loggedUser` và `csrfToken`. Lỗi catalog dùng `fieldErrors` với khóa `name` hoặc `id`. Lỗi lý do từ chối dùng marker `data-tf-field-error="reason"` cạnh trường nhập. `sendError(409)` dùng trang lỗi chung có marker `data-tf-error="409"` và liên kết GET quay về danh sách phù hợp cho User/Admin. [Marker và bàn giao UI](TEAM_HANDOVER.md#module-c--task-012b)
 
 | HTTP | Quy ước nghiệp vụ |
 |---|---|

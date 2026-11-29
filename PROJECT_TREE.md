@@ -93,6 +93,11 @@ TroFinder/
 │   ├── build.txt
 │   ├── runtime.txt
 │   └── screenshots/               # Ảnh BEFORE/AFTER Admin desktop và mobile (đã lọc secret)
+├── qa/TASK-013/
+│   ├── verify-integration.mjs    # HTTP, đối chiếu SQL và tệp ảnh trên instance cô lập
+│   ├── README.md
+│   ├── build.txt
+│   └── runtime.txt
 ├── scripts/
 │   └── Verify-Foundation.ps1
 └── src/

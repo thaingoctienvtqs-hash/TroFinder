@@ -15,6 +15,8 @@ import java.util.List;
 import java.util.Map;
 
 public final class AdminRoomDAO {
+    public record ModerationState(RoomBean.ApprovalStatus status, int revision) { }
+
     private static final String LIST = """
             SELECT r.id, r.owner_id, u.full_name, r.area_id, a.name AS area_name,
                    r.title, r.address, r.description, r.price, r.area_m2,
@@ -35,8 +37,23 @@ public final class AdminRoomDAO {
             throws SQLException {
         String where = status == null ? "" : " WHERE r.approval_status = ?";
         Object[] params = status == null ? new Object[]{limit, offset} : new Object[]{status.name(), limit, offset};
+        return readRooms(db, where + " ORDER BY r.created_at DESC, r.id DESC LIMIT ? OFFSET ?", params);
+    }
+
+    public ManagedRoomRowBean find(Connection db, int id) throws SQLException {
+        return readRooms(db, " WHERE r.id = ?", id).stream().findFirst().orElse(null);
+    }
+
+    public ModerationState lockForModeration(Connection db, int id) throws SQLException {
+        try (var query = AdminSql.bind(db, "SELECT approval_status, content_revision FROM rooms WHERE id = ? FOR UPDATE", id);
+             var row = query.executeQuery()) {
+            return row.next() ? new ModerationState(RoomBean.ApprovalStatus.valueOf(row.getString(1)), row.getInt(2)) : null;
+        }
+    }
+
+    private List<ManagedRoomRowBean> readRooms(Connection db, String suffix, Object... params) throws SQLException {
         var result = new ArrayList<ManagedRoomRowBean>();
-        try (var query = AdminSql.bind(db, LIST + where + " ORDER BY r.created_at DESC, r.id DESC LIMIT ? OFFSET ?", params);
+        try (var query = AdminSql.bind(db, LIST + suffix, params);
              var rows = query.executeQuery()) {
             while (rows.next()) {
                 var room = new ManagedRoomRowBean();

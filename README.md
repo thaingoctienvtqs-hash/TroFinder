@@ -18,7 +18,9 @@ TroFinder là đồ án Công nghệ Web, đề tài 14 về website tìm kiếm
 
 **TASK-012A · Module C backend đã tích hợp vào `develop`.** Dashboard đọc số liệu MariaDB. Admin có thể khóa/mở tài khoản, duyệt/từ chối/xóa tin, xem ảnh qua MediaServlet và quản lý khu vực, tiện nghi. [Kiểm thử TASK-012A](qa/TASK-012A/README.md) · [Bàn giao TASK-012B](docs/TEAM_HANDOVER.md#module-c--task-012b)
 
-**TASK-012B · Giao diện quản trị thương mại đang chờ review trên `feature/admin-workspace-ui`.** Hoàn thiện Dashboard (7 KPI phân nhóm Thành viên/Hệ thống, biểu đồ CSS theo khu vực và đủ 6 tháng, hàng đợi chờ duyệt), bảng/thẻ responsive Quản lý người dùng kèm xác nhận khóa, duyệt tin phòng với album ảnh thật `/media?id=…`, Lightbox bàn phím/No-JS, từ chối 500 ký tự, xác nhận xóa vĩnh viễn và Danh mục Khu vực/Tiện nghi. TASK-011 dataset tiếp tục DEFERRED. [Bằng chứng TASK-012B](qa/TASK-012B/README.md)
+**TASK-012B / TASK-012B-F · Giao diện quản trị thương mại đã tích hợp vào `develop`.** Hoàn thiện Dashboard, bảng tài khoản responsive, album ảnh và Lightbox, form kiểm duyệt và quản lý danh mục. TASK-011 dataset tiếp tục DEFERRED. [Bằng chứng TASK-012B](qa/TASK-012B/README.md)
+
+**TASK-013 · Tích hợp A/B/C trên `feature/system-integration`.** HTTP 409 do `sendError` dùng trang lỗi TroFinder. Form từ chối sai giữ tin, tab, trang, lý do và revision đã gửi. Kiểm thử E01–E09 chạy trên MariaDB và Tomcat cô lập. [Kiểm thử và audit bàn giao](qa/TASK-013/README.md)
 
 | Thành phần | Phiên bản dùng trong Foundation |
 |---|---|

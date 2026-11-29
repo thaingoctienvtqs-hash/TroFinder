@@ -411,6 +411,9 @@ try {
   await submitAndWaitLoad(`document.querySelector('#room-${room6Id} form[action*="/admin/rooms/reject"] button[type="submit"]').click()`);
   allowExpectedHttpErrors = false;
   assert(await cdp.evalExpr(`!!document.querySelector('[data-tf-field-error="reason"]')`), 'Blank reject reason must display server error');
+  assert(lastDocStatus === 400, 'Reject validation must preserve HTTP 400');
+  assert(await cdp.evalExpr(`!!document.querySelector('#room-${room6Id} details[open] form[action*="/admin/rooms/reject"] [data-tf-field-error="reason"]')`),
+    'F03 must reopen the original reject form and show the error inline');
 
   const rejectReason = 'Ảnh cần bổ sung góc nhìn ban công';
   await cdp.evalExpr(`(() => {
@@ -439,9 +442,7 @@ try {
   assert(lastDocStatus === 409, `Expected HTTP 409 for stale contentRevision, got ${lastDocStatus}`);
   assert(runSql(`SELECT approval_status FROM rooms WHERE id=${room5Id}`) === 'PENDING', 'Stale 409 must not mutate room status');
   const hasStyled409 = await cdp.evalExpr(`document.body.getAttribute('data-tf-error') === '409'`);
-  if (!hasStyled409) {
-    console.log('FINDING WEBXML-409 web.xml does not map <error-code>409</error-code> to status.jsp; browser received Tomcat default 409 page');
-  }
+  assert(hasStyled409, 'F02 must render the TroFinder 409 marker');
 
   // Delete confirmation naming room & permanent warning -> delete QA012 Room 5
   await cdp.goto(`${baseUrl}/admin/rooms?status=PENDING`);
@@ -555,6 +556,18 @@ try {
 
   const room4Id = runSql("SELECT id FROM rooms WHERE title='QA012 Room 4'");
   await cdp.goto(`${baseUrl}/admin/rooms?status=PENDING`);
+  allowExpectedHttpErrors = true;
+  await submitAndWaitLoad(`(() => {
+    const f = document.querySelector('#room-${room4Id} form[action*="/admin/rooms/reject"]');
+    f.closest('details').open = true;
+    f.querySelector('textarea[name="reason"]').value = '   ';
+    f.querySelector('button[type="submit"]').click();
+  })()`);
+  allowExpectedHttpErrors = false;
+  assert(lastDocStatus === 400 && await cdp.evalExpr(`(() => {
+    const f = document.querySelector('#room-${room4Id} details[open] form[action*="/admin/rooms/reject"]');
+    return !!f && f.querySelector('textarea[name="reason"]').value === '   ' && !!f.querySelector('[data-tf-field-error="reason"]');
+  })()`), 'F03 must preserve the textarea value and inline error without JS');
   await submitAndWaitLoad(`(() => {
     const f = document.querySelector('#room-${room4Id} form[action*="/admin/rooms/reject"]');
     f.closest('details').setAttribute('open', '');

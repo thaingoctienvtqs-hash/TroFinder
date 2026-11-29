@@ -19,6 +19,11 @@ final class AdminView {
     }
 
     static String single(HttpServletRequest request, String name) {
+        String value = singleRaw(request, name);
+        return value == null ? null : value.strip();
+    }
+
+    static String singleRaw(HttpServletRequest request, String name) {
         String[] values = request.getParameterValues(name);
         if (values == null) {
             return null;
@@ -26,7 +31,7 @@ final class AdminView {
         if (values.length != 1) {
             throw new IllegalArgumentException(name);
         }
-        return values[0].strip();
+        return values[0];
     }
 
     static String text(HttpServletRequest request, String name) {

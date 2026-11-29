@@ -2,7 +2,9 @@ param(
     [Parameter(Mandatory = $true)][string]$TomcatHome,
     [Parameter(Mandatory = $true)][string]$MariaDbBin,
     [string]$ChromePath = '',
-    [string]$OutDir = ''
+    [string]$OutDir = '',
+    [ValidateSet('browser', 'integration', 'before-fixes')][string]$Suite = 'browser',
+    [string]$WarPath = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -11,7 +13,7 @@ $root = Split-Path -Parent (Split-Path -Parent $taskDir)
 $TomcatHome = (Resolve-Path -LiteralPath $TomcatHome).Path
 $MariaDbBin = (Resolve-Path -LiteralPath $MariaDbBin).Path
 
-if ([string]::IsNullOrWhiteSpace($ChromePath)) {
+if ($Suite -eq 'browser' -and [string]::IsNullOrWhiteSpace($ChromePath)) {
     foreach ($candidate in @(
         (Join-Path ${env:ProgramFiles} 'Google\Chrome\Application\chrome.exe'),
         (Join-Path ${env:ProgramFiles(x86)} 'Google\Chrome\Application\chrome.exe'),
@@ -24,7 +26,7 @@ if ([string]::IsNullOrWhiteSpace($ChromePath)) {
         }
     }
 }
-if ([string]::IsNullOrWhiteSpace($ChromePath) -or !(Test-Path -LiteralPath $ChromePath -PathType Leaf)) {
+if ($Suite -eq 'browser' -and ([string]::IsNullOrWhiteSpace($ChromePath) -or !(Test-Path -LiteralPath $ChromePath -PathType Leaf))) {
     throw 'Pass -ChromePath pointing to chrome.exe or msedge.exe.'
 }
 
@@ -42,7 +44,7 @@ $install = Join-Path $MariaDbBin 'mysql_install_db.exe'
 $mysqld = Join-Path $MariaDbBin 'mysqld.exe'
 $mysqladmin = Join-Path $MariaDbBin 'mysqladmin.exe'
 $bootstrap = Join-Path $TomcatHome 'bin\bootstrap.jar'
-$war = Join-Path $root 'target\trofinder.war'
+$war = if ($WarPath) { (Resolve-Path -LiteralPath $WarPath).Path } else { Join-Path $root 'target\trofinder.war' }
 foreach ($req in @($mysql, $install, $mysqld, $mysqladmin, $bootstrap, $war)) {
     if (!(Test-Path -LiteralPath $req -PathType Leaf)) { throw "Required binary or artifact missing: $req" }
 }
@@ -108,10 +110,16 @@ try {
     function Invoke-MysqlFile([string]$FilePath, [string]$Database = '') {
         $tmpErr = Join-Path $run 'mysql-err.log'
         $argList = $mysqlOptions + $(if ($Database) { @($Database) } else { @() })
-        $p = Start-Process -FilePath $mysql -ArgumentList $argList -RedirectStandardInput $FilePath -RedirectStandardError $tmpErr -NoNewWindow -Wait -PassThru
+        $p = Start-Process -FilePath $mysql -ArgumentList $argList -RedirectStandardInput $FilePath -RedirectStandardError $tmpErr -WindowStyle Hidden -PassThru
+        $null = $p.Handle
+        if (!$p.WaitForExit(12000)) {
+            $p.Kill()
+            $p.WaitForExit(5000) | Out-Null
+            throw "SQL import timed out for $([IO.Path]::GetFileName($FilePath)) in the disposable database."
+        }
         if ($p.ExitCode -ne 0) {
             $errMsg = Get-Content -Raw -LiteralPath $tmpErr -ErrorAction SilentlyContinue
-            throw "SQL import failed for ${FilePath}: $errMsg"
+            throw "SQL import failed for $([IO.Path]::GetFileName($FilePath)) (exit $($p.ExitCode)): $errMsg"
         }
     }
 
@@ -205,26 +213,44 @@ db.password=$appPassword
     $env:TF_CHROME_PATH = $ChromePath
     $env:TF_OUT_DIR = $OutDir
 
-    & $node (Join-Path $PSScriptRoot 'verify-e2e.mjs')
-    if ($LASTEXITCODE -ne 0) { throw "Admin browser QA failed with exit code $LASTEXITCODE" }
+    if ($Suite -eq 'browser') {
+        & $node (Join-Path $PSScriptRoot 'verify-e2e.mjs')
+    } else {
+        & $node (Join-Path $root 'qa\TASK-013\verify-integration.mjs') $Suite
+    }
+    if ($LASTEXITCODE -ne 0) { throw "QA suite $Suite failed with exit code $LASTEXITCODE" }
 
     $tomcatErr = [string](Get-Content -Raw -LiteralPath "$run\tomcat-stderr.log" -ErrorAction SilentlyContinue)
     if ($tomcatErr -match 'SEVERE|LifecycleException|JasperException') {
         throw 'Tomcat logged an unexpected SEVERE/LifecycleException/JasperException during Admin browser QA.'
     }
-    Write-Output 'PASS ADMIN-BROWSER-QA-TOMCAT Zero SEVERE/LifecycleException/JasperException'
+    if ($Suite -eq 'browser') {
+        Write-Output 'PASS ADMIN-BROWSER-QA-TOMCAT Zero SEVERE/LifecycleException/JasperException'
+    } else {
+        Write-Output 'PASS INTEGRATION-TOMCAT Zero SEVERE/LifecycleException/JasperException'
+    }
 } finally {
     if ($server -and !$server.HasExited) {
         $server.Kill()
         $server.WaitForExit(5000) | Out-Null
     }
     if ($db -and !$db.HasExited) {
-        & $mysqladmin --no-defaults --protocol=TCP --host=127.0.0.1 --port=13307 --user=root shutdown 2>$null
-        if (!$db.WaitForExit(5000)) { $db.Kill() }
+        $shutdown = Start-Process -FilePath $mysqladmin -ArgumentList @(
+            '--no-defaults', '--protocol=TCP', '--host=127.0.0.1', '--port=13307', '--user=root', 'shutdown'
+        ) -PassThru -WindowStyle Hidden
+        if (!$shutdown.WaitForExit(5000)) { $shutdown.Kill() }
+        if (!$db.WaitForExit(5000)) {
+            $db.Kill()
+            $db.WaitForExit(5000) | Out-Null
+        }
     }
     $env:TROFINDER_DB_CONFIG = $oldConfig
     $env:TROFINDER_MEDIA_ROOT = $oldMedia
     $OutputEncoding = $oldOutputEncoding
     [Console]::OutputEncoding = $oldConsoleEncoding
-    Remove-Item -LiteralPath $run -Recurse -Force -ErrorAction SilentlyContinue
+    $resolvedRun = (Resolve-Path -LiteralPath $run -ErrorAction SilentlyContinue).Path
+    $runParent = (Resolve-Path -LiteralPath (Join-Path $root 'runtime\task012b-browser')).Path
+    if ($resolvedRun -and (Split-Path -Parent $resolvedRun) -eq $runParent -and (Split-Path -Leaf $resolvedRun) -match '^run-[0-9a-f]{8}$') {
+        Remove-Item -LiteralPath $resolvedRun -Recurse -Force -ErrorAction SilentlyContinue
+    }
 }
