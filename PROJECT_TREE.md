@@ -98,6 +98,12 @@ TroFinder/
 │   ├── README.md
 │   ├── build.txt
 │   └── runtime.txt
+├── qa/TASK-015/
+│   ├── browser/                  # Bộ Browser QA tái lập (CDP, fixtures, drag-drop/fallback/5-limit/responsive)
+│   ├── screenshots/              # Ảnh BEFORE/AFTER Upload, Auth và Workspace (đã lọc secret)
+│   ├── README.md
+│   ├── build.txt
+│   └── runtime.txt
 ├── scripts/
 │   └── Verify-Foundation.ps1
 └── src/

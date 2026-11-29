@@ -128,3 +128,10 @@ Regression Foundation, A, B, Storage, Shared Media và Public Favorite ở chế
 ## TASK-013 · Tích hợp hệ thống
 
 E01–E09 chạy trên WAR với MariaDB và Tomcat cô lập, từ đăng ký tài khoản qua vòng đời của hai tin đến xóa và đối chiếu dashboard. Kiểm lại Foundation/A/B/C, Storage, Shared Media, Public Favorite và Chrome TASK-010B/TASK-012B. Kiểm tra F02/F03 gồm mã HTTP, marker, cách khôi phục thao tác và trường hợp tắt JavaScript. [Ma trận và kết quả chạy](../qa/TASK-013/README.md)
+
+## TASK-015 · Hoàn thiện giao diện & UX thương mại (`feature/final-ui-polish` — PENDING REVIEW)
+
+Nâng cấp khu vực tải ảnh phòng trọ (`room-form.jsp`, `workspace.css`, `user-workspace.js`), bố cục lưới 3 cột cân đối cho thẻ xem trước và album ảnh đã lưu, chuẩn hóa văn phong tiếng Việt trên `login.jsp` / `register.jsp`, căn lại sidebar trang đăng ký và chống ngắt dòng giá/diện tích trong `my-rooms.jsp`:
+
+- JS/MJS syntax (`node --check` 6 tệp), `mvn -B -ntp clean verify` (8 unit test PASS, đóng gói WAR), `Verify-Foundation.ps1` (`-ModuleB -PublicFavorite enabled -ModuleC`: 104 `PASS`; `-SharedMedia outside`: 44 `PASS`; `-SharedMedia webroot`: 41 `PASS`), `TASK-010B` (`ALL_BROWSER_E2E_CHECKS_PASSED_OK`), `TASK-012B` (`ALL_TASK012B_E2E_PASS`), `TASK-013` integration (`E01–E09`, `F02-ADMIN`, `F03-REJECT`, `F02-USER`), và Browser QA `TASK-015` (`T01–T05`: drag-over/drop, 1..5 ảnh, MIME/size/`>5` reject, fallback `DataTransfer`, No-JS upload, giới hạn `5 / 5`, responsive `360..1440px`, zero console/page/Tomcat errors): tổng cộng `236` dòng `PASS`, `0` FAIL, `0` SKIP.
+- Chưa kiểm tra trong lượt này (`NOT TESTED`): chạy trực tiếp trên Eclipse/WTP và Clean Delivery Test trên máy khác. Hạng mục `TASK-011` Demo Dataset giữ trạng thái `DEFERRED`. [Bằng chứng và hướng dẫn chạy lại](../qa/TASK-015/README.md)

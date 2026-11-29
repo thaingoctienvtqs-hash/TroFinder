@@ -82,7 +82,7 @@
                                                     <span class="tf-ws-room-cell__price">
                                                         <fmt:formatNumber value="${room.price}" type="number" groupingUsed="true"/> đ/tháng
                                                     </span>
-                                                    · <fmt:formatNumber value="${room.areaM2}" type="number" groupingUsed="true" minFractionDigits="0" maxFractionDigits="2"/> m²
+                                                    · <span class="tf-ws-room-cell__area"><fmt:formatNumber value="${room.areaM2}" type="number" groupingUsed="true" minFractionDigits="0" maxFractionDigits="2"/> m²</span>
                                                 </span>
                                                 <c:if test="${not empty updatedDisplay}">
                                                     <span class="tf-ws-room-cell__specs">Cập nhật <c:out value="${updatedDisplay}"/></span>

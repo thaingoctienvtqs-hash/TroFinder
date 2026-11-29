@@ -27,11 +27,11 @@
                     <ul class="tf-auth-aside__list">
                         <li class="tf-auth-aside__item">
                             <span class="tf-auth-aside__dot" aria-hidden="true"></span>
-                            <span>Phiên làm việc được bảo vệ bằng CSRF token và kiểm tra trạng thái tài khoản trên mỗi yêu cầu.</span>
+                            <span>Phiên đăng nhập được bảo vệ an toàn và đồng bộ trạng thái tài khoản liên tục.</span>
                         </li>
                         <li class="tf-auth-aside__item">
                             <span class="tf-auth-aside__dot" aria-hidden="true"></span>
-                            <span>Tài khoản đang bị khóa (<code>LOCKED</code>) sẽ bị từ chối đăng nhập theo chính sách bảo mật.</span>
+                            <span>Tài khoản đang tạm khóa sẽ không thể đăng nhập cho đến khi quản trị viên mở khóa trở lại.</span>
                         </li>
                     </ul>
                 </aside>

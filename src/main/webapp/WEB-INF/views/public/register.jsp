@@ -20,7 +20,7 @@
                         </div>
                         <h2 class="tf-auth-aside__title">Tạo tài khoản thành viên TroFinder</h2>
                         <p class="tf-auth-aside__desc">
-                            Tài khoản mới mặc định có vai trò thành viên (<code>USER</code>) và trạng thái hoạt động ngay sau khi đăng ký thành công.
+                            Tài khoản mới được kích hoạt với quyền thành viên ngay sau khi đăng ký để bạn lưu phòng yêu thích và đăng tin cho thuê.
                         </p>
                     </div>
 
@@ -31,7 +31,7 @@
                         </li>
                         <li class="tf-auth-aside__item">
                             <span class="tf-auth-aside__dot" aria-hidden="true"></span>
-                            <span>Số điện thoại không bắt buộc; nếu nhập cần gồm 8 đến 15 chữ số (có thể bắt đầu bằng <code>+</code>).</span>
+                            <span>Số điện thoại không bắt buộc; nếu nhập cần gồm 8 đến 15 chữ số (có thể bắt đầu bằng dấu +).</span>
                         </li>
                         <li class="tf-auth-aside__item">
                             <span class="tf-auth-aside__dot" aria-hidden="true"></span>
