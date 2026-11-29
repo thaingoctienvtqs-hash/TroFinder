@@ -15,7 +15,7 @@
 
 ### Chạy bằng Eclipse
 
-Trong **File → Import → Maven → Existing Maven Projects**, chọn thư mục có `pom.xml` và import `vn.trofinder:trofinder`. Đặt JDK 17 cho project. Trong **Servers**, tạo Tomcat v10.1 trỏ đến bản cài Tomcat 10.1.61, chọn cổng HTTP trống và thêm project với context `trofinder`. Mở launch configuration của **server** và thêm `TROFINDER_DB_CONFIG` ở tab **Environment**. Start và mở `http://localhost:<cổng>/trofinder/`.
+Trong **File → Import → Maven → Existing Maven Projects**, chọn thư mục có `pom.xml` và import `vn.trofinder:trofinder`. Đặt JDK 17 cho project. Trong **Servers**, tạo Tomcat v10.1 trỏ đến bản cài Tomcat 10.1.61, chọn cổng HTTP trống và thêm project với context `trofinder`. Mở launch configuration của **server** và thêm `TROFINDER_DB_CONFIG` ở tab **Environment**. Đặt thêm `TROFINDER_MEDIA_ROOT` tới kho ảnh riêng ngoài thư mục deploy để chạy các luồng ảnh. Start và mở `http://localhost:<cổng>/trofinder/`.
 
 ### Chạy WAR
 
@@ -63,11 +63,9 @@ Sau khi TASK-012A được review và tích hợp, Antigravity dùng `WEB-INF/vi
 | `/admin/rooms` | `rooms: List<ManagedRoomRowBean>` dùng `id,title,address,description,ownerName,areaName,price,areaM2,approvalStatus,availability,rejectReason,contentRevision`. `page: PageResult<ManagedRoomRowBean>`. Giữ `status` trong phân trang. `roomAmenities[room.id]`, `roomImages[room.id]` dùng `name` tiện nghi và `id` ảnh. Preview dùng `/media?id=…`. POST `/approve` và `/reject` gửi `id,contentRevision`, từ chối thêm `reason`. POST `/delete` gửi `id`. | `data-tf-admin-room`, `data-tf-admin-image`, marker phân trang như Users. |
 | `/admin/catalog/areas` và `/admin/catalog/amenities` | `catalog` là `areas` hoặc `amenities`, `items` có `id,name`. POST `/create` gửi `name`, `/update` gửi `id,name`, `/delete` gửi `id`. Các action nằm dưới route tương ứng. | `data-tf-catalog-item` mang ID. |
 
-Form POST dùng URL-encoded, mỗi form có một `csrfToken` trong body. Giữ HTTP 400/403/404/409 ở các phản hồi lỗi. `data-tf-field-error` dùng các khóa `name`, `id` và `reason` theo `fieldErrors`. Trùng tên và xóa danh mục đang dùng trả 409. Revision cũ hoặc tin vừa được xử lý trả 409. Thành công trả 303 về danh sách và hiển thị flash một lần. Khi thay View chạy lại Foundation và các ca C01–C06. [Contract Admin](MODULE_CONTRACTS.md#dashboard-và-dữ-liệu-quản-trị--implemented-c) · [QA TASK-012A](../qa/TASK-012A/README.md) · [QA TASK-012B](../qa/TASK-012B/README.md)
+Form POST dùng URL-encoded, mỗi form có một `csrfToken` trong body. Giữ HTTP 400/403/404/409 ở các phản hồi lỗi. Trùng tên và xóa danh mục đang dùng trả 409 với marker lỗi `name` hoặc `id`. Thành công trả 303 về danh sách và hiển thị flash một lần. Khi thay View chạy lại Foundation và các ca C01–C06. [Contract Admin](MODULE_CONTRACTS.md#dashboard-và-dữ-liệu-quản-trị--implemented-c) · [QA TASK-012A](../qa/TASK-012A/README.md) · [QA TASK-012B](../qa/TASK-012B/README.md)
 
-**Ghi nhận DEFERRED từ QA TASK-012B / TASK-012B-F (Codex xử lý ở mốc tích hợp tiếp theo):**
-- `F02`: `src/main/webapp/WEB-INF/web.xml` chưa khai báo `<error-page>` cho mã HTTP `409` dẫn tới trang `WEB-INF/views/error/status.jsp` chưa được dùng khi `response.sendError(409)` xảy ra.
-- `F03`: `AdminRoomServlet` khi trả lỗi `400` từ `/admin/rooms/reject` chưa giữ lại nội dung `reason` đã nhập và ngữ cảnh card tin đang thao tác.
+**Tích hợp TASK-013.** Giữ `listStatus,listPage` trên form từ chối, cùng `id,contentRevision,reason,csrfToken`. Khi HTTP 400 do lý do sai, giữ `details[open]`, nội dung textarea đã escape, `aria-describedby` và `data-tf-field-error="reason"` ngay trong card lỗi. HTTP 409 do form cũ có marker `data-tf-error="409"` và liên kết GET để mở lại danh sách. [Kiểm thử trước/sau và E01–E09](../qa/TASK-013/README.md)
 
 ### Bàn giao kho ảnh và chuẩn bị demo
 

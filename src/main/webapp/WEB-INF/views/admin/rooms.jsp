@@ -256,21 +256,30 @@
                                 </button>
                             </form>
 
-                            <details class="tf-confirm-disclosure" data-tf-confirm-disclosure>
+                            <c:set var="showRejectError" value="${rejectedRoomId == room.id}"/>
+                            <details class="tf-confirm-disclosure" data-tf-confirm-disclosure
+                                     <c:if test="${showRejectError}">open</c:if>>
                                 <summary class="tf-btn tf-btn--secondary tf-btn--sm">Từ chối tin</summary>
                                 <div class="tf-confirm-disclosure__panel tf-admin-reject-panel" role="group" aria-label="Biểu mẫu từ chối tin">
                                     <form method="post" action="<c:url value='/admin/rooms/reject'/>" class="tf-form">
                                         <input type="hidden" name="csrfToken" value="<c:out value='${requestScope.csrfToken}'/>">
                                         <input type="hidden" name="id" value="${room.id}">
-                                        <input type="hidden" name="contentRevision" value="${room.contentRevision}">
+                                        <input type="hidden" name="contentRevision" value="${showRejectError ? rejectRevision : room.contentRevision}">
+                                        <input type="hidden" name="listStatus" value="<c:out value='${status}'/>">
+                                        <input type="hidden" name="listPage" value="${page.pageNo}">
                                         <div class="tf-field">
                                             <label class="tf-label" for="reject-reason-${room.id}">
                                                 Lý do từ chối <span class="tf-label__required">*</span>
                                             </label>
                                             <textarea id="reject-reason-${room.id}" class="tf-textarea" name="reason"
                                                       rows="3" maxlength="500" data-tf-char-input
-                                                      placeholder="Nêu rõ lý do cần bổ sung hoặc chỉnh sửa (tối đa 500 ký tự)..."></textarea>
-                                            <span class="tf-admin-char-counter" data-tf-char-count>0 / 500 ký tự</span>
+                                                      <c:if test="${showRejectError}">aria-invalid="true" aria-describedby="reject-error-${room.id}" autofocus</c:if>
+                                                      placeholder="Nêu rõ lý do cần bổ sung hoặc chỉnh sửa (tối đa 500 ký tự)..."><c:if test="${showRejectError}"><c:out value="${rejectReasonInput}"/></c:if></textarea>
+                                            <span class="tf-admin-char-counter" data-tf-char-count>${showRejectError ? rejectReasonLength : 0} / 500 ký tự</span>
+                                            <c:if test="${showRejectError}">
+                                                <p id="reject-error-${room.id}" class="tf-alert tf-alert--danger" role="alert"
+                                                   data-tf-field-error="reason"><c:out value="${rejectReasonError}"/></p>
+                                            </c:if>
                                         </div>
                                         <div class="tf-confirm-disclosure__btns">
                                             <button type="submit" class="tf-btn tf-btn--danger-outline tf-btn--sm">Xác nhận từ chối</button>

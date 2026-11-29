@@ -1,0 +1,28 @@
+TASK-013 - Build and syntax evidence
+JDK 17.0.21; Maven 3.9.16; Node 24.22.0.
+
+mvn -B -ntp clean verify
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.050 s -- in vn.trofinder.model.bean.SharedBeansTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.297 s -- in vn.trofinder.model.bo.auth.AuthBOTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in vn.trofinder.model.bo.publicroom.ContactPhoneTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.582 s -- in vn.trofinder.util.PasswordUtilTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+PASS node --check qa/TASK-010B/browser/cdp.mjs
+PASS node --check qa/TASK-010B/browser/verify-e2e.mjs
+PASS node --check qa/TASK-012B/browser/cdp.mjs
+PASS node --check qa/TASK-012B/browser/verify-e2e.mjs
+PASS node --check qa/TASK-013/verify-integration.mjs
+PASS node --check src/main/webapp/assets/js/admin-workspace.js
+PASS node --check src/main/webapp/assets/js/common.js
+PASS node --check src/main/webapp/assets/js/public.js
+PASS node --check src/main/webapp/assets/js/user-workspace.js
+
+PASS WAR inventory: 177 entries; no local DB config, test, fixture or tool files.
+Packaged libraries:
+WEB-INF/lib/jakarta.el-api-5.0.0.jar
+WEB-INF/lib/jakarta.servlet.jsp.jstl-3.0.1.jar
+WEB-INF/lib/jakarta.servlet.jsp.jstl-api-3.0.0.jar
+WEB-INF/lib/mariadb-java-client-3.5.3.jar
+WAR SHA256 a55e10247baa81cfe4efb3dae208be8e125f93dad5cd4d4af93f90fdc109e160

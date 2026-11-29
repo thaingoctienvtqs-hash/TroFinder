@@ -1,0 +1,245 @@
+TASK-013 - HTTP, database, browser and storage evidence
+Tomcat 10.1.61; MariaDB 10.4.32; disposable loopback instances.
+Only result lines and sanitized environment notes are included.
+
+=== Baseline WAR: observations before fixes ===
+Exit 0; 1 PASS lines.
+BEFORE F02 stale approval returned HTTP 409 without data-tf-error="409"
+BEFORE F03 invalid reject returned HTTP 400 on page 1; submitted reason lost
+PASS INTEGRATION-TOMCAT Zero SEVERE/LifecycleException/JasperException
+
+=== Verify-Foundation -ModuleB -PublicFavorite enabled -ModuleC ===
+Exit 0; 104 PASS lines.
+PASS BUILD-02 WAR structure and dependency scopes
+PASS DB-00 Fresh isolated schema imported; seed rerun succeeded
+PASS F03-01 Fresh and migrated FK restrict deletion; existing room links and revisions preserved
+PASS TEST-GUARD Loopback test port and context
+PASS DB-01 JDBC connects to isolated TroFinder
+PASS DB-02 Seven InnoDB utf8mb4 tables and primary keys
+PASS DB-03 Seed and database visibility predicate
+PASS F03-02 Referenced amenity deletion is rejected; unused deletion leaves links and revisions intact
+PASS DB-04 Unique, FK/cascade/restrict and CHECK constraints
+PASS F05-01 Shared catalog reads both ordered lists and maps IDs from MariaDB
+PASS RT-01 WAR root renders UTF-8 JSP/JSTL without creating a guest session
+PASS RT-02 JSP is protected
+PASS RT-03 Friendly 404
+PASS AZ-01 Guest blocked at /user/account
+PASS AZ-01 Guest blocked at /admin/dashboard
+PASS SEC-01 Session cookie is HttpOnly
+PASS SEC-02 CSRF rejects missing, wrong and query tokens
+PASS F02-01 Duplicate body token and multipart on a Foundation route are rejected
+PASS AU-01 Invalid email and password, escaped form values
+PASS AU-02 Registration uses PRG
+PASS AU-03 Registration flash appears once
+PASS AU-04 Case-insensitive duplicate email
+PASS DB-05 UTF-8 round trip, bound values, USER default, PBKDF2 persisted
+PASS AU-05 Incorrect password and malformed email rejected
+PASS AU-06 Login replaces session and old session cannot enter
+PASS SEC-03 Stored value escaped, session bean has no password/hash, CSRF rotated
+PASS AZ-02 User cannot gain Admin with client parameters
+PASS AU-07 GET logout cannot change the session
+PASS AU-08 Logout requires current token and invalidates session
+PASS AZ-03 Admin allowed in Admin area with distinct roles
+PASS F01-01 Admin dashboard route serves the Admin account contract
+PASS F07-01 POST form actions, named controls and unique hidden tokens are stable
+PASS AU-09 Seeded Users work and locked User cannot login
+PASS AU-10 New session before account lock
+PASS AZ-04 Lock revokes active session
+PASS AZ-05 Locked session stays invalid after unlock
+PASS F04-01 A session survives lock/unlock when no request observes LOCKED
+PASS SEC-04 Configuration failure returns friendly 500 without credentials or trace
+PASS A07-01 MariaDB loopback guard
+PASS A07-02 Empty card API
+PASS A07-03 Card API order, distinct input, public visibility and RENTED
+PASS A07-04 Cover wins, fallback breaks ties by ID, no-image metadata and amenities
+PASS A07-05 MariaDB Com_select: one room = 3, four rooms = 3 on the shared DAO path
+PASS A07-06 Safe Bean projection, album order, public area, owner, amenities
+PASS A07-07 Both Home routes serve Guest without a session
+PASS A07-08 Latest six available rooms, deterministic order and real area chips
+PASS A07-09 Guest default search, nine per page and AVAILABLE count
+PASS A07-10 Vietnamese keyword
+PASS A07-11 Search address with a house number
+PASS A07-12 Literal %, _ and escape character
+PASS A07-13 Bound apostrophe remains search data
+PASS A07-14 Separate area, amenity, price and area-size filters
+PASS A07-15 Search emits next page link
+PASS A07-16 All amenities, dedup, filter links, stable count/list and last page
+PASS A07-17 Whitelist sorts and ID DESC tie-break
+PASS A07-18 Empty and out-of-range pages without offset overflow
+PASS A07-19 RENTED opt-in
+PASS A07-20 Fourteen invalid search inputs return 400
+PASS A07-21 Across both pages, RENTED is visible and hidden IDs are absent
+PASS A07-22 Detail 400/404, RENTED and no-image state
+PASS A07-23 Guest/User/Admin detail and no shared cache
+PASS A07-24 Masked Guest/Admin responses, real media src, and stored phone variants absent
+PASS A07-25 Active User gets full valid phone, media, and favorite toggle
+PASS A07-26 Contact and storage data protected; Media rendered and Favorite forms restricted to Active User
+PASS A07-27 Legacy phone variants and fragments excluded before count/list; house numbers still match
+PASS A07-28 SQL punctuation handled as data or rejected; visibility and seven table checksums unchanged
+PASS A07-29 All six seed room titles/addresses contain no digits
+PASS F10A-01 Guest and Admin see empty sets, no Favorite token; Guest receives no session
+PASS F10A-02 Home, Search and Detail isolate by user and visible IDs; empty page has no token
+PASS F10A-03 CSRF request attribute matches enabled form readiness; public Favorite forms active
+PASS F10A-04 Favorite preserves RENTED visibility and excludes hidden rooms and locked sessions
+PASS F10A-05 Favorite toggle preserves every Search filter, rejects missing CSRF and refreshes status after 303
+PASS B09-01 Disposable MariaDB and private media root
+PASS B09-02 Profile validation, password change, escaped output and login with new password
+PASS B09-03 Roles and technical create form
+PASS B09-17 Full create with five images ignores client-supplied ownership and approval
+PASS B09-04 Create ensures owner, PENDING, AVAILABLE, revision 1
+PASS B09-05 Full edit form on default Connector: 23 parts, five images and all amenities
+PASS B09-06 Ownership, per-user listing and stale edit
+PASS B09-07 Media verifies private access, byte content, MIME, nosniff and no-store
+PASS B09-08 Missing file/metadata and portable copy of local image store
+PASS B09-09 Saved batch API, approved RENTED and viewer role
+PASS B09-18 Favorite DAO Com_select: one room = 1, three rooms = 1
+PASS B09-10 Favorite add/remove, hidden item, lock visibility, CSRF and fixed redirects
+PASS B09-11 Availability independent of approval and revision
+PASS B09-12 Contact privacy, catalog checking, concurrent stale edit and APPROVED to PENDING
+PASS B09-13 Cover uniqueness and fallback, stale image action, revision and post-commit file cleanup
+PASS B09-14 JPEG/PNG sniffing, invalid/oversize rejection and partial-stage rollback without rows or files
+PASS B09-15 Multipart CSRF body-only, exact allowlist, malformed body and temporary part cleanup
+PASS B09-19 MariaDB fixture rejects second image insert; rollback removes published and staged files
+PASS B09-16 Owner deletion, FK cascades and shared Admin deletion API
+PASS F09-01 Direct create/open/delete work with a safe external root
+PASS F09-02 Direct create rejects webroot, descendants, deployment parent, WTP and missing standalone webroot
+PASS F09-03 Room and image deletion commit while unsafe filesystem cleanup preserves sentinels
+PASS C01-01 Guest redirect, USER denied, Admin allowed; missing/wrong/duplicate/query CSRF and GET rejected
+PASS C06-01 Seven KPIs, ordered areas, six months with zero-fill and five pending IDs match independent SQL
+PASS C02-01 User search, literal wildcard escape, filter, pagination, validation and ADMIN lock protection
+PASS C02-02 Lock hides Search/Detail/Media/Favorite, revokes session; unlock permits new login only
+PASS C03-01 Moderation validation, preview and visibility, stale/state conflicts, unchanged availability and revision
+PASS C03-02 Two-admin race, stale form after User edit and simultaneous edit/approve on MariaDB
+PASS C04-01 Admin delete reuses B, cascades, removes stored photo and preserves out-of-store sentinel; edit/delete race
+PASS C05-01 Catalog CRUD for both types, literal name validation, actual UNIQUE/RESTRICT and A/B catalog propagation
+PASS C05-02 Parallel case-insensitive duplicate create and assignment/delete race preserve FK integrity
+PASS RT-04 Tomcat deployed without unexpected errors; expected database diagnostic was sanitized
+Bootstrap: repaired the Aria privilege index in this disposable MariaDB instance.
+
+=== Verify-Foundation -SharedMedia outside ===
+Exit 0; 44 PASS lines.
+PASS BUILD-02 WAR structure and dependency scopes
+PASS DB-00 Fresh isolated schema imported; seed rerun succeeded
+PASS F03-01 Fresh and migrated FK restrict deletion; existing room links and revisions preserved
+PASS TEST-GUARD Loopback test port and context
+PASS DB-01 JDBC connects to isolated TroFinder
+PASS DB-02 Seven InnoDB utf8mb4 tables and primary keys
+PASS DB-03 Seed and database visibility predicate
+PASS F03-02 Referenced amenity deletion is rejected; unused deletion leaves links and revisions intact
+PASS DB-04 Unique, FK/cascade/restrict and CHECK constraints
+PASS F05-01 Shared catalog reads both ordered lists and maps IDs from MariaDB
+PASS RT-01 WAR root renders UTF-8 JSP/JSTL without creating a guest session
+PASS RT-02 JSP is protected
+PASS RT-03 Friendly 404
+PASS AZ-01 Guest blocked at /user/account
+PASS AZ-01 Guest blocked at /admin/dashboard
+PASS SEC-01 Session cookie is HttpOnly
+PASS SEC-02 CSRF rejects missing, wrong and query tokens
+PASS F02-01 Duplicate body token and multipart on a Foundation route are rejected
+PASS AU-01 Invalid email and password, escaped form values
+PASS AU-02 Registration uses PRG
+PASS AU-03 Registration flash appears once
+PASS AU-04 Case-insensitive duplicate email
+PASS DB-05 UTF-8 round trip, bound values, USER default, PBKDF2 persisted
+PASS AU-05 Incorrect password and malformed email rejected
+PASS AU-06 Login replaces session and old session cannot enter
+PASS SEC-03 Stored value escaped, session bean has no password/hash, CSRF rotated
+PASS AZ-02 User cannot gain Admin with client parameters
+PASS AU-07 GET logout cannot change the session
+PASS AU-08 Logout requires current token and invalidates session
+PASS AZ-03 Admin allowed in Admin area with distinct roles
+PASS F01-01 Admin dashboard route serves the Admin account contract
+PASS F07-01 POST form actions, named controls and unique hidden tokens are stable
+PASS AU-09 Seeded Users work and locked User cannot login
+PASS AU-10 New session before account lock
+PASS AZ-04 Lock revokes active session
+PASS AZ-05 Locked session stays invalid after unlock
+PASS F04-01 A session survives lock/unlock when no request observes LOCKED
+PASS SEC-04 Configuration failure returns friendly 500 without credentials or trace
+PASS S09-01 Disposable MariaDB/Tomcat and custom expanded deployment path
+PASS S09-02 JPEG/PNG exact MIME, body, private no-store and nosniff
+PASS S09-03 Private photo permissions for Guest, owner, Admin and another User
+PASS S09-04 Missing file and missing metadata return 404
+PASS S09-05 Authorized images are served from a separate filesystem directory
+PASS RT-04 Tomcat deployed without unexpected errors; expected database diagnostic was sanitized
+
+=== Verify-Foundation -SharedMedia webroot ===
+Exit 0; 41 PASS lines.
+PASS BUILD-02 WAR structure and dependency scopes
+PASS DB-00 Fresh isolated schema imported; seed rerun succeeded
+PASS F03-01 Fresh and migrated FK restrict deletion; existing room links and revisions preserved
+PASS TEST-GUARD Loopback test port and context
+PASS DB-01 JDBC connects to isolated TroFinder
+PASS DB-02 Seven InnoDB utf8mb4 tables and primary keys
+PASS DB-03 Seed and database visibility predicate
+PASS F03-02 Referenced amenity deletion is rejected; unused deletion leaves links and revisions intact
+PASS DB-04 Unique, FK/cascade/restrict and CHECK constraints
+PASS F05-01 Shared catalog reads both ordered lists and maps IDs from MariaDB
+PASS RT-01 WAR root renders UTF-8 JSP/JSTL without creating a guest session
+PASS RT-02 JSP is protected
+PASS RT-03 Friendly 404
+PASS AZ-01 Guest blocked at /user/account
+PASS AZ-01 Guest blocked at /admin/dashboard
+PASS SEC-01 Session cookie is HttpOnly
+PASS SEC-02 CSRF rejects missing, wrong and query tokens
+PASS F02-01 Duplicate body token and multipart on a Foundation route are rejected
+PASS AU-01 Invalid email and password, escaped form values
+PASS AU-02 Registration uses PRG
+PASS AU-03 Registration flash appears once
+PASS AU-04 Case-insensitive duplicate email
+PASS DB-05 UTF-8 round trip, bound values, USER default, PBKDF2 persisted
+PASS AU-05 Incorrect password and malformed email rejected
+PASS AU-06 Login replaces session and old session cannot enter
+PASS SEC-03 Stored value escaped, session bean has no password/hash, CSRF rotated
+PASS AZ-02 User cannot gain Admin with client parameters
+PASS AU-07 GET logout cannot change the session
+PASS AU-08 Logout requires current token and invalidates session
+PASS AZ-03 Admin allowed in Admin area with distinct roles
+PASS F01-01 Admin dashboard route serves the Admin account contract
+PASS F07-01 POST form actions, named controls and unique hidden tokens are stable
+PASS AU-09 Seeded Users work and locked User cannot login
+PASS AU-10 New session before account lock
+PASS AZ-04 Lock revokes active session
+PASS AZ-05 Locked session stays invalid after unlock
+PASS F04-01 A session survives lock/unlock when no request observes LOCKED
+PASS SEC-04 Configuration failure returns friendly 500 without credentials or trace
+PASS S09-01 Disposable MariaDB/Tomcat and custom expanded deployment path
+PASS S09-06 Misconfigured media under the actual custom webroot is refused; fixtures preserved
+PASS RT-04 Tomcat deployed without unexpected errors; expected database diagnostic was sanitized
+Bootstrap: repaired the Aria privilege index in this disposable MariaDB instance.
+
+=== Browser QA TASK-010B with fixture 007 ===
+Exit 0; 1 PASS lines.
+ALL_BROWSER_E2E_CHECKS_PASSED_OK
+PASS BROWSER-QA-TOMCAT Zero SEVERE/LifecycleException/JasperException
+
+=== Browser QA TASK-012B with F02/F03 assertions ===
+Exit 0; 8 PASS lines.
+PASS E2E-C01 Admin login, Dashboard real KPIs, zero-filled charts, pending queue, and desktop/mobile screenshots
+PASS E2E-C02 Dashboard responsive 360..1440px and mobile sidebar keyboard/Escape accessibility
+PASS E2E-C03 Users search, filter, pagination, Vietnamese labels, ADMIN guard, lock confirmation & unlock
+PASS E2E-C04 Room moderation: tabs, preview album, Lightbox A11y, approve, reject 400+valid, stale 409, permanent delete
+PASS E2E-C05 Public Search/Detail & User /user/rooms accurately reflect Admin moderation without regression
+PASS E2E-C06 Catalog Areas & Amenities CRUD, duplicate 409, FK RESTRICT 409 and zero overflow
+PASS E2E-C07 No-JS progressive enhancement: gallery opens direct /media?id=... and reject POST works natively
+ALL_TASK012B_E2E_PASS
+PASS ADMIN-BROWSER-QA-TOMCAT Zero SEVERE/LifecycleException/JasperException
+
+=== Integration TASK-013 E01-E09 ===
+Exit 0; 13 PASS lines.
+PASS F02-ADMIN Stale approve/reject retains HTTP 409 and TroFinder marker, with a GET recovery link
+PASS F03-REJECT HTTP 400 retains ALL page 2, escaped and bounded reason, submitted revision, CSRF and open inline form
+PASS E01 Registration, session rotation, profile/password, logout and Guest/USER authorization
+PASS E02 Multipart create, PENDING visibility, Admin album, approval and public content/Media
+PASS E03 Combined filters, sort/pagination/empty, role-based phone privacy, save/unsave, CSRF and 303 filters
+PASS F02-USER Stale owner edit retains HTTP 409 and the TroFinder page
+PASS E04 Edit resets approval, stale owner/Admin forms 409, invalid reject 400, rejection reason and reapproval
+PASS E05 RENTED excluded by default, includeRented and Detail preserved, AVAILABLE restored without revision change
+PASS E06 Lock hides public room, media and favorite, revokes old session; unlock requires new login; ADMIN protected
+PASS E07 Catalog create/update propagated to A/B, duplicate/RESTRICT 409 and room references preserved
+PASS E08 Owner/Admin deletion, DB cascades, post-commit file cleanup and unrelated files preserved
+PASS E09 Seven KPIs, both ordered series and pending IDs match SQL after approval, lock, unlock and deletion
+PASS INTEGRATION-TOMCAT Zero SEVERE/LifecycleException/JasperException
+
+Earlier attempts: disposable MariaDB startup failure, Aria privilege index repair failure and a blocked SQL import. A fresh isolated datadir passed after retry.
+Final results: 0 failed, 0 skipped. No use of the local development database.

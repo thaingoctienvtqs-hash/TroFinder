@@ -1,5 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <c:set var="errorStatus" value="${requestScope['jakarta.servlet.error.status_code']}"/>
 <c:set var="pageTitle" value="Yêu cầu gặp lỗi | TroFinder" scope="request"/>
 <!doctype html>
@@ -43,7 +44,7 @@
                 </c:when>
                 <c:when test="${errorStatus == 409}">
                     <p class="tf-text-muted">
-                        Thông tin tin đăng đã thay đổi trong lúc bạn thao tác. Vui lòng tải lại danh sách tin để cập nhật dữ liệu mới nhất.
+                        Dữ liệu đã thay đổi hoặc thao tác đang xung đột với một yêu cầu khác. Hãy mở lại chức năng để xem dữ liệu mới nhất trước khi thao tác tiếp.
                     </p>
                 </c:when>
                 <c:otherwise>
@@ -54,6 +55,17 @@
             </c:choose>
 
             <div class="tf-cluster tf-mt-2">
+                <c:if test="${errorStatus == 409}">
+                    <c:set var="failedUri" value="${requestScope['jakarta.servlet.error.request_uri']}"/>
+                    <c:choose>
+                        <c:when test="${loggedUser.role == 'ADMIN' && fn:startsWith(failedUri, pageContext.request.contextPath.concat('/admin/rooms/'))}">
+                            <a href="<c:url value='/admin/rooms'/>" class="tf-btn tf-btn--secondary">Mở lại danh sách duyệt tin</a>
+                        </c:when>
+                        <c:when test="${loggedUser.role == 'USER' && fn:startsWith(failedUri, pageContext.request.contextPath.concat('/user/rooms/'))}">
+                            <a href="<c:url value='/user/rooms'/>" class="tf-btn tf-btn--secondary">Mở lại danh sách tin của tôi</a>
+                        </c:when>
+                    </c:choose>
+                </c:if>
                 <a href="<c:url value='/home'/>" class="tf-btn tf-btn--primary">Về trang chủ</a>
             </div>
         </section>

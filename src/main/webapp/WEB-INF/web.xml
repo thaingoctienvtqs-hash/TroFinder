@@ -54,6 +54,10 @@
         <location>/WEB-INF/views/error/status.jsp</location>
     </error-page>
     <error-page>
+        <error-code>409</error-code>
+        <location>/WEB-INF/views/error/status.jsp</location>
+    </error-page>
+    <error-page>
         <error-code>500</error-code>
         <location>/WEB-INF/views/error/status.jsp</location>
     </error-page>
