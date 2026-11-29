@@ -1,18 +1,39 @@
-<%@ page pageEncoding="UTF-8" %>
-<nav aria-label="Phân trang" class="tf-cluster" data-tf-admin-page="${page.pageNo}" data-tf-admin-total="${page.total}">
-    <c:if test="${page.pageNo > 1}">
-        <c:url var="previousUrl" value="${listRoute}">
-            <c:if test="${not empty keyword}"><c:param name="keyword" value="${keyword}"/></c:if>
-            <c:param name="status" value="${status}"/><c:param name="page" value="${page.pageNo - 1}"/>
-        </c:url>
-        <a href="<c:out value='${previousUrl}'/>">Trang trước</a>
-    </c:if>
-    <span>Trang ${page.pageNo} · ${page.total} kết quả</span>
-    <c:if test="${page.total > page.pageNo * page.pageSize}">
-        <c:url var="nextUrl" value="${listRoute}">
-            <c:if test="${not empty keyword}"><c:param name="keyword" value="${keyword}"/></c:if>
-            <c:param name="status" value="${status}"/><c:param name="page" value="${page.pageNo + 1}"/>
-        </c:url>
-        <a href="<c:out value='${nextUrl}'/>">Trang sau</a>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" session="false" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<c:set var="hasPrevious" value="${page.pageNo > 1}"/>
+<c:set var="hasNext" value="${page.pageNo * page.pageSize < page.total}"/>
+<nav aria-label="Phân trang" class="tf-admin-pagination" data-tf-admin-page="${page.pageNo}" data-tf-admin-total="${page.total}">
+    <span class="tf-admin-pagination__info">
+        Trang <strong><c:out value="${page.pageNo}"/></strong> · Tổng <strong><c:out value="${page.total}"/></strong> kết quả
+    </span>
+    <c:if test="${hasPrevious or hasNext}">
+        <div class="tf-admin-pagination__controls">
+            <c:choose>
+                <c:when test="${hasPrevious}">
+                    <c:url var="previousUrl" value="${pageRoute}">
+                        <c:if test="${not empty keyword}"><c:param name="keyword" value="${keyword}"/></c:if>
+                        <c:if test="${not empty status}"><c:param name="status" value="${status}"/></c:if>
+                        <c:param name="page" value="${page.pageNo - 1}"/>
+                    </c:url>
+                    <a class="tf-btn tf-btn--secondary tf-btn--sm" href="<c:out value='${previousUrl}'/>">Trang trước</a>
+                </c:when>
+                <c:otherwise>
+                    <span class="tf-btn tf-btn--ghost tf-btn--sm" aria-disabled="true">Trang trước</span>
+                </c:otherwise>
+            </c:choose>
+            <c:choose>
+                <c:when test="${hasNext}">
+                    <c:url var="nextUrl" value="${pageRoute}">
+                        <c:if test="${not empty keyword}"><c:param name="keyword" value="${keyword}"/></c:if>
+                        <c:if test="${not empty status}"><c:param name="status" value="${status}"/></c:if>
+                        <c:param name="page" value="${page.pageNo + 1}"/>
+                    </c:url>
+                    <a class="tf-btn tf-btn--secondary tf-btn--sm" href="<c:out value='${nextUrl}'/>">Trang sau</a>
+                </c:when>
+                <c:otherwise>
+                    <span class="tf-btn tf-btn--ghost tf-btn--sm" aria-disabled="true">Trang sau</span>
+                </c:otherwise>
+            </c:choose>
+        </div>
     </c:if>
 </nav>

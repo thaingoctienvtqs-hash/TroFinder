@@ -10,7 +10,13 @@
 <c:if test="${requestScope.usePublicCss}">
     <link rel="stylesheet" href="<c:url value='/assets/css/public.css'/>">
 </c:if>
+<c:if test="${requestScope.useAdminCss}">
+    <link rel="stylesheet" href="<c:url value='/assets/css/admin-workspace.css'/>">
+</c:if>
 <script src="<c:url value='/assets/js/common.js'/>" charset="UTF-8" defer></script>
 <c:if test="${requestScope.useWorkspaceJs}">
     <script src="<c:url value='/assets/js/user-workspace.js'/>" charset="UTF-8" defer></script>
+</c:if>
+<c:if test="${requestScope.useAdminJs}">
+    <script src="<c:url value='/assets/js/admin-workspace.js'/>" charset="UTF-8" defer></script>
 </c:if>
