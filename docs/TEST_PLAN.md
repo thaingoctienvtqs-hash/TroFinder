@@ -119,7 +119,8 @@ Regression Foundation, A, B, Storage, Shared Media và Public Favorite ở chế
 |---|---|---|
 | Build & JS syntax | `node --check` cho 4 tệp JS + `mvn -B -ntp clean verify` (8 unit test, đóng gói WAR) | PASS · [build.txt](../qa/TASK-012B/build.txt) |
 | Full Regression + Shared Media | `Verify-Foundation` (`-ModuleB -PublicFavorite enabled -ModuleC`, `-SharedMedia outside`, `-SharedMedia webroot`): 189 dòng `PASS` | PASS · [runtime.txt](../qa/TASK-012B/runtime.txt) |
-| Browser E2E (`E2E-C01..E2E-C07`) | Dashboard KPI/charts 0-fill, User filter/pagination/ADMIN guard/lock, Room album/Lightbox/approve/reject 400/stale 409/delete, đồng bộ Public & `/user/rooms`, Catalog CRUD/409, responsive `360..1440px`, Escape/focus & chế độ No-JS | PASS · [runtime.txt](../qa/TASK-012B/runtime.txt) |
+| Browser E2E (`E2E-C01..E2E-C07`) | Dashboard KPI/charts 0-fill, User filter/pagination/ADMIN guard/cảnh báo khóa (F04), Room album/Lightbox tách khỏi `inert` với click chuột & `Tab`/`Shift+Tab`/`Escape`/backdrop thật trên desktop & mobile cho album 1/nhiều ảnh (F01)/approve/reject 400/stale 409/delete, gallery Module A & `/user/rooms`, Catalog CRUD/409, responsive `360..1440px` & chế độ No-JS | PASS · [runtime.txt](../qa/TASK-012B/runtime.txt) |
+| Finding ngoài phạm vi Frontend | F02 (`web.xml` thiếu mapping `409`), F03 (`AdminRoomServlet` giữ nội dung/vị trí form từ chối khi `400`) | DEFERRED · [qa/TASK-012B](../qa/TASK-012B/README.md) |
 | Eclipse/WTP Admin & Clean Delivery | Kiểm thử deploy Eclipse/WTP bản Admin và Clean Delivery Test trên máy khác | NOT TESTED |
 
 [Tài liệu và bằng chứng TASK-012B](../qa/TASK-012B/README.md) · [Ảnh chụp](../qa/TASK-012B/screenshots/)

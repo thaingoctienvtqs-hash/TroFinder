@@ -140,7 +140,7 @@ SELECT id, '$cover3', 1, 0 FROM rooms WHERE title = 'QA012 Room 6';
     $appPassword = [Guid]::NewGuid().ToString('N')
     $userSqlFile = Join-Path $run 'create-user.sql'
     [IO.File]::WriteAllText($userSqlFile, @"
-CREATE USER 'trofinder_qa'@'127.0.0.1' IDENTIFIED BY '$appPassword';
+CREATE OR REPLACE USER 'trofinder_qa'@'127.0.0.1' IDENTIFIED BY '$appPassword';
 GRANT SELECT, INSERT, UPDATE, DELETE ON trofinder.* TO 'trofinder_qa'@'127.0.0.1';
 "@, $utf8)
     $repairSqlFile = Join-Path $run 'repair-priv.sql'

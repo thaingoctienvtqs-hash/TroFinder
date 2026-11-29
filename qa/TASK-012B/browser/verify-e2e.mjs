@@ -78,6 +78,29 @@ async function checkViewportOverflow(routeLabel, vpWidth, vpHeight = 900) {
   assert(m.sw <= m.w, `Horizontal overflow at ${routeLabel} @ ${vpWidth}px: scrollWidth=${m.sw} > innerWidth=${m.w}`);
 }
 
+async function clickPoint(x, y) {
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 });
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 });
+  await cdp.sleep(150);
+}
+
+async function realClick(selector) {
+  await cdp.evalExpr(`(() => {
+    const el = document.querySelector(${JSON.stringify(selector)});
+    if (el) el.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'nearest' });
+  })()`);
+  await cdp.sleep(80);
+  const box = await cdp.evalExpr(`(() => {
+    const el = document.querySelector(${JSON.stringify(selector)});
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
+  })()`);
+  assert(box && box.w > 0 && box.h > 0, `Clickable element not visible: ${selector}`);
+  await clickPoint(box.x, box.y);
+}
+
 try {
   await cdp.setViewport(1440, 900);
 
@@ -184,7 +207,9 @@ try {
   await cdp.evalExpr(`document.querySelector('[data-tf-admin-user] summary').click()`);
   await cdp.sleep(80);
   const warnText = await cdp.evalExpr(`document.querySelector('[data-tf-admin-user] .tf-confirm-disclosure__text').innerText`);
-  assert(warnText.includes('mất quyền truy cập'), 'Lock confirmation must warn user loses access');
+  assert(warnText.includes('Tài khoản sẽ không thể tiếp tục truy cập các chức năng thành viên khi hệ thống kiểm tra yêu cầu tiếp theo.')
+    && !warnText.includes('đăng xuất ngay lập tức'),
+  `Lock confirmation wording mismatch: ${warnText}`);
   await submitAndWaitLoad(`document.querySelector('[data-tf-admin-user] form[action*="/admin/users/lock"] button[type="submit"]').click()`);
   const lockSql = runSql("SELECT status FROM users WHERE email='qa012-member-12@example.test'");
   assert(lockSql === 'LOCKED' && await cdp.evalExpr(`document.body.innerText.includes('Đã khóa tài khoản.')`),
@@ -219,8 +244,9 @@ try {
   }
   await cdp.setViewport(1440, 900);
 
-  // Expand Preview on QA012 Room 7 (top PENDING item with real photos) and verify real album images
+  // Expand Preview on QA012 Room 7 (2 photos) & QA012 Room 6 (1 photo)
   const room7Id = runSql("SELECT id FROM rooms WHERE title='QA012 Room 7'");
+  const room6Id = runSql("SELECT id FROM rooms WHERE title='QA012 Room 6'");
   await cdp.evalExpr(`(() => { const el = document.querySelector('#room-${room7Id}'); el.scrollIntoView({ block: 'center' }); el.querySelector('[data-tf-admin-preview] summary').click(); })()`);
   await cdp.evalExpr(`Promise.all(Array.from(document.querySelectorAll('#room-${room7Id} [data-tf-admin-image] img')).map(img => img.complete ? Promise.resolve() : new Promise(r => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); setTimeout(r, 3000); })))`);
   await cdp.sleep(200);
@@ -239,37 +265,143 @@ try {
   await cdp.sleep(100);
   await cdp.screenshot(path.join(outDir, 'after-rooms-preview-desktop.png'));
 
-  // Open Lightbox -> arrow next -> screenshot -> Escape -> verify focus restored
-  await cdp.evalExpr(`document.querySelector('#room-${room7Id} [data-tf-lightbox-trigger]').click()`);
-  await cdp.sleep(250);
-  const lbState1 = await cdp.evalExpr(`({
-    open: !document.getElementById('tf-admin-lightbox').hidden,
-    counter: document.querySelector('[data-tf-lightbox-counter]').textContent.trim(),
-    workspaceInert: document.querySelector('.tf-workspace').inert === true,
-    imgLoaded: (() => { const i = document.querySelector('[data-tf-lightbox-img]'); return i.complete && i.naturalWidth > 0; })()
-  })`);
-  assert(lbState1.open && lbState1.counter === 'Ảnh 1 / 2' && lbState1.workspaceInert && lbState1.imgLoaded,
-    `Lightbox open failed: ${JSON.stringify(lbState1)}`);
-  await cdp.dispatchKey('ArrowRight', 'ArrowRight', 0, 39);
-  await cdp.sleep(200);
-  assert(await cdp.evalExpr(`document.querySelector('[data-tf-lightbox-counter]').textContent.trim() === 'Ảnh 2 / 2'`),
-    'Lightbox ArrowRight did not advance slide');
-  await cdp.screenshot(path.join(outDir, 'after-rooms-lightbox-desktop.png'), false);
-  await cdp.dispatchKey('Escape', 'Escape', 0, 27);
+  // Expand QA012 Room 6 (single image) as well for 1-photo Lightbox regression
+  await cdp.evalExpr(`(() => { const el = document.querySelector('#room-${room6Id}'); el.scrollIntoView({ block: 'center' }); el.querySelector('[data-tf-admin-preview] summary').click(); })()`);
+  await cdp.evalExpr(`Promise.all(Array.from(document.querySelectorAll('#room-${room6Id} [data-tf-admin-image] img')).map(img => img.complete ? Promise.resolve() : new Promise(r => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); setTimeout(r, 3000); })))`);
   await cdp.sleep(150);
-  const lbClosed = await cdp.evalExpr(`({
+
+  // F01 Regression 1 (Desktop, multi-image album): real mouse & keyboard inside non-inert Lightbox
+  await realClick(`#room-${room7Id} [data-tf-lightbox-trigger]`);
+  const lbMultiOpen = await cdp.evalExpr(`(() => {
+    const lb = document.getElementById('tf-admin-lightbox');
+    const ws = document.querySelector('.tf-workspace');
+    const skip = document.querySelector('.tf-skip-link');
+    const closeBtn = lb.querySelector('[data-tf-lightbox-close]');
+    const img = lb.querySelector('[data-tf-lightbox-img]');
+    return {
+      open: !lb.hidden,
+      parentIsBody: lb.parentElement === document.body,
+      noInertAncestor: !lb.closest('[inert]'),
+      noAriaHiddenAncestor: !lb.closest('[aria-hidden="true"]'),
+      bgInert: ws.inert === true && ws.getAttribute('aria-hidden') === 'true' && skip.inert === true,
+      activeInsideModal: lb.contains(document.activeElement),
+      activeIsCloseBtn: document.activeElement === closeBtn,
+      counter: lb.querySelector('[data-tf-lightbox-counter]').textContent.trim(),
+      imgLoaded: img.complete && img.naturalWidth > 0,
+    };
+  })()`);
+  assert(lbMultiOpen.open && lbMultiOpen.parentIsBody && lbMultiOpen.noInertAncestor
+    && lbMultiOpen.noAriaHiddenAncestor && lbMultiOpen.bgInert
+    && lbMultiOpen.activeInsideModal && lbMultiOpen.activeIsCloseBtn
+    && lbMultiOpen.counter === 'Ảnh 1 / 2' && lbMultiOpen.imgLoaded,
+  `F01 Lightbox open state failed: ${JSON.stringify(lbMultiOpen)}`);
+
+  // Tab & Shift+Tab circular loop inside multi-image modal
+  await cdp.dispatchKey('Tab', 'Tab', 8, 9); // Shift+Tab from first (close) -> last (rawLink)
+  assert(await cdp.evalExpr(`(() => { const lb = document.getElementById('tf-admin-lightbox'); return lb.contains(document.activeElement) && document.activeElement === lb.querySelector('[data-tf-lightbox-raw]'); })()`),
+    'F01 Shift+Tab from Close must wrap to Mở ảnh gốc');
+  await cdp.dispatchKey('Tab', 'Tab', 0, 9); // Tab from last -> wraps back to first (closeBtn)
+  assert(await cdp.evalExpr(`document.activeElement === document.querySelector('[data-tf-lightbox-close]')`),
+    'F01 Tab from last element must wrap back to Close button');
+  await cdp.dispatchKey('Tab', 'Tab', 0, 9); // close -> prevBtn
+  assert(await cdp.evalExpr(`document.activeElement === document.querySelector('[data-tf-lightbox-prev]')`),
+    'F01 Tab from Close must advance to Ảnh trước button');
+  await cdp.dispatchKey('Tab', 'Tab', 0, 9); // prevBtn -> nextBtn
+  assert(await cdp.evalExpr(`document.activeElement === document.querySelector('[data-tf-lightbox-next]')`),
+    'F01 Tab from Ảnh trước must advance to Ảnh sau button');
+
+  // Real CDP mouse clicks on Next, Prev, Close
+  await realClick('[data-tf-lightbox-next]');
+  assert(await cdp.evalExpr(`document.querySelector('[data-tf-lightbox-counter]').textContent.trim() === 'Ảnh 2 / 2'`),
+    'F01 real mouse click on Ảnh sau failed');
+  await cdp.screenshot(path.join(outDir, 'after-rooms-lightbox-desktop.png'), false);
+
+  await realClick('[data-tf-lightbox-prev]');
+  assert(await cdp.evalExpr(`document.querySelector('[data-tf-lightbox-counter]').textContent.trim() === 'Ảnh 1 / 2'`),
+    'F01 real mouse click on Ảnh trước failed');
+
+  await realClick('[data-tf-lightbox-close]');
+  const lbClosedByClick = await cdp.evalExpr(`({
     hidden: document.getElementById('tf-admin-lightbox').hidden,
     inert: document.querySelector('.tf-workspace').inert,
     restoredFocus: document.activeElement === document.querySelector('#room-${room7Id} [data-tf-lightbox-trigger]')
   })`);
-  assert(lbClosed.hidden && !lbClosed.inert && lbClosed.restoredFocus, `Lightbox Escape/focus failed: ${JSON.stringify(lbClosed)}`);
+  assert(lbClosedByClick.hidden && !lbClosedByClick.inert && lbClosedByClick.restoredFocus,
+    `F01 real mouse click Close/focus restore failed: ${JSON.stringify(lbClosedByClick)}`);
+
+  // Real mouse click on backdrop + Escape check
+  await realClick(`#room-${room7Id} [data-tf-lightbox-trigger]`);
+  await clickPoint(12, 12);
+  assert(await cdp.evalExpr(`document.getElementById('tf-admin-lightbox').hidden && !document.querySelector('.tf-workspace').inert && document.activeElement === document.querySelector('#room-${room7Id} [data-tf-lightbox-trigger]')`),
+    'F01 backdrop click failed to close modal or restore focus');
+
+  await realClick(`#room-${room7Id} [data-tf-lightbox-trigger]`);
+  await cdp.dispatchKey('ArrowRight', 'ArrowRight', 0, 39);
+  assert(await cdp.evalExpr(`document.querySelector('[data-tf-lightbox-counter]').textContent.trim() === 'Ảnh 2 / 2'`),
+    'Lightbox ArrowRight failed');
+  await cdp.dispatchKey('Escape', 'Escape', 0, 27);
+  await cdp.sleep(100);
+  assert(await cdp.evalExpr(`document.getElementById('tf-admin-lightbox').hidden && document.activeElement === document.querySelector('#room-${room7Id} [data-tf-lightbox-trigger]')`),
+    'F01 Escape failed to close modal or restore focus');
+
+  // F01 Regression 2 (Desktop, single-image album QA012 Room 6)
+  await realClick(`#room-${room6Id} [data-tf-lightbox-trigger]`);
+  const lbSingleOpen = await cdp.evalExpr(`(() => {
+    const lb = document.getElementById('tf-admin-lightbox');
+    return {
+      open: !lb.hidden,
+      noInertAncestor: !lb.closest('[inert]'),
+      counter: lb.querySelector('[data-tf-lightbox-counter]').textContent.trim(),
+      prevDisabled: lb.querySelector('[data-tf-lightbox-prev]').disabled,
+      nextDisabled: lb.querySelector('[data-tf-lightbox-next]').disabled,
+      activeIsClose: document.activeElement === lb.querySelector('[data-tf-lightbox-close]'),
+    };
+  })()`);
+  assert(lbSingleOpen.open && lbSingleOpen.noInertAncestor && lbSingleOpen.counter === 'Ảnh 1 / 1'
+    && lbSingleOpen.prevDisabled && lbSingleOpen.nextDisabled && lbSingleOpen.activeIsClose,
+  `F01 single-image Lightbox open failed: ${JSON.stringify(lbSingleOpen)}`);
+  await cdp.dispatchKey('Tab', 'Tab', 0, 9);
+  assert(await cdp.evalExpr(`document.activeElement === document.querySelector('[data-tf-lightbox-raw]')`),
+    'F01 single-image Tab must skip disabled nav and focus Mở ảnh gốc');
+  await cdp.dispatchKey('Tab', 'Tab', 0, 9);
+  assert(await cdp.evalExpr(`document.activeElement === document.querySelector('[data-tf-lightbox-close]')`),
+    'F01 single-image Tab wrap back to Close failed');
+  await cdp.dispatchKey('Escape', 'Escape', 0, 27);
+  await cdp.sleep(100);
+  assert(await cdp.evalExpr(`document.getElementById('tf-admin-lightbox').hidden && document.activeElement === document.querySelector('#room-${room6Id} [data-tf-lightbox-trigger]')`),
+    'F01 single-image focus restore failed');
+
+  // F01 Regression 3 (Mobile 390x844 Lightbox interaction)
+  await cdp.setViewport(390, 844);
+  await realClick(`#room-${room7Id} [data-tf-lightbox-trigger]`);
+  const lbMobileState = await cdp.evalExpr(`(() => {
+    const lb = document.getElementById('tf-admin-lightbox');
+    return {
+      open: !lb.hidden,
+      noInertAncestor: !lb.closest('[inert]'),
+      noOverflow: document.documentElement.scrollWidth <= window.innerWidth,
+      activeIsClose: document.activeElement === lb.querySelector('[data-tf-lightbox-close]'),
+    };
+  })()`);
+  assert(lbMobileState.open && lbMobileState.noInertAncestor && lbMobileState.noOverflow && lbMobileState.activeIsClose,
+    `F01 mobile Lightbox failed: ${JSON.stringify(lbMobileState)}`);
+  await realClick('[data-tf-lightbox-next]');
+  assert(await cdp.evalExpr(`document.querySelector('[data-tf-lightbox-counter]').textContent.trim() === 'Ảnh 2 / 2'`),
+    'F01 mobile Next click failed');
+  await cdp.screenshot(path.join(outDir, 'after-rooms-lightbox-mobile.png'), false);
+  await cdp.dispatchKey('Tab', 'Tab', 8, 9);
+  assert(await cdp.evalExpr(`document.getElementById('tf-admin-lightbox').contains(document.activeElement)`),
+    'F01 mobile Shift+Tab escaped modal');
+  await realClick('[data-tf-lightbox-close]');
+  assert(await cdp.evalExpr(`document.getElementById('tf-admin-lightbox').hidden && document.activeElement === document.querySelector('#room-${room7Id} [data-tf-lightbox-trigger]')`),
+    'F01 mobile Close/focus restore failed');
+  await cdp.setViewport(1440, 900);
 
   // Approve QA012 Room 7 -> verify APPROVED
   await submitAndWaitLoad(`document.querySelector('#room-${room7Id} form[action*="/admin/rooms/approve"] button').click()`);
   assert(runSql(`SELECT approval_status FROM rooms WHERE id=${room7Id}`) === 'APPROVED', 'Approve Room 7 failed');
 
   // Open Reject form on QA012 Room 6 -> test blank 400 validation, screenshot, then valid reject
-  const room6Id = runSql("SELECT id FROM rooms WHERE title='QA012 Room 6'");
   await cdp.evalExpr(`document.querySelector('#room-${room6Id} form[action*="/admin/rooms/reject"]').closest('details').querySelector('summary').click()`);
   await cdp.evalExpr(`window.scrollTo(0, 0)`);
   await cdp.sleep(150);
@@ -325,6 +457,18 @@ try {
   assert(await cdp.evalExpr(`document.body.innerText.includes('QA012 Room 7')`), 'Approved Room 7 must appear on Public Search');
   await cdp.goto(`${baseUrl}/room?id=${room7Id}`);
   assert(await cdp.evalExpr(`document.querySelectorAll('img[src*="/media?id="]').length >= 2`), 'Public Room detail must show Room 7 images');
+  // Verify Module A public gallery lightbox remains unaffected
+  const pubHasGalleryTrigger = await cdp.evalExpr(`!!document.querySelector('[data-tf-gallery-open]')`);
+  if (pubHasGalleryTrigger) {
+    await realClick('[data-tf-gallery-open]');
+    const pubLbOpen = await cdp.evalExpr(`(() => {
+      const lb = document.getElementById('tf-gallery-lightbox');
+      return !!lb && !lb.hidden;
+    })()`);
+    assert(pubLbOpen, 'Module A public room gallery lightbox must still open');
+    await cdp.dispatchKey('Escape', 'Escape', 0, 27);
+    await cdp.sleep(100);
+  }
 
   await cdp.goto(`${baseUrl}/admin/dashboard`);
   await loginAs('an@example.test');

@@ -155,7 +155,7 @@
                                                         <summary class="tf-btn tf-btn--danger-outline tf-btn--sm">Khóa</summary>
                                                         <div class="tf-confirm-disclosure__panel" role="group" aria-label="Xác nhận khóa tài khoản">
                                                             <p class="tf-confirm-disclosure__text">
-                                                                Khóa tài khoản <strong><c:out value="${user.fullName}"/></strong>? Người dùng sẽ mất quyền truy cập ngay lập tức và bị đăng xuất khỏi hệ thống.
+                                                                Khóa tài khoản <strong><c:out value="${user.fullName}"/></strong>? Tài khoản sẽ không thể tiếp tục truy cập các chức năng thành viên khi hệ thống kiểm tra yêu cầu tiếp theo.
                                                             </p>
                                                             <div class="tf-confirm-disclosure__btns">
                                                                 <form method="post" action="<c:url value='/admin/users/lock'/>">

@@ -63,7 +63,11 @@ Sau khi TASK-012A được review và tích hợp, Antigravity dùng `WEB-INF/vi
 | `/admin/rooms` | `rooms: List<ManagedRoomRowBean>` dùng `id,title,address,description,ownerName,areaName,price,areaM2,approvalStatus,availability,rejectReason,contentRevision`. `page: PageResult<ManagedRoomRowBean>`. Giữ `status` trong phân trang. `roomAmenities[room.id]`, `roomImages[room.id]` dùng `name` tiện nghi và `id` ảnh. Preview dùng `/media?id=…`. POST `/approve` và `/reject` gửi `id,contentRevision`, từ chối thêm `reason`. POST `/delete` gửi `id`. | `data-tf-admin-room`, `data-tf-admin-image`, marker phân trang như Users. |
 | `/admin/catalog/areas` và `/admin/catalog/amenities` | `catalog` là `areas` hoặc `amenities`, `items` có `id,name`. POST `/create` gửi `name`, `/update` gửi `id,name`, `/delete` gửi `id`. Các action nằm dưới route tương ứng. | `data-tf-catalog-item` mang ID. |
 
-Form POST dùng URL-encoded, mỗi form có một `csrfToken` trong body. Giữ HTTP 400/403/404/409 ở các phản hồi lỗi. `data-tf-field-error` dùng các khóa `name`, `id` và `reason` theo `fieldErrors`. Trùng tên và xóa danh mục đang dùng trả 409. Revision cũ hoặc tin vừa được xử lý trả 409. Thành công trả 303 về danh sách và hiển thị flash một lần. Khi thay View chạy lại Foundation và các ca C01–C06. [Contract Admin](MODULE_CONTRACTS.md#dashboard-và-dữ-liệu-quản-trị--implemented-c) · [QA TASK-012A](../qa/TASK-012A/README.md)
+Form POST dùng URL-encoded, mỗi form có một `csrfToken` trong body. Giữ HTTP 400/403/404/409 ở các phản hồi lỗi. `data-tf-field-error` dùng các khóa `name`, `id` và `reason` theo `fieldErrors`. Trùng tên và xóa danh mục đang dùng trả 409. Revision cũ hoặc tin vừa được xử lý trả 409. Thành công trả 303 về danh sách và hiển thị flash một lần. Khi thay View chạy lại Foundation và các ca C01–C06. [Contract Admin](MODULE_CONTRACTS.md#dashboard-và-dữ-liệu-quản-trị--implemented-c) · [QA TASK-012A](../qa/TASK-012A/README.md) · [QA TASK-012B](../qa/TASK-012B/README.md)
+
+**Ghi nhận DEFERRED từ QA TASK-012B / TASK-012B-F (Codex xử lý ở mốc tích hợp tiếp theo):**
+- `F02`: `src/main/webapp/WEB-INF/web.xml` chưa khai báo `<error-page>` cho mã HTTP `409` dẫn tới trang `WEB-INF/views/error/status.jsp` chưa được dùng khi `response.sendError(409)` xảy ra.
+- `F03`: `AdminRoomServlet` khi trả lỗi `400` từ `/admin/rooms/reject` chưa giữ lại nội dung `reason` đã nhập và ngữ cảnh card tin đang thao tác.
 
 ### Bàn giao kho ảnh và chuẩn bị demo
 

@@ -7,7 +7,7 @@ Creation of the database was successful
 Repaired the Aria privilege index in the disposable MariaDB instance
 PASS DB-00 Fresh isolated schema imported; seed rerun succeeded
 PASS F03-01 Fresh and migrated FK restrict deletion; existing room links and revisions preserved
-Runtime logs <ROOT>\runtime\task001\run-77f67d18fe
+Runtime logs <ROOT>\runtime\task001\run-fb6a8adcb8
 PASS TEST-GUARD Loopback test port and context
 PASS DB-01 JDBC connects to isolated TroFinder
 PASS DB-02 Seven InnoDB utf8mb4 tables and primary keys
@@ -119,13 +119,12 @@ PASS RT-04 Tomcat deployed without unexpected errors; expected database diagnost
 [ WARN] (main) Error: 4025-23000: CONSTRAINT `ck_rooms_price` failed for `trofinder`.`rooms`
 [ WARN] (main) Error: 4025-23000: CONSTRAINT `ck_rooms_area` failed for `trofinder`.`rooms`
 [ WARN] (main) Error: 4025-23000: CONSTRAINT `ck_rooms_rejection` failed for `trofinder`.`rooms`
-Nov 28, 2026 6:53:40 PM vn.trofinder.model.bo.user.RoomImageStore cleanup
+Nov 29, 2026 11:09:26 AM vn.trofinder.model.bo.user.RoomImageStore cleanup
 WARNING: Media cleanup requires reconciliation for room 30 (IOException)
-Nov 28, 2026 6:53:40 PM vn.trofinder.model.bo.user.RoomImageStore cleanup
+Nov 29, 2026 11:09:26 AM vn.trofinder.model.bo.user.RoomImageStore cleanup
 WARNING: Media cleanup requires reconciliation for room 31 (IOException)
 
 === SHARED_MEDIA_OUTSIDE ===
-WARN Retrying SHARED_MEDIA_OUTSIDE after transient MariaDB bootstrap Aria issue...
 PASS BUILD-02 WAR structure and dependency scopes
 Running bootstrap
 Removing default user
@@ -133,7 +132,7 @@ Creating my.ini file
 Creation of the database was successful
 PASS DB-00 Fresh isolated schema imported; seed rerun succeeded
 PASS F03-01 Fresh and migrated FK restrict deletion; existing room links and revisions preserved
-Runtime logs <ROOT>\runtime\task001\run-926fc35518
+Runtime logs <ROOT>\runtime\task001\run-22dbba2e2b
 PASS TEST-GUARD Loopback test port and context
 PASS DB-01 JDBC connects to isolated TroFinder
 PASS DB-02 Seven InnoDB utf8mb4 tables and primary keys
@@ -187,16 +186,14 @@ PASS RT-04 Tomcat deployed without unexpected errors; expected database diagnost
 [ WARN] (main) Error: 4025-23000: CONSTRAINT `ck_rooms_rejection` failed for `trofinder`.`rooms`
 
 === SHARED_MEDIA_WEBROOT ===
-WARN Retrying SHARED_MEDIA_WEBROOT after transient MariaDB bootstrap Aria issue...
 PASS BUILD-02 WAR structure and dependency scopes
 Running bootstrap
 Removing default user
 Creating my.ini file
 Creation of the database was successful
-Repaired the Aria privilege index in the disposable MariaDB instance
 PASS DB-00 Fresh isolated schema imported; seed rerun succeeded
 PASS F03-01 Fresh and migrated FK restrict deletion; existing room links and revisions preserved
-Runtime logs <ROOT>\runtime\task001\run-814590aa95
+Runtime logs <ROOT>\runtime\task001\run-4b7db488c7
 PASS TEST-GUARD Loopback test port and context
 PASS DB-01 JDBC connects to isolated TroFinder
 PASS DB-02 Seven InnoDB utf8mb4 tables and primary keys

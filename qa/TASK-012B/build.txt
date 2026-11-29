@@ -33,13 +33,13 @@ PASS node --check src/main/webapp/assets/js/admin-workspace.js
 [INFO]  T E S T S
 [INFO] -------------------------------------------------------
 [INFO] Running vn.trofinder.model.bean.SharedBeansTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.052 s -- in vn.trofinder.model.bean.SharedBeansTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.049 s -- in vn.trofinder.model.bean.SharedBeansTest
 [INFO] Running vn.trofinder.model.bo.auth.AuthBOTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.272 s -- in vn.trofinder.model.bo.auth.AuthBOTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.262 s -- in vn.trofinder.model.bo.auth.AuthBOTest
 [INFO] Running vn.trofinder.model.bo.publicroom.ContactPhoneTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in vn.trofinder.model.bo.publicroom.ContactPhoneTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in vn.trofinder.model.bo.publicroom.ContactPhoneTest
 [INFO] Running vn.trofinder.util.PasswordUtilTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.571 s -- in vn.trofinder.util.PasswordUtilTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.568 s -- in vn.trofinder.util.PasswordUtilTest
 [INFO] 
 [INFO] Results:
 [INFO] 
@@ -55,6 +55,6 @@ PASS node --check src/main/webapp/assets/js/admin-workspace.js
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  4.857 s
-[INFO] Finished at: 2026-11-28T18:52:36+07:00
+[INFO] Total time:  6.544 s
+[INFO] Finished at: 2026-11-29T11:08:06+07:00
 [INFO] ------------------------------------------------------------------------

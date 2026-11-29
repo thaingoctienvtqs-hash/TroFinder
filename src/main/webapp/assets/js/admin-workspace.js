@@ -139,6 +139,10 @@
       return;
     }
 
+    if (modal.parentElement !== document.body && document.body) {
+      document.body.appendChild(modal);
+    }
+
     var titleEl = modal.querySelector("[data-tf-lightbox-title]");
     var stageEl = modal.querySelector("[data-tf-lightbox-stage]");
     var imgEl = modal.querySelector("[data-tf-lightbox-img]");
@@ -213,6 +217,9 @@
         activeGroup = [trigger];
       }
       lastTrigger = trigger;
+      if (modal.parentElement !== document.body && document.body) {
+        document.body.appendChild(modal);
+      }
       modal.hidden = false;
       setBackgroundInert(true);
       showSlide(Math.max(0, activeGroup.indexOf(trigger)));
