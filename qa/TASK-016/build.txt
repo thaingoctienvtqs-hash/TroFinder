@@ -1,0 +1,27 @@
+TASK-016 - RC1 build and archive evidence
+JDK 17.0.21; Maven 3.9.16; Node 24.22.0.
+
+Staged source: mvn -B -ntp clean verify
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.049 s -- in vn.trofinder.model.bean.SharedBeansTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.261 s -- in vn.trofinder.model.bo.auth.AuthBOTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in vn.trofinder.model.bo.publicroom.ContactPhoneTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.589 s -- in vn.trofinder.util.PasswordUtilTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+Extracted source: mvn -B -ntp clean verify using an initially empty Maven repository
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.046 s -- in vn.trofinder.model.bean.SharedBeansTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.260 s -- in vn.trofinder.model.bo.auth.AuthBOTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in vn.trofinder.model.bo.publicroom.ContactPhoneTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.566 s -- in vn.trofinder.util.PasswordUtilTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+PASS PowerShell parser and Node syntax for the packaged smoke runner
+PASS ZIP CRC and manifest: 210 files; WAR 138 files; nested libraries 2187 files checked
+PASS Rebuilt WAR matches every packaged WAR file payload by bytes
+Comparison ignores ZIP container ordering and timestamps and compares the contents of each non-directory entry.
+RC1 size: 4886822 bytes
+RC1 SHA256: 0197ea35a19b08df318e5bff4f1fafd1177081a5bd60e6969b1e1d04dc11bdf5
+dist/trofinder.war SHA256: 5bfba568ce2f86fab98d8b8e7fb66230bd387d290452338962b24fa23d31d784
+target/trofinder.war SHA256: 8c5b75bd74f6c19fd4b8de77b390f36c02f9b0f8419ef88218e4f77fd5eddb86

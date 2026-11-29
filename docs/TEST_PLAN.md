@@ -67,7 +67,7 @@ Lần deploy đầu thất bại ở form đăng ký vì JSP tắt session ngầ
 
 ## Clean Delivery Test
 
-**Bắt buộc trước khi nộp bài · NOT TESTED.** A lấy đúng gói dự kiến nộp hoặc checkout commit sẽ nộp vào thư mục mới trên môi trường sạch, ưu tiên máy của thành viên khác. Cài JDK 17, Maven, MariaDB và Tomcat từ nguồn riêng. Tạo DB local mới, nạp schema và seed, tạo tài khoản ứng dụng và config từ mẫu. Chạy `mvn -B -ntp clean verify`, deploy WAR và kiểm tra trang chủ, đăng ký, User/Admin, 403, LOCKED, logout, JDBC và tiếng Việt. Ghi commit hoặc SHA-256 gói, môi trường, lệnh thực thi và log đã lọc dữ liệu nhạy cảm. Chỉ ghi PASS khi chạy thành công toàn bộ trên bản sạch.
+**Bắt buộc trước khi nộp bài.** Dùng đúng ZIP dự kiến bàn giao, giải nén vào thư mục mới rồi kiểm tra checksum và build bằng Java 17/Maven. Import schema và seed vào MariaDB mới, cấu hình media root trống và deploy WAR trong gói lên Tomcat cô lập. Kiểm Guest/User/Admin, đăng tin, upload, duyệt, Search, Favorite và ảnh công khai. Ghi kết quả CLI trên máy hiện tại, Eclipse/WTP workspace mới và máy thành viên theo từng phạm vi. [Bộ kiểm tra RC1 và bằng chứng](../qa/TASK-016/README.md)
 
 ## TASK-007 · Module A và điều kiện tích hợp
 
@@ -129,7 +129,7 @@ Regression Foundation, A, B, Storage, Shared Media và Public Favorite ở chế
 
 E01–E09 chạy trên WAR với MariaDB và Tomcat cô lập, từ đăng ký tài khoản qua vòng đời của hai tin đến xóa và đối chiếu dashboard. Kiểm lại Foundation/A/B/C, Storage, Shared Media, Public Favorite và Chrome TASK-010B/TASK-012B. Kiểm tra F02/F03 gồm mã HTTP, marker, cách khôi phục thao tác và trường hợp tắt JavaScript. [Ma trận và kết quả chạy](../qa/TASK-013/README.md)
 
-## TASK-015 · Hoàn thiện giao diện & UX thương mại (`feature/final-ui-polish` — PENDING REVIEW)
+## TASK-015 · Hoàn thiện giao diện và UX thương mại
 
 Nâng cấp khu vực tải ảnh phòng trọ (`room-form.jsp`, `workspace.css`, `user-workspace.js`), bố cục lưới 3 cột cân đối cho thẻ xem trước và album ảnh đã lưu, chuẩn hóa văn phong tiếng Việt trên `login.jsp` / `register.jsp`, căn lại sidebar trang đăng ký và chống ngắt dòng giá/diện tích trong `my-rooms.jsp`:
 

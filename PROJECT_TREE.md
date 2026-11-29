@@ -18,6 +18,10 @@ TroFinder/
 │   └── migrations/002_restrict_amenity_delete.sql
 ├── docs/
 │   ├── MODULE_CONTRACTS.md        # Contract A/B/C và trạng thái triển khai
+│   ├── INSTALLATION.md            # Java/MariaDB/Tomcat, Eclipse và WAR
+│   ├── USER_GUIDE.md               # Guest, User, Admin
+│   ├── SYSTEM_OVERVIEW.md          # MVC, ERD, phạm vi và luồng nghiệp vụ
+│   ├── DEMO_DATA.md                # Quy trình tách và xuất demo
 │   ├── PROJECT_DESIGN.md          # Rà soát TASK-001
 │   ├── TEAM_ASSIGNMENT.md         # WBS và hướng dẫn riêng A/B/C
 │   ├── TEAM_HANDOVER.md           # Setup local, bàn giao UI và thứ tự tích hợp
@@ -104,6 +108,9 @@ TroFinder/
 │   ├── README.md
 │   ├── build.txt
 │   └── runtime.txt
+├── qa/TASK-016/
+│   ├── README.md
+│   └── verify-delivery.mjs         # Smoke từ seed cho WAR trong gói hoặc WAR rebuild
 ├── scripts/
 │   └── Verify-Foundation.ps1
 └── src/
@@ -198,9 +205,23 @@ TroFinder/
 
 `target/` chứa WAR do Maven tạo. `runtime/` và `releases/` chứa công cụ, instance thử nghiệm, bản gốc log và gói review; tất cả đều được Git ignore, cùng với `config/db.properties`, workspace Eclipse, metadata dự án và launch/server config local. Danh sách 68 file baseline nằm tại [baseline-files.txt](qa/TASK-002/baseline-files.txt); trạng thái tích hợp UI Foundation V02 trên `develop` giữ nguyên toàn bộ mã Java/SQL/Maven của baseline và bổ sung lớp View/Assets/QA/UI direction.
 
+## Tệp local và bố cục gói RC1
+
+| Vị trí | Mục đích và phạm vi bàn giao |
+|---|---|
+| `src/`, `pom.xml` | Mã ứng dụng, unit test và Maven. Có trong ZIP. |
+| `database/`, `config/*.example` | Schema, seed, migration và mẫu cài. Có trong ZIP. |
+| `docs/`, `scripts/`, `qa/` | Tài liệu, runner và fixture tái lập. QA lịch sử có ảnh chụp giữ ở repo. |
+| `dist/trofinder.war` | Chỉ xuất hiện trong gói RC1. Maven xuất WAR ở `target/` trong checkout. |
+| `demo-media/` | Thư mục trống trong RC1, tương ứng seed không có metadata ảnh. |
+| `delivery/`, `releases/` | ZIP RC1 và các gói review local. |
+| `runtime/`, `runtime/tools/` | Kho local, datadir QA, log và công cụ đã tải. |
+| `config/db.properties`, Eclipse workspace, `.settings/`, `.metadata/`, Maven cache | Cấu hình hoặc cache thuộc máy cài đặt. |
+| `backups/` hoặc backup ở ngoài checkout | Sao lưu local. |
+
 ## Vị trí theo module
 
-Bảng dưới ghi nơi sở hữu theo module. Nghiệp vụ C vẫn PLANNED. Backend B và các view kỹ thuật đang review.
+Bảng ghi phạm vi sở hữu của A/B/C đã tích hợp.
 
 | Chủ | Nhánh dự kiến | Vị trí |
 |---|---|---|

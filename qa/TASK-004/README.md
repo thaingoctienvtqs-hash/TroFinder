@@ -123,7 +123,7 @@ Tất cả ảnh chụp đều dùng tài khoản mẫu công khai hoặc tài k
 
 - **Maven build & unit tests:** `mvn -B -ntp clean verify` -> **PASS** (`Tests run: 6, Failures: 0, Errors: 0, Skipped: 0`; đóng gói `target/trofinder.war` thành công). Log đã lọc: [build.txt](build.txt).
 - **Isolated Foundation Regression Suite (`scripts/Verify-Foundation.ps1`):** **PASS toàn bộ 30 mã baseline + 7 mã bổ sung** (`BUILD-02`, `DB-00..05`, `F03-01..02`, `F05-01`, `RT-01..04`, `AZ-01..05`, `SEC-01..04`, `F02-01`, `AU-01..10`, `F01-01`, `F07-01`, `F04-01`) trên MariaDB `13306` và Tomcat `18081`. Log đã lọc: [runtime.txt](runtime.txt).
-- **Quét WAR và `src/main/webapp`:** `jar tf` xác nhận đủ 16 JSP + 5 asset; không chứa `localhost`, `8082`, `18082`, `D:\TroFinder`, `pbkdf2` hay link CDN ngoài.
+- **Quét WAR và `src/main/webapp`:** `jar tf` xác nhận đủ 16 JSP + 5 asset; không chứa `localhost`, `8082`, `18082`, đường dẫn tuyệt đối của checkout, `pbkdf2` hay link CDN ngoài.
 
 ---
 

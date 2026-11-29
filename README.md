@@ -22,7 +22,9 @@ TroFinder là đồ án Công nghệ Web, đề tài 14 về website tìm kiếm
 
 **TASK-013 · Tích hợp A/B/C trên `feature/system-integration`.** HTTP 409 do `sendError` dùng trang lỗi TroFinder. Form từ chối sai giữ tin, tab, trang, lý do và revision đã gửi. Kiểm thử E01–E09 chạy trên MariaDB và Tomcat cô lập. [Kiểm thử và audit bàn giao](qa/TASK-013/README.md)
 
-**TASK-015 · Hoàn thiện giao diện & UX thương mại (`feature/final-ui-polish` — PENDING REVIEW).** Nâng cấp dropzone tải ảnh (`room-form.jsp`, `workspace.css`, `user-workspace.js`) với icon trung tâm, bộ đếm/cảnh báo giới hạn 5/5 ảnh, lưới thẻ xem trước và album ảnh đã lưu 3 cột cân đối trên desktop, chuẩn hóa văn phong tiếng Việt trên `login.jsp` / `register.jsp`, và căn dòng giá/diện tích trong `my-rooms.jsp`. [Bằng chứng QA và ảnh BEFORE/AFTER](qa/TASK-015/README.md)
+**TASK-015 · Hoàn thiện giao diện và UX đã tích hợp vào `develop`.** Hoàn thiện dropzone tải ảnh, album, hiển thị giá và thuật ngữ tiếng Việt. [Bằng chứng TASK-015](qa/TASK-015/README.md)
+
+**TASK-016 · Release Candidate RC1.** Gói bàn giao dùng schema và seed minh họa, kho ảnh bắt đầu trống. [Cài đặt bằng Eclipse hoặc WAR](docs/INSTALLATION.md) · [Hướng dẫn Guest/User/Admin](docs/USER_GUIDE.md) · [Kiến trúc và chức năng](docs/SYSTEM_OVERVIEW.md) · [Clean Delivery Test](qa/TASK-016/README.md)
 
 | Thành phần | Phiên bản dùng trong Foundation |
 |---|---|
@@ -96,4 +98,4 @@ A phụ trách nền tảng, auth và tìm kiếm (40% dự kiến). B phụ tr�
 - [Bàn giao local, thứ tự tích hợp và PR](docs/TEAM_HANDOVER.md) và [bằng chứng regression](qa/TASK-001-F/README.md)
 - [Bàn giao UI Foundation](docs/TEAM_HANDOVER.md#bàn-giao-ui-cho-antigravity) · [Định hướng thiết kế sản phẩm UI](docs/UI_PRODUCT_DIRECTION.md) · [Bằng chứng UI Foundation](qa/TASK-004/README.md)
 
-**Điều kiện nộp bài.** Clean Delivery Test là bắt buộc trên một bản checkout hoặc giải nén sạch, ưu tiên máy khác. Hiện **NOT TESTED**. [Tiêu chí và bằng chứng cần thu thập](docs/TEST_PLAN.md#clean-delivery-test)
+**Điều kiện nộp bài.** Đối chiếu Clean Delivery Test theo đúng artifact sẽ nộp. Kết quả CLI của RC1, Eclipse/WTP và máy khác được ghi riêng. [Tiêu chí và bằng chứng](docs/TEST_PLAN.md#clean-delivery-test)

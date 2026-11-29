@@ -3,7 +3,7 @@ param(
     [Parameter(Mandatory = $true)][string]$MariaDbBin,
     [string]$ChromePath = '',
     [string]$OutDir = '',
-    [ValidateSet('browser', 'integration', 'before-fixes')][string]$Suite = 'browser',
+    [ValidateSet('browser', 'integration', 'before-fixes', 'delivery')][string]$Suite = 'browser',
     [string]$WarPath = ''
 )
 
@@ -56,7 +56,8 @@ function Test-LoopbackPort([int]$Port) {
     finally { $client.Dispose() }
 }
 
-foreach ($port in @(13307, 18082, 19222)) {
+$ports = if ($Suite -eq 'browser') { @(13307, 18082, 19222) } else { @(13307, 18082) }
+foreach ($port in $ports) {
     if (Test-LoopbackPort $port) { throw "Isolated port $port is already in use." }
 }
 
@@ -123,18 +124,25 @@ try {
         }
     }
 
+    if ($Suite -eq 'delivery') {
+        $schemas = & $mysql @mysqlOptions --skip-column-names --execute="SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name='trofinder';"
+        if ($LASTEXITCODE -ne 0 -or $schemas -ne '0') { throw 'Expected a fresh disposable delivery database.' }
+    }
     foreach ($sqlFile in @('database\schema.sql', 'database\seed.sql')) {
         Invoke-MysqlFile (Join-Path $root $sqlFile)
     }
-    Invoke-MysqlFile (Join-Path $root 'qa\TASK-012A\fixture.sql') 'trofinder'
+    if ($Suite -eq 'delivery') {
+        Write-Output 'PASS RC-01 Fresh isolated database imported packaged schema and seed only; media root started empty'
+    } else {
+        Invoke-MysqlFile (Join-Path $root 'qa\TASK-012A\fixture.sql') 'trofinder'
 
-    $cover1 = ([Guid]::NewGuid().ToString('D').ToLowerInvariant()) + '.jpg'
-    $photo2 = ([Guid]::NewGuid().ToString('D').ToLowerInvariant()) + '.png'
-    $cover3 = ([Guid]::NewGuid().ToString('D').ToLowerInvariant()) + '.jpg'
-    & (Join-Path $PSScriptRoot 'make-fixtures.ps1') -MediaRoot $mediaRoot -Cover1 $cover1 -Photo2 $photo2 -Cover3 $cover3
-    if ($LASTEXITCODE -ne 0) { throw 'Fixture image creation failed.' }
+        $cover1 = ([Guid]::NewGuid().ToString('D').ToLowerInvariant()) + '.jpg'
+        $photo2 = ([Guid]::NewGuid().ToString('D').ToLowerInvariant()) + '.png'
+        $cover3 = ([Guid]::NewGuid().ToString('D').ToLowerInvariant()) + '.jpg'
+        & (Join-Path $PSScriptRoot 'make-fixtures.ps1') -MediaRoot $mediaRoot -Cover1 $cover1 -Photo2 $photo2 -Cover3 $cover3
+        if ($LASTEXITCODE -ne 0) { throw 'Fixture image creation failed.' }
 
-    $imgSqlFile = Join-Path $run 'attach-images.sql'
+        $imgSqlFile = Join-Path $run 'attach-images.sql'
     [IO.File]::WriteAllText($imgSqlFile, @"
 INSERT INTO room_images (room_id, file_name, is_cover, sort_order)
 SELECT id, '$cover1', 1, 0 FROM rooms WHERE title = 'QA012 Room 7';
@@ -143,7 +151,8 @@ SELECT id, '$photo2', 0, 1 FROM rooms WHERE title = 'QA012 Room 7';
 INSERT INTO room_images (room_id, file_name, is_cover, sort_order)
 SELECT id, '$cover3', 1, 0 FROM rooms WHERE title = 'QA012 Room 6';
 "@, $utf8)
-    Invoke-MysqlFile $imgSqlFile 'trofinder'
+        Invoke-MysqlFile $imgSqlFile 'trofinder'
+    }
 
     $appPassword = [Guid]::NewGuid().ToString('N')
     $userSqlFile = Join-Path $run 'create-user.sql'
@@ -215,17 +224,21 @@ db.password=$appPassword
 
     if ($Suite -eq 'browser') {
         & $node (Join-Path $PSScriptRoot 'verify-e2e.mjs')
+    } elseif ($Suite -eq 'delivery') {
+        & $node (Join-Path $root 'qa\TASK-016\verify-delivery.mjs')
     } else {
         & $node (Join-Path $root 'qa\TASK-013\verify-integration.mjs') $Suite
     }
     if ($LASTEXITCODE -ne 0) { throw "QA suite $Suite failed with exit code $LASTEXITCODE" }
 
     $tomcatErr = [string](Get-Content -Raw -LiteralPath "$run\tomcat-stderr.log" -ErrorAction SilentlyContinue)
-    if ($tomcatErr -match 'SEVERE|LifecycleException|JasperException') {
+    if ($tomcatErr -match 'SEVERE|LifecycleException|JasperException' -or $tomcatErr.Contains($appPassword)) {
         throw 'Tomcat logged an unexpected SEVERE/LifecycleException/JasperException during Admin browser QA.'
     }
     if ($Suite -eq 'browser') {
         Write-Output 'PASS ADMIN-BROWSER-QA-TOMCAT Zero SEVERE/LifecycleException/JasperException'
+    } elseif ($Suite -eq 'delivery') {
+        Write-Output 'PASS RC-07 Tomcat deployed the selected WAR with no unexpected servlet/JSP diagnostics'
     } else {
         Write-Output 'PASS INTEGRATION-TOMCAT Zero SEVERE/LifecycleException/JasperException'
     }
