@@ -21,7 +21,7 @@ Trong **File → Import → Maven → Existing Maven Projects**, chọn thư m�
 
 Chạy `mvn -B -ntp clean verify`. Sao chép `target/trofinder.war` vào `webapps/` của instance Tomcat local. Khởi chạy Tomcat từ tiến trình đã nhận `TROFINDER_DB_CONFIG`, rồi mở `/trofinder/` ở cổng đã cấu hình. [Tài khoản demo](../README.md#tài-khoản-demo)
 
-TASK-002/TASK-005 xác nhận chạy local qua Eclipse/WTP trên máy trưởng nhóm. Các sự cố Aria và XML Catalog của máy đó được giữ như ghi chú môi trường. Mỗi người dùng bộ cài, cổng và workspace riêng. Clean Delivery Test và lần chạy trên máy khác vẫn **NOT TESTED**. [Tiêu chí trước khi nộp](TEST_PLAN.md#clean-delivery-test)
+TASK-002/TASK-005 xác nhận chạy local qua Eclipse/WTP trên máy trưởng nhóm. Khi nhận RC1, dùng workspace và instance DB riêng để thử cài mới. Các sự cố Aria và XML Catalog thuộc ghi chú môi trường TASK-002. [Cài đặt từng bước](INSTALLATION.md) · [Kết quả Clean Delivery Test](TEST_PLAN.md#clean-delivery-test)
 
 ## Bàn giao UI cho Antigravity
 
@@ -72,6 +72,8 @@ Form POST dùng URL-encoded, mỗi form có một `csrfToken` trong body. Giữ 
 Tạo thư mục riêng có quyền đọc/ghi cho Tomcat và đặt `TROFINDER_MEDIA_ROOT` tới đường dẫn tuyệt đối trên máy đang dùng. Có thể dùng JVM property `trofinder.media.root`. Kho phải nằm ngoài webroot thực tế, `webapps` và `wtpwebapps`. Với JVM độc lập gọi BO thao tác ảnh, đặt thêm `-Dtrofinder.web.root` tới webroot đã triển khai hoặc thư mục chứa WAR đang deploy. Kho ảnh kiểm tra cùng quy tắc khi đọc, ghi, publish và dọn file. DB chỉ lưu basename UUID. Khi chuyển máy, ngừng ghi vào bản demo, sao chép DB demo tương ứng cùng các file đã commit sang môi trường demo riêng, giữ tên file và cấu hình lại root. `.staging` dùng tạm và có thể tạo lại. [Mẫu cấu hình](../config/media.properties.example) · [Kiểm thử TASK-009-F](../qa/TASK-009-F/README.md)
 
 Bước tạo demo chạy sau nghiệm thu B. Dùng `MyRoomBO.create` hoặc form thật để tái sử dụng validation, transaction và kho ảnh. Tra ID khu vực và tiện nghi từ danh mục tại đích. Dùng mô hình review của C để có đủ trạng thái và cập nhật `RENTED` qua action availability. Giữ dữ liệu minh họa và manifest nguồn ảnh riêng với seed và fixture QA. Manifest ghi file hoặc khóa tin, nguồn, tác giả/công cụ tạo, giấy phép hoặc quyền sử dụng. Chỉ dùng ảnh tạo riêng, ảnh nhóm chụp hoặc có quyền sử dụng. Giữ dữ liệu người dùng hiện tại ngoài quy trình import demo.
+
+RC1 dùng seed minh họa, kho ảnh trống. Bộ demo có ảnh sẽ đi kèm SQL và manifest riêng khi trưởng nhóm duyệt dữ liệu. [Quy trình xuất và xác minh bộ demo](DEMO_DATA.md)
 
 ## Thứ tự tích hợp
 

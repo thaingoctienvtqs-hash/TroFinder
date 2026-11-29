@@ -1,0 +1,26 @@
+TASK-016 - Clean Delivery Test
+Tomcat 10.1.61 and MariaDB 10.4.32, loopback, separate DB and media root for each WAR.
+
+=== packaged WAR ===
+Exit 0; 7 PASS, 0 FAIL, 0 SKIP.
+PASS RC-01 Fresh isolated database imported packaged schema and seed only; media root started empty
+PASS RC-02 Guest Home, registration, USER profile/403, and seeded ADMIN dashboard
+PASS RC-03 USER multipart upload, linked amenity/image, PENDING, and pre-approval media visibility
+PASS RC-04 ADMIN approval and combined public Search, Home, Detail and masked phone
+PASS RC-05 Favorite POST + CSRF + 303 and saved state in Detail and User list
+PASS RC-06 Public MediaServlet served the uploaded PNG byte-for-byte from the isolated media root
+PASS RC-07 Tomcat deployed the selected WAR with no unexpected servlet/JSP diagnostics
+
+=== rebuilt WAR ===
+Exit 0; 7 PASS, 0 FAIL, 0 SKIP.
+PASS RC-01 Fresh isolated database imported packaged schema and seed only; media root started empty
+PASS RC-02 Guest Home, registration, USER profile/403, and seeded ADMIN dashboard
+PASS RC-03 USER multipart upload, linked amenity/image, PENDING, and pre-approval media visibility
+PASS RC-04 ADMIN approval and combined public Search, Home, Detail and masked phone
+PASS RC-05 Favorite POST + CSRF + 303 and saved state in Detail and User list
+PASS RC-06 Public MediaServlet served the uploaded PNG byte-for-byte from the isolated media root
+PASS RC-07 Tomcat deployed the selected WAR with no unexpected servlet/JSP diagnostics
+
+An earlier attempt failed at disposable MariaDB startup. A new datadir passed. No edits to the live MariaDB.
+PASS The harness listeners on 13307 and 18082 were closed after both runs.
+NOT TESTED Eclipse/WTP on a new workspace, another physical machine, or the future image dataset.
